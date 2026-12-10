@@ -1,0 +1,152 @@
+import "server-only";
+import type { PaymentMethod, ShippingType } from "@prisma/client";
+import { z } from "zod";
+import { db } from "./db";
+import { computeTotals } from "./domain/cart";
+import { validateCoupon } from "./domain/coupons";
+import { quoteShipping } from "./domain/shipping";
+import { uniqueTransferAmount } from "./domain/payments";
+import { formatARS } from "./domain/money";
+import { getCvuProvider } from "./payments/cvu";
+import { createMpPreference } from "./payments/mercadopago";
+import { addEvent } from "./orders";
+import { sendEmail } from "./email";
+import { appUrl, token } from "./utils";
+
+export const checkoutSchema = z.object({
+  items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(99) })).min(1, "Tu carrito está vacío"),
+  name: z.string().trim().min(2, "Poné tu nombre y apellido"),
+  email: z.string().trim().toLowerCase().email("Revisá tu email"),
+  phone: z.string().trim().min(6, "Poné un teléfono para coordinar la entrega"),
+  shippingOptionId: z.string().min(1, "Elegí cómo recibir tu pedido"),
+  address: z.string().trim().optional(),
+  city: z.string().trim().optional(),
+  shippingNotes: z.string().trim().optional(),
+  paymentMethod: z.enum(["TRANSFER", "CVU", "CASH", "MERCADOPAGO"], { message: "Elegí cómo pagar" }),
+  coupon: z.string().trim().toUpperCase().optional(),
+  note: z.string().trim().max(500).optional(),
+});
+export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+export class CheckoutError extends Error {}
+
+/** Precios, stock, cupón y envío se recalculan acá, desde la base. Nada del navegador se toma como cierto. */
+export async function priceCart(storeId: string, items: { variantId: string; qty: number }[]) {
+  const variants = await db.variant.findMany({
+    where: { id: { in: items.map((i) => i.variantId) }, product: { storeId, published: true } },
+    include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } } } },
+  });
+  const lines = items.flatMap((i) => {
+    const v = variants.find((x) => x.id === i.variantId);
+    if (!v) return [];
+    return [{ variant: v, qty: i.qty, unitPrice: v.price ?? v.product.price }];
+  });
+  return lines;
+}
+
+export async function placeOrder(storeSlug: string, input: CheckoutInput) {
+  const store = await db.store.findUnique({ where: { slug: storeSlug }, include: { shippingZones: true } });
+  if (!store || store.status !== "ACTIVE") throw new CheckoutError("Esta tienda no está disponible");
+
+  const lines = await priceCart(store.id, input.items);
+  if (lines.length !== input.items.length) throw new CheckoutError("Algún producto de tu carrito ya no está disponible. Revisalo y probá de nuevo.");
+  for (const l of lines)
+    if (l.variant.stock !== null && l.variant.stock < l.qty)
+      throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}. Quedan ${l.variant.stock}.`);
+
+  const subtotalPre = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+
+  // Cupón
+  let coupon = null;
+  if (input.coupon) {
+    coupon = await db.coupon.findUnique({ where: { storeId_code: { storeId: store.id, code: input.coupon } } });
+    if (!coupon) throw new CheckoutError("El cupón no existe");
+    const v = validateCoupon(coupon, subtotalPre);
+    if (!v.ok) throw new CheckoutError(v.reason);
+  }
+
+  // Envío
+  const options = quoteShipping(store, store.shippingZones, subtotalPre);
+  const ship = options.find((o) => o.id === input.shippingOptionId);
+  if (!ship) throw new CheckoutError("Elegí una forma de entrega válida");
+  if (ship.needsAddress && !input.address) throw new CheckoutError("Poné la dirección de entrega");
+
+  // Medio de pago habilitado
+  const method = input.paymentMethod as PaymentMethod;
+  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled, CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
+  if (!enabled[method]) throw new CheckoutError("Ese medio de pago no está disponible");
+
+  const isTransfer = method === "TRANSFER" || method === "CVU";
+  const totals = computeTotals({
+    items: lines.map((l) => ({ unitPrice: l.unitPrice, qty: l.qty })),
+    shippingCost: ship.price,
+    coupon,
+    extraPercentOff: isTransfer ? store.transferDiscount : 0,
+  });
+  const publicToken = token(18);
+  const total = method === "TRANSFER" ? uniqueTransferAmount(totals.total, publicToken) : totals.total;
+
+  const order = await db.$transaction(async (tx) => {
+    for (const l of lines) {
+      if (l.variant.stock === null) continue;
+      const r = await tx.variant.updateMany({ where: { id: l.variant.id, stock: { gte: l.qty } }, data: { stock: { decrement: l.qty } } });
+      if (r.count === 0) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
+    }
+    if (coupon) {
+      const r = await tx.coupon.updateMany({ where: { id: coupon.id, OR: [{ maxUses: null }, { uses: { lt: coupon.maxUses ?? 0 } }] }, data: { uses: { increment: 1 } } });
+      if (r.count === 0) throw new CheckoutError("El cupón ya alcanzó su límite de usos");
+    }
+    const { orderCounter } = await tx.store.update({ where: { id: store.id }, data: { orderCounter: { increment: 1 } }, select: { orderCounter: true } });
+    const customer = await tx.customer.upsert({
+      where: { storeId_email: { storeId: store.id, email: input.email } },
+      update: { name: input.name, phone: input.phone },
+      create: { storeId: store.id, name: input.name, email: input.email, phone: input.phone },
+    });
+    return tx.order.create({
+      data: {
+        storeId: store.id, number: orderCounter, publicToken, customerId: customer.id,
+        contactName: input.name, contactEmail: input.email, contactPhone: input.phone,
+        shippingType: ship.type as ShippingType, shippingLabel: ship.label,
+        shippingAddress: ship.needsAddress ? input.address : ship.type === "PICKUP" ? store.pickupAddress : null,
+        shippingCity: ship.needsAddress ? input.city : null, shippingNotes: input.shippingNotes || null,
+        subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
+        couponCode: coupon?.code, paymentMethod: method, paymentRef: method === "TRANSFER" ? `P${orderCounter}` : null,
+        customerNote: input.note || null,
+        items: {
+          create: lines.map((l) => ({
+            productId: l.variant.productId, variantId: l.variant.id, name: l.variant.product.name, variantTitle: l.variant.title || null,
+            imageUrl: l.variant.product.images[0]?.url ?? null, unitPrice: l.unitPrice, quantity: l.qty,
+          })),
+        },
+        events: { create: { type: "created", message: "Pedido recibido" } },
+      },
+    });
+  });
+
+  let redirectUrl = `/${store.slug}/pedido/${order.publicToken}`;
+
+  if (method === "CVU") {
+    const charge = await getCvuProvider().createCharge({ orderId: order.id, amount: order.total, holder: store.name, description: `Pedido #${order.number}` });
+    await db.order.update({ where: { id: order.id }, data: { cvu: charge.cvu, cvuAlias: charge.alias, cvuExpiresAt: charge.expiresAt, cvuExternalId: charge.externalId } });
+  }
+  if (method === "MERCADOPAGO" && store.mpAccessToken) {
+    const pref = await createMpPreference({
+      accessToken: store.mpAccessToken, orderId: order.id, storeId: store.id, storeSlug: store.slug, publicToken: order.publicToken,
+      title: `${store.name} · Pedido #${order.number}`, total: order.total, payerEmail: order.contactEmail,
+    });
+    if (pref) {
+      await db.order.update({ where: { id: order.id }, data: { mpPreferenceId: pref.id } });
+      redirectUrl = pref.initPoint;
+    } else await addEvent(order.id, "payment", "No se pudo generar el link de Mercado Pago");
+  }
+
+  const link = appUrl(`/${store.slug}/pedido/${order.publicToken}`);
+  const itemsText = lines.map((l) => `• ${l.qty} × ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}`).join("\n");
+  await sendEmail(order.contactEmail, `${store.name}: recibimos tu pedido #${order.number}`,
+    `¡Gracias ${order.contactName}!\n\nRecibimos tu pedido #${order.number} por ${formatARS(order.total)}.\n\n${itemsText}\n\nVer el pedido y cómo pagar: ${link}\n\n${store.name}`, store.name);
+  const owner = await db.user.findUnique({ where: { id: store.ownerId } });
+  if (owner) await sendEmail(store.email || owner.email, `Nuevo pedido #${order.number} · ${formatARS(order.total)}`,
+    `Entró un pedido de ${order.contactName}.\n\n${itemsText}\n\nTotal: ${formatARS(order.total)}\nEntrega: ${ship.label}\n\nGestionalo: ${appUrl(`/admin/pedidos/${order.id}`)}`);
+
+  return { redirectUrl, external: method === "MERCADOPAGO" && redirectUrl.startsWith("http") };
+}

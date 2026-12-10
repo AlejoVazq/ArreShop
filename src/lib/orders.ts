@@ -1,0 +1,52 @@
+import "server-only";
+import type { OrderStatus } from "@prisma/client";
+import { db } from "./db";
+import { sendEmail } from "./email";
+import { formatARS } from "./domain/money";
+import { appUrl } from "./utils";
+import { ORDER_STATUS } from "./order-status";
+
+export async function addEvent(orderId: string, type: string, message: string) {
+  await db.orderEvent.create({ data: { orderId, type, message } });
+}
+
+/** Repone el stock de un pedido (al cancelar). */
+async function restock(orderId: string) {
+  const items = await db.orderItem.findMany({ where: { orderId } });
+  for (const it of items) {
+    if (it.variantId) await db.variant.updateMany({ where: { id: it.variantId, stock: { not: null } }, data: { stock: { increment: it.quantity } } });
+  }
+}
+
+export async function markOrderPaid(orderId: string, by: string) {
+  const o = await db.order.findUnique({ where: { id: orderId }, include: { store: true } });
+  if (!o || o.paymentStatus === "APPROVED" || o.status === "CANCELED") return;
+  await db.order.update({
+    where: { id: orderId },
+    data: { paymentStatus: "APPROVED", paidAt: new Date(), status: o.status === "PENDING" ? "PAID" : o.status, amountReceived: Math.max(o.amountReceived, o.total) },
+  });
+  await addEvent(orderId, "paid", `Pago confirmado (${by})`);
+  await sendEmail(
+    o.contactEmail,
+    `${o.store.name}: recibimos tu pago del pedido #${o.number}`,
+    `¡Hola ${o.contactName}!\n\nRecibimos tu pago de ${formatARS(o.total)}. Ya estamos preparando tu pedido.\n\nSeguilo acá: ${appUrl(`/${o.store.slug}/pedido/${o.publicToken}`)}\n\n${o.store.name}`,
+    o.store.name,
+  );
+}
+
+export async function setOrderStatus(storeId: string, orderId: string, status: OrderStatus, extra?: { trackingCode?: string | null }) {
+  const o = await db.order.findFirst({ where: { id: orderId, storeId }, include: { store: true } });
+  if (!o || o.status === status) return;
+  if (o.status === "CANCELED") return; // un pedido cancelado no se reabre
+  if (status === "CANCELED") await restock(orderId);
+  await db.order.update({ where: { id: orderId }, data: { status, ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) } });
+  await addEvent(orderId, "status", ORDER_STATUS[status].label + (extra?.trackingCode ? ` · seguimiento ${extra.trackingCode}` : ""));
+  const link = appUrl(`/${o.store.slug}/pedido/${o.publicToken}`);
+  const msg: Partial<Record<OrderStatus, string>> = {
+    PACKED: o.shippingType === "PICKUP" ? `Tu pedido #${o.number} ya está listo para retirar.` : `Tu pedido #${o.number} está listo y sale pronto.`,
+    SHIPPED: `Tu pedido #${o.number} está en camino.${extra?.trackingCode ? ` Código de seguimiento: ${extra.trackingCode}` : ""}`,
+    DELIVERED: `Tu pedido #${o.number} fue entregado. ¡Gracias por tu compra!`,
+    CANCELED: `Tu pedido #${o.number} fue cancelado. Si tenés dudas, escribinos.`,
+  };
+  if (msg[status]) await sendEmail(o.contactEmail, `${o.store.name}: novedades de tu pedido #${o.number}`, `¡Hola ${o.contactName}!\n\n${msg[status]}\n\nDetalle: ${link}\n\n${o.store.name}`, o.store.name);
+}

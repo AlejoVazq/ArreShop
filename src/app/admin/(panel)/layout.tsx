@@ -1,0 +1,18 @@
+import { Sidebar } from "@/components/admin/sidebar";
+import { requireStore } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { TrialBanner } from "@/components/admin/trial-banner";
+
+export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  const { user, store } = await requireStore();
+  const pending = await db.order.count({ where: { storeId: store.id, status: { in: ["PENDING", "PAID"] } } });
+  return (
+    <div className="min-h-dvh bg-paper-2 lg:flex">
+      <Sidebar storeName={store.name} storeSlug={store.slug} pendingOrders={pending} userName={user.name} />
+      <div className="min-w-0 flex-1">
+        <TrialBanner sub={store.subscription} />
+        <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}

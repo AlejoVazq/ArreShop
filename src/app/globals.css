@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  /* Papel madera */
+  --color-kraft: #c9a57a;
+  --color-kraft-light: #e6d2b5;
+  --color-kraft-pale: #f1e6d4;
+  --color-kraft-deep: #8a6a45;
+  --color-kraft-ink: #4a3722;
+
+  /* Tinta de sello */
+  --color-ink: #1d3b8f;
+  --color-ink-dark: #142b6b;
+  --color-ink-soft: #e7ecf8;
+
+  /* Papel de ticket y carbonilla */
+  --color-paper: #fbf8f2;
+  --color-paper-2: #f4efe6;
+  --color-char: #1e1b16;
+  --color-muted: #6b6358;
+  --color-line: #e5ddcf;
+  --color-line-strong: #d3c7b3;
+
+  --color-ok: #1f7a4d;
+  --color-ok-soft: #e4f3ea;
+  --color-warn: #a35c08;
+  --color-warn-soft: #fbf0dd;
+  --color-bad: #b42318;
+  --color-bad-soft: #fbe9e7;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(30 27 22 / 0.05), 0 4px 14px -6px rgb(30 27 22 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(30 27 22 / 0.06), 0 18px 40px -16px rgb(30 27 22 / 0.28);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color: var(--color-char);
+    background: var(--color-paper);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita zoom en iOS */
+    caret-color: var(--color-ink);
+  }
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-width: thin;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Display ancho de Archivo */
+.font-wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+}
+.font-semiwide {
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+}
+
+/* Sello de goma */
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: 3px double currentColor;
+  border-radius: 6px;
+  padding: 0.35em 0.8em;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  line-height: 1.05;
+}
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.25) rotate(var(--stamp-rot, -8deg));
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(0.97) rotate(var(--stamp-rot, -8deg));
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(var(--stamp-rot, -8deg));
+  }
+}
+.stamp-land {
+  transform: rotate(var(--stamp-rot, -8deg));
+  animation: stamp-land 620ms var(--ease-out-expo) 450ms both;
+}
+
+/* Textura de papel madera: fibras sutiles hechas con gradientes del propio material */
+.kraft-surface {
+  background-color: var(--color-kraft);
+  background-image:
+    radial-gradient(120% 80% at 10% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgb(74 55 34 / 0.18), transparent 60%);
+}
+
+/* Etiqueta colgante */
+.tag {
+  position: relative;
+  background: var(--color-paper);
+  border-radius: 6px 6px 6px 6px;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  padding-left: 22px;
+}
+.tag::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 999px;
+  background: var(--color-kraft-deep);
+}
+
+/* Tiendas: variables por comercio */
+.store-theme {
+  --brand: #1f6f5c;
+  --brand-contrast: #ffffff;
+}
+.store-theme ::selection {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+.store-theme :focus-visible {
+  outline-color: var(--brand);
+}
+.font-store-moderna {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+.font-store-clasica {
+  font-family: var(--font-alegreya), Georgia, serif;
+}
+.font-store-amigable {
+  font-family: var(--font-encode), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }
