@@ -1,0 +1,396 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MERCHANT
+  SUPERADMIN
+}
+
+enum StoreStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+enum OrderStatus {
+  PENDING // esperando pago
+  PAID
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELED
+}
+
+enum PaymentMethod {
+  TRANSFER // transferencia al alias del comercio (0% comisión)
+  CVU // CVU único por pedido vía proveedor
+  CASH // efectivo / pago en el local
+  MERCADOPAGO
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REFUNDED
+}
+
+enum ShippingType {
+  PICKUP
+  ZONE
+  CARRIER
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_SHIPPING
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(MERCHANT)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  stores       Store[]
+}
+
+model Session {
+  id        String   @id // token hash
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  name          String
+  priceMonthly  Int // centavos
+  maxProducts   Int? // null = ilimitado
+  features      String[]
+  sortOrder     Int            @default(0)
+  highlighted   Boolean        @default(false)
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id               String                @id @default(cuid())
+  storeId          String                @unique
+  store            Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             Plan                  @relation(fields: [planId], references: [id])
+  status           SubscriptionStatus    @default(TRIAL)
+  trialEndsAt      DateTime?
+  currentPeriodEnd DateTime?
+  createdAt        DateTime              @default(now())
+  payments         SubscriptionPayment[]
+}
+
+model SubscriptionPayment {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  amount         Int
+  months         Int          @default(1)
+  note           String?
+  paidAt         DateTime     @default(now())
+}
+
+model Store {
+  id          String      @id @default(cuid())
+  ownerId     String
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug        String      @unique
+  name        String
+  category    String?
+  description String?
+  status      StoreStatus @default(ACTIVE)
+  customDomain String?    @unique
+
+  // contacto
+  email     String?
+  phone     String?
+  whatsapp  String?
+  instagram String?
+  facebook  String?
+  address   String?
+  city      String?
+
+  // diseño
+  logoUrl      String?
+  bannerUrl    String?
+  bannerTitle  String?
+  bannerText   String?
+  primaryColor String  @default("#1F6F5C")
+  fontStyle    String  @default("moderna") // moderna | clasica | redondeada
+  announcement String?
+
+  // pagos
+  transferEnabled  Boolean @default(true)
+  transferAlias    String?
+  transferCbu      String?
+  transferHolder   String?
+  transferBank     String?
+  transferDiscount Int     @default(0) // % de descuento por transferencia
+  cashEnabled      Boolean @default(true)
+  cvuEnabled       Boolean @default(false)
+  mpEnabled        Boolean @default(false)
+  mpAccessToken    String?
+  mpPublicKey      String?
+
+  // envíos
+  pickupEnabled     Boolean @default(true)
+  pickupAddress     String?
+  pickupHours       String?
+  freeShippingFrom  Int? // centavos
+  carrierEnabled    Boolean @default(false)
+  carrierName       String? // Andreani | Correo Argentino
+  carrierFlatRate   Int?
+  carrierDays       String?
+
+  onboardingDone Boolean  @default(false)
+  orderCounter   Int      @default(1000)
+  createdAt      DateTime @default(now())
+
+  subscription  Subscription?
+  categories    Category[]
+  products      Product[]
+  orders        Order[]
+  customers     Customer[]
+  coupons       Coupon[]
+  shippingZones ShippingZone[]
+  pages         StorePage[]
+  visits        StoreVisit[]
+}
+
+model StoreVisit {
+  id      String   @id @default(cuid())
+  storeId String
+  store   Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  day     DateTime @db.Date
+  count   Int      @default(0)
+
+  @@unique([storeId, day])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name      String
+  slug      String
+  sortOrder Int       @default(0)
+  products  Product[]
+
+  @@unique([storeId, slug])
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  storeId      String
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId   String?
+  category     Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name         String
+  slug         String
+  description  String?
+  price        Int
+  comparePrice Int? // precio anterior (tachado)
+  published    Boolean        @default(true)
+  featured     Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  images       ProductImage[]
+  options      ProductOption[]
+  variants     Variant[]
+  orderItems   OrderItem[]
+
+  @@unique([storeId, slug])
+  @@index([storeId, published])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int     @default(0)
+}
+
+model ProductOption {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String // Talle, Color
+  values    String[]
+  sortOrder Int      @default(0)
+}
+
+// Todo producto tiene al menos una variante (la "default" sin opciones)
+model Variant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title      String      @default("") // "M / Rojo"
+  optionValues String[]
+  price      Int? // null = usa precio del producto
+  stock      Int? // null = stock ilimitado
+  sku        String?
+  orderItems OrderItem[]
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  phone     String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@unique([storeId, email])
+}
+
+model Coupon {
+  id          String     @id @default(cuid())
+  storeId     String
+  store       Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  code        String
+  type        CouponType
+  value       Int // % o centavos
+  minSubtotal Int?
+  maxUses     Int?
+  uses        Int        @default(0)
+  expiresAt   DateTime?
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+
+  @@unique([storeId, code])
+}
+
+model ShippingZone {
+  id        String  @id @default(cuid())
+  storeId   String
+  store     Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name      String
+  price     Int
+  eta       String?
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model StorePage {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  title     String
+  slug      String
+  content   String
+  published Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@unique([storeId, slug])
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  number        Int
+  publicToken   String        @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status        OrderStatus   @default(PENDING)
+
+  contactName   String
+  contactEmail  String
+  contactPhone  String?
+  shippingType  ShippingType
+  shippingLabel String
+  shippingAddress String?
+  shippingCity  String?
+  shippingNotes String?
+  trackingCode  String?
+
+  subtotal      Int
+  discount      Int           @default(0)
+  shippingCost  Int           @default(0)
+  total         Int
+  couponCode    String?
+
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentRef    String? // referencia corta para transferencia
+  cvu           String?
+  cvuAlias      String?
+  cvuExternalId String?       @unique
+  cvuExpiresAt  DateTime?
+  amountReceived Int          @default(0)
+  mpPreferenceId String?
+
+  notes         String? // nota interna
+  customerNote  String?
+  createdAt     DateTime      @default(now())
+  paidAt        DateTime?
+  items         OrderItem[]
+  events        OrderEvent[]
+
+  @@unique([storeId, number])
+  @@index([storeId, status])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  name      String
+  variantTitle String?
+  imageUrl  String?
+  unitPrice Int
+  quantity  Int
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model CvuCredit {
+  id         String   @id @default(cuid())
+  provider   String
+  externalId String // id de la acreditación en el proveedor
+  cvu        String
+  amount     Int
+  raw        Json?
+  createdAt  DateTime @default(now())
+
+  @@unique([provider, externalId])
+}
