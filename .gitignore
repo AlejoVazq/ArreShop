@@ -48,3 +48,6 @@ uploads/
 .impeccable/shots/
 .impeccable/mocks/
 docs/design/shots/
+
+# Material de terceros (logos de clientes): no va al repo público
+Inspo/
