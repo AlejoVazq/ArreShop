@@ -4,6 +4,8 @@ import { z } from "zod";
 import { db } from "./db";
 import { computeTotals } from "./domain/cart";
 import { bundleStock } from "./domain/bundles";
+import { isAdultProduct } from "./domain/adult";
+import { adultSelect } from "./store-public";
 import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
 import { uniqueTransferAmount } from "./domain/payments";
@@ -52,8 +54,8 @@ export async function priceCart(storeId: string, items: { variantId: string; qty
     include: {
       product: {
         include: {
-          images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: { select: { ageRestricted: true } },
-          bundleItems: { select: { variantId: true, qty: true, variant: { select: { stock: true } } } },
+          images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: adultSelect.category,
+          bundleItems: { select: { variantId: true, qty: true, variant: { select: { stock: true, product: { select: { ageRestricted: true, category: adultSelect.category } } } } } },
         },
       },
     },
@@ -79,7 +81,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     if (l.variant.stock !== null && l.variant.stock < l.qty)
       throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}. Quedan ${l.variant.stock}.`);
 
-  if (input.adultConfirmed !== true && lines.some((l) => l.variant.product.ageRestricted || l.variant.product.category?.ageRestricted))
+  if (input.adultConfirmed !== true && lines.some((l) => isAdultProduct(l.variant.product, store.adultOnly)))
     throw new CheckoutError("Tenés que confirmar que sos mayor de 18 para comprar estos productos");
 
   const subtotalPre = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);

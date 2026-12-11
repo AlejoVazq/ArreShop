@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Store, Truck } from "lucide-react";
 import { db } from "@/lib/db";
-import { getPublicStore } from "@/lib/store-public";
+import { adultSelect, getPublicStore } from "@/lib/store-public";
+import { isAdultProduct } from "@/lib/domain/adult";
 import { formatARS } from "@/lib/domain/money";
 import { ProductBuy } from "@/components/store/product-buy";
 import { Gallery } from "@/components/store/gallery";
@@ -25,8 +26,8 @@ async function load(storeSlug: string, slug: string) {
   const p = await db.product.findFirst({
     where: { storeId: s.id, slug, published: true },
     include: {
-      images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, category: true,
-      bundleItems: { select: { qty: true, variant: { select: { stock: true, title: true, product: { select: { name: true, slug: true, published: true } } } } } },
+      images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, category: { include: { section: { select: { ageRestricted: true } } } },
+      bundleItems: { select: { qty: true, variant: { select: { stock: true, title: true, product: { select: { name: true, slug: true, published: true, ageRestricted: true, category: adultSelect.category } } } } } },
     },
   });
   // Combo: su única variante toma el stock que permiten los componentes.
@@ -53,7 +54,7 @@ export default async function ProductPage({ params }: P) {
   ]);
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
   const ref = { id: p.id, storeId: s.id };
-  const adult = p.ageRestricted || !!p.category?.ageRestricted;
+  const adult = isAdultProduct(p);
   const delivery = [
     s.pickupEnabled ? { icon: Store, title: "Retiro sin cargo", text: [s.pickupAddress || "En el local", s.pickupHours].filter(Boolean).join(" · ") } : null,
     s.carrierEnabled || s._count.shippingZones > 0 || s.freeShippingFrom

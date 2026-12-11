@@ -13,10 +13,20 @@ export const getPublicStore = cache(async (slug: string) => {
   });
 });
 
+const adultCategory = { select: { ageRestricted: true, section: { select: { ageRestricted: true } } } };
+
+/** Lo que `isAdultProduct` necesita de un producto: el propio, su categoría y sección, y lo mismo de cada ítem si es combo. */
+export const adultSelect = {
+  ageRestricted: true,
+  category: adultCategory,
+  bundleItems: { select: { variant: { select: { product: { select: { ageRestricted: true, category: adultCategory } } } } } },
+} as const;
+
 export const productCardInclude = {
   images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
   variants: { select: { stock: true, price: true } },
-  category: { select: { ageRestricted: true } },
+  category: adultCategory,
+  bundleItems: adultSelect.bundleItems,
 };
 
 export async function trackVisit(storeId: string) {

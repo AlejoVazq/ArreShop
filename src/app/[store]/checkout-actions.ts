@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { isAdultProduct } from "@/lib/domain/adult";
 import { CheckoutError, checkoutSchema, placeOrder, priceCart } from "@/lib/checkout";
 import { saveCartDraft } from "@/lib/carts";
 import { quoteShipping } from "@/lib/domain/shipping";
@@ -34,7 +35,7 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     .map((l) => ({
       variantId: l.variant.id, productId: l.variant.productId, slug: l.variant.product.slug, name: l.variant.product.name, variantTitle: l.variant.title,
       price: l.unitPrice, image: l.variant.product.images[0]?.url ?? null, qty: Math.min(l.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
-      adult: l.variant.product.ageRestricted || !!l.variant.product.category?.ageRestricted,
+      adult: isAdultProduct(l.variant.product, store.adultOnly),
     }));
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   let coupon: Quote["coupon"] = null, couponError: string | null = null;

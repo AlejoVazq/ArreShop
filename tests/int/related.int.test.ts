@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { db } from "@/lib/db";
 import { relatedProducts } from "@/lib/related";
 import { makeProduct, makeStore } from "./factory";
+import { cartSuggestionsAction } from "@/app/[store]/related-actions";
 
 async function inCat(storeId: string, categoryId: string | null, opts: Parameters<typeof makeProduct>[1] = {}, extra: { featured?: boolean; published?: boolean } = {}) {
   const p = await makeProduct(storeId, opts);
@@ -57,5 +58,17 @@ describe("productos relacionados", () => {
     const old = await inCat(s.id, null);
     await soldTogether(s.id, me, old, 200);
     expect(await relatedProducts(s.id, me.id)).toEqual([]);
+  });
+
+  it("no sugiere productos de una sección +18", async () => {
+    const s = await makeStore();
+    const sec = await db.section.create({ data: { storeId: s.id, name: "Grow", slug: "grow", ageRestricted: true } });
+    const grow = await db.category.create({ data: { storeId: s.id, name: "Indoor", slug: "indoor", sectionId: sec.id } });
+    const common = await inCat(s.id, null, {}, { featured: true });
+    const g1 = await inCat(s.id, grow.id, {}, { featured: true });
+    const g2 = await inCat(s.id, grow.id, {}, { featured: true });
+    const out = await cartSuggestionsAction(s.slug, [common.id]);
+    expect(out.map((x) => x.id)).not.toContain(g1.id);
+    expect(out.map((x) => x.id)).not.toContain(g2.id);
   });
 });

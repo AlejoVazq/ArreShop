@@ -2,12 +2,12 @@ import Link from "next/link";
 import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
 import { AdultBlur } from "./age-gate";
+import { isAdultProduct, type AdultInfo } from "@/lib/domain/adult";
 
 export type CardProduct = {
   slug: string; name: string; price: number; comparePrice: number | null;
   images: { url: string }[]; variants: { stock: number | null; price: number | null }[];
-  ageRestricted?: boolean; category?: { ageRestricted: boolean } | null;
-};
+} & Partial<AdultInfo>;
 
 /** Precio con el % de transferencia aplicado (mismo redondeo que la ficha). */
 export function withTransfer(price: number, pct: number) {
@@ -18,7 +18,7 @@ export function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug: stri
   const soldOut = p.variants.length > 0 && p.variants.every((v) => v.stock !== null && v.stock <= 0);
   const prices = p.variants.map((v) => v.price ?? p.price);
   const min = Math.min(p.price, ...prices), max = Math.max(p.price, ...prices);
-  const adult = !!(p.ageRestricted || p.category?.ageRestricted);
+  const adult = isAdultProduct({ ageRestricted: false, ...p });
   const off = p.comparePrice && p.comparePrice > p.price ? Math.round((1 - p.price / p.comparePrice) * 100) : 0;
   return (
     <Link href={`/${storeSlug}/productos/${p.slug}`} className="group flex min-w-0 flex-col">
