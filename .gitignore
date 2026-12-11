@@ -40,7 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-uploads/
+# solo la carpeta de imágenes subidas de la raíz (no src/app/uploads, que las sirve)
+/uploads/
 .env
 .superpowers/
 *.log
