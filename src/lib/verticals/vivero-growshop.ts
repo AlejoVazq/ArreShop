@@ -10,7 +10,9 @@ export const viveroGrowshop: Vertical = {
   tagline: "Plantas, macetas, sustratos y cultivo",
   sections: [
     { name: "Vivero", slug: "vivero", description: "Plantas, esquejes, macetas y tierras" },
-    { name: "Grow", slug: "grow", description: "Indoor, luces, fertilizantes y parafernalia" }, // abierta: solo Parafernalia es +18
+    // Grow pide la edad: indoor, luces, extracción, hidroponia y parafernalia. Fertilizantes y medidores sirven
+    // también para jardinería, así que van en Vivero.
+    { name: "Grow", slug: "grow", description: "Indoor, luces, extracción y parafernalia", ageRestricted: true },
   ],
   categories: [
     { name: "Plantas de interior", section: "vivero" }, // 0
@@ -20,10 +22,10 @@ export const viveroGrowshop: Vertical = {
     { name: "Macetas", section: "vivero" }, // 4
     { name: "Sustratos y tierras", section: "vivero" }, // 5
     { name: "Herramientas", section: "vivero" }, // 6
-    { name: "Indoor e iluminación", section: "grow" }, // 7
-    { name: "Extracción y clima", section: "grow" }, // 8
-    { name: "Fertilizantes de cultivo", section: "grow" }, // 9
-    { name: "Medición", section: "grow" }, // 10
+    { name: "Fertilizantes", section: "vivero" }, // 7
+    { name: "Medición", section: "vivero" }, // 8
+    { name: "Indoor e iluminación", section: "grow" }, // 9
+    { name: "Extracción y clima", section: "grow" }, // 10
     { name: "Parafernalia", section: "grow", ageRestricted: true }, // 11
   ],
   attributeFields: [
@@ -86,14 +88,14 @@ export const viveroGrowshop: Vertical = {
     { cat: 5, name: "Sustrato para cactus y suculentas 5 L", price: 390000, desc: "Con arena y perlita para que drene rápido.", image: F + "brote-en-sustrato.jpg", barcode: "2000000000016",
       attributes: { contenido: "5 L" } },
     // Fertilizantes
-    { cat: 9, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
+    { cat: 7, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
       attributes: { contenido: "1 L" } },
     { cat: 5, name: "Humus de lombriz 5 kg", price: 650000, desc: "Abono orgánico para mezclar con la tierra.", barcode: "2000000000018",
       attributes: { contenido: "5 kg" } },
     // Cultivo e iluminación (7, Grow)
-    { cat: 7, name: "Panel LED de cultivo 100 W", price: 8900000, compare: 9900000, desc: "Espectro completo, bajo consumo. Cubre 60 × 60 cm.", image: F + "plantines-luz-de-cultivo.jpg", barcode: "2000000000019",
+    { cat: 9, name: "Panel LED de cultivo 100 W", price: 8900000, compare: 9900000, desc: "Espectro completo, bajo consumo. Cubre 60 × 60 cm.", image: F + "plantines-luz-de-cultivo.jpg", barcode: "2000000000019",
       attributes: { tamano: "30 × 30 cm" } },
-    { cat: 7, name: "Kit hidropónico para lechugas", price: 4500000, desc: "Para 12 plantas, con bomba y canaletas. Cosechás en 6 semanas.", image: F + "hidroponia-lechugas.jpg", barcode: "2000000000020",
+    { cat: 9, name: "Kit hidropónico para lechugas", price: 4500000, desc: "Para 12 plantas, con bomba y canaletas. Cosechás en 6 semanas.", image: F + "hidroponia-lechugas.jpg", barcode: "2000000000020",
       attributes: { ubicacion: "Interior y exterior", tamano: "100 × 40 cm" } },
     { cat: 6, name: "Guantes de jardinería", price: 650000, desc: "Palma de látex que no deja pasar la tierra y puño elastizado.", image: F + "herramientas-guantes.jpg", barcode: "2000000000025",
       attributes: { tamano: "Talle único" } },
@@ -106,16 +108,16 @@ export const viveroGrowshop: Vertical = {
       attributes: { contenido: "50 hojas" } },
     { cat: 11, name: "Frasco hermético de vidrio 500 ml", price: 680000, desc: "Tapa con cierre de goma. Conserva aromas.", barcode: "2000000000024",
       attributes: { contenido: "500 ml" } },
-    // Más grow, del rubro Growshop
+    // Del rubro Growshop: fertilizantes y medidores van a Vivero; el timer de luces, a Indoor
     ...fromGrow([
-      ["Carpa indoor 80×80×160 cm", 7],
-      ["Extractor de aire 4\" (100 mm)", 8],
-      ["Ventilador clip 15 cm", 8],
-      ["Top Crop Veg 250 ml", 9],
-      ["Top Crop Candy 250 ml", 9],
-      ["Medidor de pH digital", 10],
-      ["Termohigrómetro digital", 10],
-      ["Timer analógico", 10],
+      ["Carpa indoor 80×80×160 cm", 9],
+      ["Extractor de aire 4\" (100 mm)", 10],
+      ["Ventilador clip 15 cm", 10],
+      ["Top Crop Veg 250 ml", 7],
+      ["Top Crop Candy 250 ml", 7],
+      ["Medidor de pH digital", 8],
+      ["Termohigrómetro digital", 8],
+      ["Timer analógico", 9],
     ]),
   ],
 };

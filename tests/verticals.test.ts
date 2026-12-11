@@ -41,15 +41,21 @@ describe("registro de rubros", () => {
     expect(g.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
   });
 
-  it("vivero-growshop: secciones Vivero y Grow (solo Parafernalia +18), esqueje de potus, 12+ productos de grow", () => {
+  it("vivero-growshop: lo que sirve para jardinería va en Vivero; lo propio de grow, en Grow +18", () => {
     const v = getVertical("vivero-growshop");
     expect(v.sections?.map((x) => x.slug)).toEqual(["vivero", "grow"]);
-    // Grow está abierta (fertilizantes, medición, indoor…): solo Parafernalia pide la edad.
-    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBeFalsy();
-    expect(v.categories.filter((c) => c.ageRestricted).map((c) => c.name)).toEqual(["Parafernalia"]);
+    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBe(true);
     for (const c of v.categories) expect(c.section, c.name).toBeDefined();
-    const growCats = new Set(v.categories.flatMap((c, i) => (c.section === "grow" ? [i] : [])));
-    expect(v.samples.filter((x) => growCats.has(x.cat)).length).toBeGreaterThanOrEqual(12);
+    const sectionOf = (name: string) => {
+      const p = v.samples.find((x) => x.name === name);
+      expect(p, name).toBeDefined();
+      return v.categories[p!.cat].section;
+    };
+    for (const n of ["Top Crop Veg 250 ml", "Top Crop Candy 250 ml", "Fertilizante líquido para floración 1 L", "Medidor de pH digital", "Termohigrómetro digital"])
+      expect(sectionOf(n), n).toBe("vivero");
+    for (const n of ["Carpa indoor 80×80×160 cm", "Panel LED de cultivo 100 W", "Kit hidropónico para lechugas", "Timer analógico", "Extractor de aire 4\" (100 mm)", "Ventilador clip 15 cm", "Picador de aluminio 4 partes", "Librillo de papel de armar x 50", "Frasco hermético de vidrio 500 ml"])
+      expect(sectionOf(n), n).toBe("grow");
+    expect(v.categories.filter((c) => c.section === "vivero").map((c) => c.name)).toEqual(expect.arrayContaining(["Fertilizantes", "Medición"]));
     expect(v.samples.some((x) => /esqueje de potus/i.test(x.name))).toBe(true);
   });
 

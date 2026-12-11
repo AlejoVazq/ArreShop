@@ -30,4 +30,22 @@ describe("asignar fotos a productos por nombre de archivo", () => {
     expect((await db.productImage.findMany({ where: { productId: con.id } })).map((i) => i.url)).toEqual(["/fotos/ya.jpg"]);
     expect(await db.productImage.count({ where: { productId: ajeno.id } })).toBe(0);
   });
+
+  it("con replace cambia la foto de los productos que ya tenían", async () => {
+    const up = await mkdtemp(path.join(tmpdir(), "arreshop-up-"));
+    process.env.UPLOAD_DIR = up;
+    const src = path.join(up, "origen");
+    await mkdir(src);
+    const s = await makeStore();
+    const con = await makeProduct(s.id);
+    await db.product.update({ where: { id: con.id }, data: { images: { create: [{ url: "/fotos/chala.jpg" }, { url: "/fotos/otra.jpg", sortOrder: 1 }] } } });
+    await writeFile(path.join(src, `${con.slug}.jpg`), "jpg");
+
+    const r = await attachImages(s.slug, src, { replace: true });
+
+    expect(r.attached).toEqual([con.slug]);
+    const urls = (await db.productImage.findMany({ where: { productId: con.id } })).map((i) => i.url);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toMatch(new RegExp(`^/uploads/${s.id}/`));
+  });
 });
