@@ -38,12 +38,12 @@ Cerrá con la prueba de 14 días sin tarjeta y ofrecé ayudarlo a cargar los pri
 
 Algunos rubros vienen armados para comercios que venden cosas para mayores de edad:
 
-- **Vivero y growshop** separa la tienda en dos **secciones**: *Vivero*, que está abierta, y *Grow*, marcada +18. En la portada aparece una tarjeta grande por sección. Cuando el cliente entra a Grow, la tienda le pide una sola vez que confirme que es mayor de 18, y el navegador se acuerda. Mientras no confirme, las fotos de Grow se ven borrosas y sus productos no aparecen en Destacados ni en "Te puede interesar".
+- **Vivero y growshop** separa la tienda en dos **secciones**, *Vivero* y *Grow*, con una tarjeta grande por sección en la portada. Las dos están abiertas: fertilizantes, medición, indoor y clima se ven y se compran sin pedir la edad. Solo la categoría *Parafernalia* es +18: al entrar ahí, la tienda pide una sola vez que el cliente confirme que es mayor de 18. Hasta que confirma, esas fotos no se muestran y esos productos no aparecen en Destacados ni en "Te puede interesar".
 - **Growshop** pide +18 apenas se entra a la tienda. Después de confirmar, todo se ve normal.
 
 Cualquier comercio puede hacer lo mismo desde el panel: en **Categorías** crea secciones, marca una como +18 y elige la sección de cada categoría. En **Diseño** activa "Pedir +18 al entrar a la tienda".
 
-En el guion, después de mostrar una compra del vivero: "Mirá: entrás a Grow y te pide la edad una sola vez. No hace falta armar otra tienda".
+En el guion, después de mostrar una compra del vivero: "Mirá: el grow está a la vista, y solo la parafernalia te pide la edad, una sola vez. No hace falta armar otra tienda".
 
 ### Crear las demos de grow en el servidor
 

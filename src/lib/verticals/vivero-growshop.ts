@@ -10,7 +10,7 @@ export const viveroGrowshop: Vertical = {
   tagline: "Plantas, macetas, sustratos y cultivo",
   sections: [
     { name: "Vivero", slug: "vivero", description: "Plantas, esquejes, macetas y tierras" },
-    { name: "Grow", slug: "grow", description: "Indoor, luces, fertilizantes y parafernalia", ageRestricted: true },
+    { name: "Grow", slug: "grow", description: "Indoor, luces, fertilizantes y parafernalia" }, // abierta: solo Parafernalia es +18
   ],
   categories: [
     { name: "Plantas de interior", section: "vivero" }, // 0

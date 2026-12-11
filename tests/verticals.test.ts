@@ -41,10 +41,12 @@ describe("registro de rubros", () => {
     expect(g.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
   });
 
-  it("vivero-growshop: secciones Vivero y Grow (+18), esqueje de potus, 12+ productos de grow", () => {
+  it("vivero-growshop: secciones Vivero y Grow (solo Parafernalia +18), esqueje de potus, 12+ productos de grow", () => {
     const v = getVertical("vivero-growshop");
     expect(v.sections?.map((x) => x.slug)).toEqual(["vivero", "grow"]);
-    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBe(true);
+    // Grow está abierta (fertilizantes, medición, indoor…): solo Parafernalia pide la edad.
+    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBeFalsy();
+    expect(v.categories.filter((c) => c.ageRestricted).map((c) => c.name)).toEqual(["Parafernalia"]);
     for (const c of v.categories) expect(c.section, c.name).toBeDefined();
     const growCats = new Set(v.categories.flatMap((c, i) => (c.section === "grow" ? [i] : [])));
     expect(v.samples.filter((x) => growCats.has(x.cat)).length).toBeGreaterThanOrEqual(12);
