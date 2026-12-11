@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Store, Truck } from "lucide-react";
 import { db } from "@/lib/db";
-import { getPublicStore, productCardInclude } from "@/lib/store-public";
+import { getPublicStore } from "@/lib/store-public";
 import { formatARS } from "@/lib/domain/money";
 import { ProductBuy } from "@/components/store/product-buy";
 import { Gallery } from "@/components/store/gallery";
 import { AgeGate } from "@/components/store/age-gate";
+import { relatedProducts } from "@/lib/related";
 import { ProductSpecs, RelatedProducts, ReviewsSummary, StockAlertForm } from "@/components/store/slots";
 import { wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
@@ -36,11 +37,7 @@ export default async function ProductPage({ params }: P) {
   const r = await load(store, slug);
   if (!r) notFound();
   const { s, p } = r;
-  const related = await db.product.findMany({
-    where: { storeId: s.id, published: true, id: { not: p.id }, ...(p.categoryId ? { categoryId: p.categoryId } : {}) },
-    include: productCardInclude,
-    take: 4,
-  });
+  const related = await relatedProducts(s.id, p.id, 4);
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
   const soldOut = p.variants.every((v) => v.stock !== null && v.stock <= 0);
   const ref = { id: p.id, storeId: s.id };

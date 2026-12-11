@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { cartSuggestionsAction, type Suggestion } from "@/app/[store]/related-actions";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "./cart";
 import { Drawer } from "./drawer";
@@ -14,6 +15,14 @@ export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string;
   const { lines, subtotal, setQty, remove, drawerOpen, setDrawerOpen } = useCart();
   const close = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
   const missing = freeShippingFrom ? freeShippingFrom - subtotal : 0;
+  const [suggest, setSuggest] = useState<Suggestion[]>([]);
+  const productKey = lines.map((l) => l.productId).join(",");
+  useEffect(() => {
+    if (!drawerOpen || !productKey) return;
+    let alive = true;
+    cartSuggestionsAction(storeSlug, productKey.split(",")).then((r) => { if (alive) setSuggest(r); }).catch(() => {});
+    return () => { alive = false; };
+  }, [drawerOpen, productKey, storeSlug]);
 
   return (
     <Drawer
@@ -60,6 +69,22 @@ export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string;
               </div>
             </li>
           ))}
+          {suggest.length ? (
+            <li className="py-5">
+              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Te puede interesar</p>
+              <ul className="mt-3 grid grid-cols-3 gap-3">
+                {suggest.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/${storeSlug}/productos/${p.slug}`} onClick={close} className="group block">
+                      <ProductThumb url={p.image} name={p.name} rounded="rounded-[4px]" />
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug group-hover:underline">{p.name}</p>
+                      <p className="tabular text-[13px] font-bold">{formatARS(p.price)}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : null}
         </ul>
       ) : (
         <div className="px-6 py-16 text-center">

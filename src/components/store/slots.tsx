@@ -3,7 +3,7 @@
  *  - ProductSpecs     → P2 (ficha del rubro: cuidados de la planta, talles, etc.)
  *  - ReviewsSummary   → P3 (reseñas)
  *  - StockAlertForm   → P3 (avisame cuando entre)
- *  - RelatedProducts  → P3 la reemplaza por recomendaciones; hasta entonces muestra la misma categoría.
+ *  - RelatedProducts  → recibe las recomendaciones de relatedProducts (misma categoría, comprados juntos, destacados).
  * Mientras no tengan contenido devuelven null: la ficha no reserva espacio vacío.
  */
 import { ProductCard, type CardProduct } from "./product-card";
