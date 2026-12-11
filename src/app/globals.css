@@ -247,3 +247,40 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Mapa 3D: rótulo de cada local, a la derecha de su prisma; es un link a la tienda.
+   MapLibre posiciona el elemento con transform: no animar transform acá. */
+.mapa-marcador {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+  padding: 0.3em 0.65em;
+  font: 700 13px/1.15 var(--font-sans);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-lift);
+  transition: background-color 160ms ease-out;
+}
+.mapa-marcador::before {
+  content: "";
+  position: absolute;
+  left: -0.45em;
+  top: 50%;
+  translate: 0 -50%;
+  border: 0.45em solid transparent;
+  border-right-color: var(--color-tinta);
+  border-left: 0;
+  transition: border-color 160ms ease-out;
+}
+.mapa-marcador[data-kind="demo"] { background: var(--color-tinta-2); }
+.mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-tinta-2); }
+.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-verde); color: #fff; }
+.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
+.mapa-marcador[hidden] { display: none; }
+.maplibregl-ctrl-attrib { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) {
+  .mapa-marcador, .mapa-marcador::before { transition: none; }
+}
