@@ -50,8 +50,11 @@ async function addSampleOrders(storeId: string) {
 
 /** Tienda de demostración con dueño oculto, muestras del rubro y pedidos de ejemplo. Lista para cobrar por transferencia y retiro. */
 export async function createDemoStore(input: DemoInput): Promise<Store> {
-  const owner = await db.user.create({
-    data: { name: `Demo ${input.name}`, email: demoOwnerEmail(input.slug), passwordHash: await bcrypt.hash(token(24), 10) },
+  // upsert: si un intento anterior falló después de crear el usuario, se reutiliza en vez de chocar con el email único.
+  const owner = await db.user.upsert({
+    where: { email: demoOwnerEmail(input.slug) },
+    update: {},
+    create: { name: `Demo ${input.name}`, email: demoOwnerEmail(input.slug), passwordHash: await bcrypt.hash(token(24), 10) },
   });
   const store = await createStoreFor({
     ownerId: owner.id, name: input.name, slug: input.slug, vertical: input.vertical, whatsapp: input.whatsapp ?? null,
@@ -78,15 +81,18 @@ async function requireDemo(storeId: string) {
 /** Vuelve la demo a su estado inicial: borra pedidos, clientes, cupones, productos y categorías, y recrea muestras y pedidos. */
 export async function resetDemoStore(storeId: string): Promise<void> {
   const s = await requireDemo(storeId);
-  await db.$transaction([
-    db.order.deleteMany({ where: { storeId } }), // ítems y eventos caen en cascada
-    db.cvuCredit.deleteMany({ where: { cvu: { in: (await db.order.findMany({ where: { storeId, cvu: { not: null } }, select: { cvu: true } })).map((o) => o.cvu!) } } }),
-    db.customer.deleteMany({ where: { storeId } }),
-    db.coupon.deleteMany({ where: { storeId } }),
-    db.product.deleteMany({ where: { storeId } }), // variantes, fotos, opciones y movimientos de stock en cascada
-    db.category.deleteMany({ where: { storeId } }),
-    db.store.update({ where: { id: storeId }, data: { orderCounter: 1000 } }),
-  ]);
+  await db.$transaction(async (tx) => {
+    // Primero se bloquea la fila de la tienda: un checkout en vuelo (que incrementa orderCounter) espera a que termine el reset
+    // o termina antes y su pedido se borra acá. El contador no se reinicia, así nunca se repite un número de pedido.
+    await tx.store.update({ where: { id: storeId }, data: { orderCounter: { increment: 0 } } });
+    const cvus = (await tx.order.findMany({ where: { storeId, cvu: { not: null } }, select: { cvu: true } })).map((o) => o.cvu!);
+    await tx.order.deleteMany({ where: { storeId } }); // ítems y eventos caen en cascada
+    if (cvus.length) await tx.cvuCredit.deleteMany({ where: { cvu: { in: cvus } } });
+    await tx.customer.deleteMany({ where: { storeId } });
+    await tx.coupon.deleteMany({ where: { storeId } });
+    await tx.product.deleteMany({ where: { storeId } }); // variantes, fotos, opciones y movimientos de stock en cascada
+    await tx.category.deleteMany({ where: { storeId } });
+  });
   await addSampleProducts(storeId, s.vertical);
   await addSampleOrders(storeId);
 }

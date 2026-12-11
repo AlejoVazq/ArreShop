@@ -27,10 +27,15 @@ export async function createDemoAction(_: ActionResult, fd: FormData): Promise<A
     if ("error" in up) return { error: `Logo: ${up.error}` };
     logoUrl = up.url;
   }
-  await createDemoStore({
-    name, slug, vertical, primaryColor: /^#[0-9a-f]{6}$/i.test(color) ? color : undefined, logoUrl,
-    whatsapp: optStr(fd, "whatsapp"), address: optStr(fd, "address"), city: optStr(fd, "city"), note: optStr(fd, "note"),
-  });
+  try {
+    await createDemoStore({
+      name, slug, vertical, primaryColor: /^#[0-9a-f]{6}$/i.test(color) ? color : undefined, logoUrl,
+      whatsapp: optStr(fd, "whatsapp"), address: optStr(fd, "address"), city: optStr(fd, "city"), note: optStr(fd, "note"),
+    });
+  } catch (e) {
+    console.error("createDemoStore", e);
+    return { error: "No pudimos crear la demo. Probá con otra dirección web." };
+  }
   revalidatePath("/superadmin/demos");
   return { ok: true, message: `Demo "${name}" lista en /${slug}` };
 }

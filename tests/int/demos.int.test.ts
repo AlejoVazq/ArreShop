@@ -54,4 +54,27 @@ describe("demos gestionadas", () => {
     expect(await demoOwnerForImpersonation(sa.id, demo.id)).toBe(demo.ownerId);
     expect(await db.auditLog.count({ where: { actorId: sa.id, storeId: demo.id, action: "demo.impersonate" } })).toBe(1);
   });
+
+  it("resetDemoStore no reutiliza números de pedido (un pedido en vuelo no choca con el contador)", async () => {
+    const s = await createDemoStore({ name: "Numeros", slug: slug(), vertical: "general" });
+    const maxBefore = Math.max(...(await db.order.findMany({ where: { storeId: s.id } })).map((o) => o.number));
+    await resetDemoStore(s.id);
+    const after = (await db.order.findMany({ where: { storeId: s.id } })).map((o) => o.number);
+    expect(Math.min(...after)).toBeGreaterThan(maxBefore);
+    expect((await db.store.findUniqueOrThrow({ where: { id: s.id } })).orderCounter).toBe(Math.max(...after));
+  });
+
+  it("resetDemoStore borra pedidos y clientes reales de la demo", async () => {
+    const s = await createDemoStore({ name: "Limpia", slug: slug(), vertical: "general" });
+    await db.customer.create({ data: { storeId: s.id, name: "Real", email: "real@test.local" } });
+    await resetDemoStore(s.id);
+    expect(await db.customer.count({ where: { storeId: s.id, email: "real@test.local" } })).toBe(0);
+  });
+
+  it("createDemoStore reutiliza un dueño oculto que quedó de un intento fallido", async () => {
+    const sl = slug();
+    await db.user.create({ data: { name: "Huérfano", email: `demo+${sl}@mitienda.local`, passwordHash: "x" } });
+    const s = await createDemoStore({ name: "Reintento", slug: sl, vertical: "general" });
+    expect(s.isDemo).toBe(true);
+  });
 });
