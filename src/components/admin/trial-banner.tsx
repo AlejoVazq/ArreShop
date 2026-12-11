@@ -7,7 +7,7 @@ export function TrialBanner({ sub }: { sub: (Subscription & { plan: Plan }) | nu
   if (sub.status === "TRIAL" && sub.trialEndsAt) {
     const days = Math.max(0, Math.ceil((sub.trialEndsAt.getTime() - now) / 86400_000));
     return (
-      <div className="kraft-surface px-4 py-2 text-center text-[14px] font-medium text-kraft-ink sm:px-8">
+      <div className="border-b border-filete bg-zona px-4 py-2 text-center text-[14px] font-medium text-tinta sm:px-8">
         {days > 0 ? `Te quedan ${days} ${days === 1 ? "día" : "días"} de prueba gratis.` : "Terminó tu prueba gratis."}{" "}
         <Link href="/admin/plan" className="font-bold underline">
           Ver planes

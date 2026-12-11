@@ -19,7 +19,7 @@ export default async function PagesPage() {
             <ActionForm action={savePageAction} className="flex flex-col gap-4 p-5">
               <input type="hidden" name="id" value={p.id} />
               <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-muted" />
+                <FileText className="h-5 w-5 text-tinta-2" />
                 <Input name="title" defaultValue={p.title} className="font-bold" aria-label="Título" />
               </div>
               <Textarea name="content" defaultValue={p.content} rows={5} aria-label="Contenido" />
@@ -30,9 +30,9 @@ export default async function PagesPage() {
                 </div>
               </div>
             </ActionForm>
-            <form action={deletePageAction} className="border-t border-line px-5 py-2.5">
+            <form action={deletePageAction} className="border-t border-filete px-5 py-2.5">
               <input type="hidden" name="id" value={p.id} />
-              <button className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-bad">
+              <button className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-tinta-2 hover:text-bad">
                 <Trash2 className="h-3.5 w-3.5" /> Borrar página
               </button>
             </form>

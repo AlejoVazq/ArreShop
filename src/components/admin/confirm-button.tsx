@@ -12,7 +12,7 @@ export function ConfirmButton({ children, message, variant = "danger" }: { child
       </button>
     );
   return (
-    <span className="flex flex-wrap items-center gap-2 rounded-[10px] bg-bad-soft px-3 py-1.5 text-[14px] text-bad">
+    <span className="flex flex-wrap items-center gap-2 rounded-[4px] bg-bad-soft px-3 py-1.5 text-[14px] text-bad">
       <span className="font-medium">{message}</span>
       <button type="submit" className="rounded-md bg-bad px-2.5 py-1 font-semibold text-white">
         Sí, confirmar

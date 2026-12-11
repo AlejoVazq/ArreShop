@@ -64,12 +64,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               <Badge tone={PAYMENT_STATUS[o.paymentStatus].tone}>{PAYMENT_STATUS[o.paymentStatus].label}</Badge>
             </div>
             {o.status === "PENDING" ? (
-              <div className="mt-4 rounded-[12px] bg-warn-soft p-4">
+              <div className="mt-4 rounded-[4px] bg-warn-soft p-4">
                 <p className="font-semibold text-warn">
                   Esperando el pago de {formatARS(o.total)} por {PAYMENT_METHOD[o.paymentMethod].toLowerCase()}.
                 </p>
                 {o.paymentMethod === "TRANSFER" && o.paymentRef ? (
-                  <p className="mt-1 text-[14px] text-char">
+                  <p className="mt-1 text-[14px] text-tinta">
                     Buscá en tu cuenta una transferencia de <b className="tabular">{formatARS(o.total)}</b> (monto exacto con centavos) o con la referencia <b>{o.paymentRef}</b>.
                   </p>
                 ) : null}
@@ -108,7 +108,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               </p>
             ) : null}
             {o.status !== "PENDING" && o.status !== "CANCELED" && o.status !== "DELIVERED" ? (
-              <form action={updateOrderStatusAction} className="mt-4 border-t border-line pt-4">
+              <form action={updateOrderStatusAction} className="mt-4 border-t border-filete pt-4">
                 <input type="hidden" name="id" value={o.id} />
                 <input type="hidden" name="status" value="CANCELED" />
                 <ConfirmButton variant="secondary" message="¿Cancelar el pedido? Se repone el stock. Si ya te pagó, acordate de devolver el dinero.">
@@ -120,26 +120,26 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
           <Card>
             <CardHeader title="Productos" />
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-filete">
               {o.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 px-5 py-3">
                   <ProductThumb url={it.imageUrl} name={it.name} className="w-12 shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{it.name}</span>
-                    {it.variantTitle ? <span className="text-[13px] text-muted">{it.variantTitle}</span> : null}
+                    {it.variantTitle ? <span className="text-[13px] text-tinta-2">{it.variantTitle}</span> : null}
                   </span>
-                  <span className="tabular text-[14px] text-muted">
+                  <span className="tabular text-[14px] text-tinta-2">
                     {it.quantity} × {formatARS(it.unitPrice)}
                   </span>
                   <span className="tabular w-24 text-right font-semibold">{formatARS(it.unitPrice * it.quantity)}</span>
                 </li>
               ))}
             </ul>
-            <dl className="tabular space-y-1.5 border-t border-line px-5 py-4 text-[14.5px]">
+            <dl className="tabular space-y-1.5 border-t border-filete px-5 py-4 text-[14.5px]">
               <Row k="Subtotal" v={formatARS(o.subtotal)} />
               {o.discount > 0 ? <Row k={`Descuento${o.couponCode ? ` (${o.couponCode})` : ""}`} v={`− ${formatARS(o.discount)}`} /> : null}
               <Row k={o.shippingLabel} v={o.shippingCost ? formatARS(o.shippingCost) : "Gratis"} />
-              <div className="flex justify-between border-t border-line pt-2 text-[17px] font-extrabold">
+              <div className="flex justify-between border-t border-filete pt-2 text-[17px] font-extrabold">
                 <dt>Total</dt>
                 <dd>{formatARS(o.total)}</dd>
               </div>
@@ -151,10 +151,10 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <ol className="px-5 py-4">
               {o.events.map((e) => (
                 <li key={e.id} className="relative flex gap-3 pb-4 last:pb-0">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ink" />
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-verde" />
                   <span>
                     <span className="block text-[14.5px] font-medium">{e.message}</span>
-                    <span className="text-[13px] text-muted">{formatDateTime(e.createdAt)}</span>
+                    <span className="text-[13px] text-tinta-2">{formatDateTime(e.createdAt)}</span>
                   </span>
                 </li>
               ))}
@@ -167,19 +167,19 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <CardHeader title="Cliente" />
             <div className="space-y-1 px-5 py-4 text-[14.5px]">
               <p className="font-semibold">{o.contactName}</p>
-              <p className="text-muted">{o.contactEmail}</p>
-              {o.contactPhone ? <p className="text-muted">{o.contactPhone}</p> : null}
-              {o.customerNote ? <p className="mt-3 rounded-[10px] bg-kraft-pale px-3 py-2 text-kraft-ink">“{o.customerNote}”</p> : null}
+              <p className="text-tinta-2">{o.contactEmail}</p>
+              {o.contactPhone ? <p className="text-tinta-2">{o.contactPhone}</p> : null}
+              {o.customerNote ? <p className="mt-3 rounded-[4px] bg-plano px-3 py-2 text-tinta">“{o.customerNote}”</p> : null}
             </div>
           </Card>
           <Card>
             <CardHeader title="Entrega" />
             <div className="space-y-1 px-5 py-4 text-[14.5px]">
               <p className="flex items-center gap-2 font-semibold">
-                <MapPin className="h-4 w-4 text-muted" /> {o.shippingLabel}
+                <MapPin className="h-4 w-4 text-tinta-2" /> {o.shippingLabel}
               </p>
-              {o.shippingAddress ? <p className="text-muted">{o.shippingAddress}{o.shippingCity ? `, ${o.shippingCity}` : ""}</p> : null}
-              {o.shippingNotes ? <p className="text-muted">{o.shippingNotes}</p> : null}
+              {o.shippingAddress ? <p className="text-tinta-2">{o.shippingAddress}{o.shippingCity ? `, ${o.shippingCity}` : ""}</p> : null}
+              {o.shippingNotes ? <p className="text-tinta-2">{o.shippingNotes}</p> : null}
               {o.trackingCode ? <p>Seguimiento: <b>{o.trackingCode}</b></p> : null}
             </div>
           </Card>
@@ -187,9 +187,9 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <CardHeader title="Pago" />
             <div className="space-y-1 px-5 py-4 text-[14.5px]">
               <p className="font-semibold">{PAYMENT_METHOD[o.paymentMethod]}</p>
-              {o.paymentRef ? <p className="text-muted">Referencia: {o.paymentRef}</p> : null}
-              {o.cvu ? <p className="text-muted">CVU asignado: <span className="tabular">{o.cvu}</span></p> : null}
-              {o.paidAt ? <p className="text-muted">Pagado el {formatDateTime(o.paidAt)}</p> : null}
+              {o.paymentRef ? <p className="text-tinta-2">Referencia: {o.paymentRef}</p> : null}
+              {o.cvu ? <p className="text-tinta-2">CVU asignado: <span className="tabular">{o.cvu}</span></p> : null}
+              {o.paidAt ? <p className="text-tinta-2">Pagado el {formatDateTime(o.paidAt)}</p> : null}
             </div>
           </Card>
           <Card>
@@ -209,7 +209,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-muted">{k}</dt>
+      <dt className="text-tinta-2">{k}</dt>
       <dd>{v}</dd>
     </div>
   );

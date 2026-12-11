@@ -3,21 +3,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Home, ShoppingBag, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, Menu, X, LogOut,
+  Home, ShoppingBag, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
+  type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
-const groups = [
-  { items: [
+type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; badge?: boolean };
+
+const groups: { title: string; items: Item[] }[] = [
+  { title: "Vender", items: [
     { href: "/admin", label: "Inicio", icon: Home, exact: true },
-    { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag, badge: "orders" },
-    { href: "/admin/productos", label: "Productos", icon: Package },
-    { href: "/admin/categorias", label: "Categorías", icon: Tags },
-    { href: "/admin/clientes", label: "Clientes", icon: Users },
+    { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag, badge: true },
     { href: "/admin/cupones", label: "Cupones", icon: TicketPercent },
   ] },
-  { title: "Tu tienda", items: [
+  { title: "Catálogo", items: [
+    { href: "/admin/productos", label: "Productos", icon: Package },
+    { href: "/admin/categorias", label: "Categorías", icon: Tags },
+  ] },
+  { title: "Clientes", items: [
+    { href: "/admin/clientes", label: "Clientes", icon: Users },
+  ] },
+  { title: "Configuración", items: [
     { href: "/admin/diseno", label: "Diseño", icon: Palette },
     { href: "/admin/pagos", label: "Medios de pago", icon: Wallet },
     { href: "/admin/envios", label: "Envíos", icon: Truck },
@@ -25,21 +32,42 @@ const groups = [
     { href: "/admin/configuracion", label: "Datos del local", icon: Settings },
     { href: "/admin/plan", label: "Mi plan", icon: CreditCard },
   ] },
-] as const;
+];
+
+/** Los 4 accesos de la barra inferior en celular; el resto vive en "Más". */
+const mobileTabs: Item[] = [
+  { href: "/admin", label: "Inicio", icon: Home, exact: true },
+  { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag, badge: true },
+  { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/clientes", label: "Clientes", icon: Users },
+];
+
+const isActive = (pathname: string, it: Item) => (it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(it.href + "/"));
 
 export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { storeName: string; storeSlug: string; pendingOrders: number; userName: string }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [pathname]);
+  useEffect(() => {
+    if (!more) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [more]);
+
+  const badge = (active: boolean) =>
+    pendingOrders > 0 ? (
+      <span className={cn("tabular rounded-[3px] px-1.5 text-[12px] font-bold leading-5", active ? "bg-papel text-verde-osc" : "bg-verde text-white")}>{pendingOrders}</span>
+    ) : null;
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-      {groups.map((g, gi) => (
-        <div key={gi}>
-          {"title" in g ? <p className="px-3 pb-1.5 text-[12.5px] font-semibold text-muted">{g.title}</p> : null}
-          <ul className="flex flex-col gap-0.5">
+    <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4" aria-label="Panel">
+      {groups.map((g) => (
+        <div key={g.title}>
+          <p className="font-rotulo px-3 pb-1.5 text-[11.5px] text-tinta-2">{g.title}</p>
+          <ul className="flex flex-col gap-px">
             {g.items.map((it) => {
-              const active = "exact" in it && it.exact ? pathname === it.href : pathname.startsWith(it.href);
+              const active = isActive(pathname, it);
               const Icon = it.icon;
               return (
                 <li key={it.href}>
@@ -47,15 +75,13 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
                     href={it.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[15px] font-medium transition-colors",
-                      active ? "bg-ink text-white" : "text-char hover:bg-paper-2",
+                      "flex h-10 items-center gap-3 rounded-[4px] px-3 text-[14.5px] font-medium transition-colors",
+                      active ? "bg-verde text-white" : "text-tinta hover:bg-papel-2",
                     )}
                   >
-                    <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
                     <span className="flex-1">{it.label}</span>
-                    {"badge" in it && pendingOrders > 0 ? (
-                      <span className={cn("tabular rounded-full px-2 text-[12px] font-bold", active ? "bg-white text-ink" : "bg-kraft text-kraft-ink")}>{pendingOrders}</span>
-                    ) : null}
+                    {it.badge ? badge(active) : null}
                   </Link>
                 </li>
               );
@@ -66,22 +92,19 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
     </nav>
   );
 
-  const top = (
-    <div className="border-b border-line px-5 py-4">
-      <Logo />
-      <a href={`/${storeSlug}`} target="_blank" className="mt-4 flex items-center justify-between gap-2 rounded-[10px] bg-kraft-pale px-3 py-2.5 text-[14px] font-semibold text-kraft-ink hover:bg-kraft-light">
-        <span className="truncate">{storeName}</span>
-        <span className="flex shrink-0 items-center gap-1 text-[13px]">
-          Ver tienda <ExternalLink className="h-3.5 w-3.5" />
-        </span>
-      </a>
-    </div>
+  const storeLink = (
+    <a href={`/${storeSlug}`} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 rounded-[4px] border border-filete px-3 py-2.5 text-[14px] font-semibold hover:border-tinta">
+      <span className="truncate">{storeName}</span>
+      <span className="flex shrink-0 items-center gap-1 text-[13px] text-tinta-2">
+        Ver tienda <ExternalLink className="h-3.5 w-3.5" />
+      </span>
+    </a>
   );
 
-  const bottom = (
-    <form action="/salir" method="post" className="border-t border-line px-3 py-3">
-      <p className="truncate px-3 pb-1 text-[13px] text-muted">{userName}</p>
-      <button className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] font-medium text-muted hover:bg-paper-2 hover:text-char">
+  const logout = (
+    <form action="/salir" method="post" className="border-t border-filete px-3 py-3">
+      <p className="truncate px-3 pb-1 text-[13px] text-tinta-2">{userName}</p>
+      <button className="flex h-10 w-full items-center gap-3 rounded-[4px] px-3 text-[14.5px] font-medium text-tinta-2 hover:bg-papel-2 hover:text-tinta">
         <LogOut className="h-[18px] w-[18px]" /> Salir
       </button>
     </form>
@@ -89,33 +112,64 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
 
   return (
     <>
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden">
-        <button onClick={() => setOpen(true)} className="-ml-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-paper-2" aria-label="Abrir menú">
-          <Menu className="h-5 w-5" />
-        </button>
-        <Logo />
-        <a href={`/${storeSlug}`} target="_blank" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-paper-2" aria-label="Ver tienda">
-          <ExternalLink className="h-5 w-5" />
+      {/* Celular: barra superior */}
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-filete bg-papel px-4 lg:hidden">
+        <Link href="/admin" aria-label="Inicio del panel"><Logo /></Link>
+        <a href={`/${storeSlug}`} target="_blank" rel="noreferrer" className="flex h-10 items-center gap-1.5 rounded-[4px] px-2 text-[14px] font-semibold hover:bg-papel-2">
+          Ver tienda <ExternalLink className="h-4 w-4" />
         </a>
       </div>
-      {/* Mobile drawer */}
-      <div className={cn("fixed inset-0 z-40 lg:hidden", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
-        <div className={cn("absolute inset-0 bg-char/40 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} />
-        <aside className={cn("absolute inset-y-0 left-0 flex w-[290px] flex-col bg-white shadow-[var(--shadow-lift)] transition-transform duration-300 ease-[var(--ease-out-expo)]", open ? "translate-x-0" : "-translate-x-full")}>
-          <button onClick={() => setOpen(false)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-lg hover:bg-paper-2" aria-label="Cerrar menú">
-            <X className="h-5 w-5" />
-          </button>
-          {top}
-          {nav}
-          {bottom}
-        </aside>
-      </div>
-      {/* Desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col border-r border-line bg-white lg:flex">
-        {top}
+
+      {/* Celular: barra inferior con 4 accesos y "Más" */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-filete bg-papel pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Accesos">
+        {mobileTabs.map((it) => {
+          const active = isActive(pathname, it);
+          const Icon = it.icon;
+          return (
+            <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[11.5px] font-semibold", active ? "text-verde" : "text-tinta-2")}>
+              {active ? <span className="absolute inset-x-4 top-0 h-[3px] bg-verde" aria-hidden /> : null}
+              <span className="relative">
+                <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} />
+                {it.badge && pendingOrders > 0 ? (
+                  <span className="tabular absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-[3px] bg-verde px-1 text-[10.5px] font-bold text-white">{pendingOrders > 99 ? "99+" : pendingOrders}</span>
+                ) : null}
+              </span>
+              {it.label}
+            </Link>
+          );
+        })}
+        <button onClick={() => setMore(true)} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11.5px] font-semibold", more ? "text-verde" : "text-tinta-2")} aria-expanded={more}>
+          <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={1.8} />
+          Más
+        </button>
+      </nav>
+
+      {/* Celular: hoja "Más" con todo el menú */}
+      {more ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="velo absolute inset-0 bg-tinta/40" onClick={() => setMore(false)} aria-hidden />
+          <div role="dialog" aria-modal="true" aria-label="Menú" className="cajon-izq absolute inset-y-0 left-0 flex w-[min(300px,86vw)] flex-col border-r border-filete bg-papel">
+            <div className="flex h-14 items-center justify-between border-b border-filete px-4">
+              <Logo />
+              <button onClick={() => setMore(false)} className="grid h-11 w-11 place-items-center rounded-[4px] hover:bg-papel-2" aria-label="Cerrar menú">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="px-3 pt-3">{storeLink}</div>
+            {nav}
+            {logout}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Escritorio */}
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-filete bg-papel lg:flex">
+        <div className="border-b border-filete px-5 py-4">
+          <Link href="/admin" aria-label="Inicio del panel"><Logo /></Link>
+          <div className="mt-4">{storeLink}</div>
+        </div>
         {nav}
-        {bottom}
+        {logout}
       </aside>
     </>
   );

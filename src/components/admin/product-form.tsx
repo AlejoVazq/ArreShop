@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonClass } from "@/components/ui";
@@ -37,6 +37,11 @@ export function ProductForm({
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  // El error se muestra arriba y el botón de guardar está abajo: lo traemos a la vista.
+  useEffect(() => {
+    if (state?.error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state]);
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
   const [price, setPrice] = useState(centsToInput(initial.price));
@@ -117,7 +122,7 @@ export function ProductForm({
       <input type="hidden" name="id" value={initial.id ?? ""} />
       <input type="hidden" name="payload" value={payload} />
       {state?.error ? (
-        <div role="alert" className="mb-4 flex items-start gap-2 rounded-[10px] bg-bad-soft px-3.5 py-3 text-[14.5px] font-medium text-bad">
+        <div ref={errorRef} role="alert" className="mb-4 flex items-start gap-2 rounded-[4px] border border-bad/30 bg-bad-soft px-3.5 py-3 text-[14.5px] font-medium text-bad">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}
         </div>
       ) : null}
@@ -139,10 +144,10 @@ export function ProductForm({
             <div className="p-5">
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {images.map((url, i) => (
-                  <div key={url} className="group relative aspect-square overflow-hidden rounded-[10px] bg-paper-2">
+                  <div key={url} className="group relative aspect-square overflow-hidden rounded-[4px] bg-papel-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="h-full w-full object-cover" />
-                    {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-md bg-char/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Portada</span> : null}
+                    {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-md bg-tinta/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Portada</span> : null}
                     <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                       <span className="flex gap-1">
                         <IconBtn label="Mover a la izquierda" disabled={i === 0} onClick={() => setImages((p) => swap(p, i, i - 1))}>
@@ -167,7 +172,7 @@ export function ProductForm({
                       e.preventDefault();
                       upload(e.dataTransfer.files);
                     }}
-                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-line-strong text-[13px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
+                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[4px] border-2 border-dashed border-filete-fuerte text-[13px] font-semibold text-tinta-2 transition-colors hover:border-verde hover:text-verde"
                   >
                     {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
                     {uploading ? "Subiendo…" : "Agregar fotos"}
@@ -210,16 +215,16 @@ export function ProductForm({
                     />
                   ))}
                   {options.length < 3 ? (
-                    <button type="button" onClick={() => setOptions((p) => [...p, { name: p.length === 1 ? "Color" : "", values: [] }])} className={buttonClass("ghost", "sm", "self-start text-ink")}>
+                    <button type="button" onClick={() => setOptions((p) => [...p, { name: p.length === 1 ? "Color" : "", values: [] }])} className={buttonClass("ghost", "sm", "self-start text-verde")}>
                       <Plus className="h-4 w-4" /> Agregar otra opción
                     </button>
                   ) : null}
                 </div>
               ) : null}
 
-              <div className="overflow-x-auto rounded-[10px] border border-line">
+              <div className="overflow-x-auto rounded-[4px] border border-filete">
                 <table className="w-full min-w-[520px] text-[14.5px]">
-                  <thead className="bg-paper text-left text-[13px] text-muted">
+                  <thead className="bg-papel text-left text-[13px] text-tinta-2">
                     <tr>
                       {activeOptions.length ? <th className="px-3 py-2 font-semibold">Variante</th> : null}
                       <th className="px-3 py-2 font-semibold">Stock</th>
@@ -227,7 +232,7 @@ export function ProductForm({
                       <th className="px-3 py-2 font-semibold">Código (SKU)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line">
+                  <tbody className="divide-y divide-filete">
                     {rows.map((r, i) => (
                       <tr key={r.optionValues.join("|") || "default"}>
                         {activeOptions.length ? <td className="px-3 py-2 font-medium">{r.optionValues.join(" / ")}</td> : null}
@@ -270,7 +275,7 @@ export function ProductForm({
                   </option>
                 ))}
               </Select>
-              <a href="/admin/categorias" className="mt-2 inline-block text-[13px] font-semibold text-ink hover:underline">
+              <a href="/admin/categorias" className="mt-2 inline-block text-[13px] font-semibold text-verde hover:underline">
                 Administrar categorías
               </a>
             </div>
@@ -278,7 +283,7 @@ export function ProductForm({
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur lg:left-[260px]">
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-filete bg-papel lg:bottom-0 lg:left-[248px]">
         <div className="mx-auto flex max-w-[1120px] items-center justify-end gap-3 px-4 py-3 sm:px-8">
           <a href="/admin/productos" className={buttonClass("ghost")}>
             Cancelar
@@ -308,7 +313,7 @@ function swap<T>(arr: T[], a: number, b: number) {
 
 function IconBtn({ children, label, onClick, disabled }: { children: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid h-7 w-7 place-items-center rounded-md bg-white/95 text-char shadow disabled:opacity-40">
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid h-7 w-7 place-items-center rounded-[3px] bg-papel/95 text-tinta shadow-[var(--shadow-lift)] disabled:opacity-40">
       {children}
     </button>
   );
@@ -320,7 +325,7 @@ function Check({ checked, onChange, label, hint }: { checked: boolean; onChange:
       <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--color-ink)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         <span className="block font-semibold">{label}</span>
-        {hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
+        {hint ? <span className="text-[13px] text-tinta-2">{hint}</span> : null}
       </span>
     </label>
   );
@@ -334,24 +339,24 @@ function OptionEditor({ option, onChange, onRemove }: { option: Option; onChange
     setDraft("");
   }
   return (
-    <div className="rounded-[12px] border border-line bg-paper p-3">
+    <div className="rounded-[4px] border border-filete bg-papel p-3">
       <div className="flex items-center gap-2">
         <Input className="h-9 max-w-44 font-semibold" placeholder="Nombre (ej: Talle)" value={option.name} onChange={(e) => onChange({ ...option, name: e.target.value })} aria-label="Nombre de la opción" />
-        <button type="button" onClick={onRemove} className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-bad" aria-label="Quitar opción">
+        <button type="button" onClick={onRemove} className="ml-auto grid h-9 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-white hover:text-bad" aria-label="Quitar opción">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {option.values.map((v) => (
-          <span key={v} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13.5px] font-medium shadow-[0_0_0_1px_var(--color-line)]">
+          <span key={v} className="inline-flex items-center gap-1 rounded-[2px] border border-filete bg-papel px-2.5 py-1 text-[13.5px] font-medium">
             {v}
-            <button type="button" aria-label={`Quitar ${v}`} onClick={() => onChange({ ...option, values: option.values.filter((x) => x !== v) })} className="text-muted hover:text-bad">
+            <button type="button" aria-label={`Quitar ${v}`} onClick={() => onChange({ ...option, values: option.values.filter((x) => x !== v) })} className="text-tinta-2 hover:text-bad">
               <X className="h-3.5 w-3.5" />
             </button>
           </span>
         ))}
         <input
-          className={cn("h-8 min-w-40 flex-1 rounded-md bg-transparent px-1 text-[15px] outline-none placeholder:text-muted/80")}
+          className={cn("h-8 min-w-40 flex-1 rounded-md bg-transparent px-1 text-[15px] outline-none placeholder:text-tinta-2/80")}
           placeholder={option.values.length ? "Agregar otro…" : "Escribí un valor y Enter (ej: S, M, L)"}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

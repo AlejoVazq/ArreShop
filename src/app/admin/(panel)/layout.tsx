@@ -7,11 +7,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const { user, store } = await requireStore();
   const pending = await db.order.count({ where: { storeId: store.id, status: { in: ["PENDING", "PAID"] } } });
   return (
-    <div className="min-h-dvh bg-paper-2 lg:flex">
+    <div className="min-h-dvh bg-papel-2 lg:flex">
       <Sidebar storeName={store.name} storeSlug={store.slug} pendingOrders={pending} userName={user.name} />
       <div className="min-w-0 flex-1">
         <TrialBanner sub={store.subscription} />
-        <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1120px] px-4 pb-28 pt-6 sm:px-8 sm:pt-8 lg:pb-12">{children}</main>
       </div>
     </div>
   );

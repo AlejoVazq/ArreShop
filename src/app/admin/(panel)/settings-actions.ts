@@ -158,3 +158,10 @@ export async function saveStoreInfoAction(_: ActionResult, fd: FormData): Promis
   revalidatePath(`/${store.slug}`, "layout");
   return ok();
 }
+
+/** Oculta la lista de puesta en marcha del inicio del panel. */
+export async function dismissOnboardingAction(): Promise<void> {
+  const { store } = await requireStore();
+  await db.store.update({ where: { id: store.id }, data: { onboardingDone: true } });
+  revalidatePath("/admin");
+}

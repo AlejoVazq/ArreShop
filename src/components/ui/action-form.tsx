@@ -20,18 +20,22 @@ export function ActionForm({
 }) {
   const [state, formAction] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  const note = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
+    // El aviso aparece arriba del formulario: lo traemos a la vista aunque el botón esté abajo.
+    if (state && (state.error || state.message)) note.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [state, resetOnSuccess]);
   return (
     <form ref={ref} action={formAction} className={className}>
+      <div ref={note} className="scroll-mt-20" />
       {state?.error ? (
-        <div role="alert" className="mb-4 flex items-start gap-2 rounded-[10px] bg-bad-soft px-3.5 py-3 text-[14.5px] font-medium text-bad">
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-[4px] border border-bad/30 bg-bad-soft px-3.5 py-3 text-[14.5px] font-medium text-bad">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}
         </div>
       ) : null}
       {state?.ok && state.message ? (
-        <div role="status" className="mb-4 flex items-start gap-2 rounded-[10px] bg-ok-soft px-3.5 py-3 text-[14.5px] font-medium text-ok">
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-[4px] border border-ok/30 bg-ok-soft px-3.5 py-3 text-[14.5px] font-medium text-ok">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {state.message}
         </div>
       ) : null}

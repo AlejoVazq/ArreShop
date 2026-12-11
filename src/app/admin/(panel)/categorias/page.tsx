@@ -18,27 +18,27 @@ export default async function CategoriesPage() {
           {cats.length === 0 ? (
             <EmptyState icon={<Tags className="h-6 w-6" />} title="Sin categorías todavía" text="Creá categorías como “Remeras” o “Panadería” para que tus clientes encuentren todo más rápido." />
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-filete">
               {cats.map((c, i) => (
                 <li key={c.id} className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
                   <form action={renameCategoryAction} className="flex min-w-0 flex-1 items-center gap-2">
                     <input type="hidden" name="id" value={c.id} />
-                    <Input name="name" defaultValue={c.name} className="h-10 border-transparent bg-transparent font-semibold hover:border-line focus:bg-white" aria-label="Nombre" />
-                    <button className="hidden rounded-md px-2 py-1 text-[13px] font-semibold text-ink hover:bg-ink-soft sm:block">Guardar</button>
+                    <Input name="name" defaultValue={c.name} className="h-10 border-transparent bg-transparent font-semibold hover:border-filete focus:bg-white" aria-label="Nombre" />
+                    <button className="hidden rounded-md px-2 py-1 text-[13px] font-semibold text-verde hover:bg-zona sm:block">Guardar</button>
                   </form>
-                  <span className="w-24 text-right text-[13px] text-muted">{c._count.products} productos</span>
+                  <span className="w-24 text-right text-[13px] text-tinta-2">{c._count.products} productos</span>
                   <form action={moveCategoryAction} className="flex">
                     <input type="hidden" name="id" value={c.id} />
-                    <button name="dir" value="up" disabled={i === 0} className="grid h-9 w-8 place-items-center rounded-lg text-muted hover:bg-paper-2 disabled:opacity-30" aria-label="Subir">
+                    <button name="dir" value="up" disabled={i === 0} className="grid h-9 w-8 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label="Subir">
                       <ArrowUp className="h-4 w-4" />
                     </button>
-                    <button name="dir" value="down" disabled={i === cats.length - 1} className="grid h-9 w-8 place-items-center rounded-lg text-muted hover:bg-paper-2 disabled:opacity-30" aria-label="Bajar">
+                    <button name="dir" value="down" disabled={i === cats.length - 1} className="grid h-9 w-8 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label="Bajar">
                       <ArrowDown className="h-4 w-4" />
                     </button>
                   </form>
                   <form action={deleteCategoryAction}>
                     <input type="hidden" name="id" value={c.id} />
-                    <button className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-bad-soft hover:text-bad" aria-label={`Borrar ${c.name}`} title="Borrar (los productos quedan sin categoría)">
+                    <button className="grid h-9 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar ${c.name}`} title="Borrar (los productos quedan sin categoría)">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </form>

@@ -18,8 +18,8 @@ export default async function StoreInfoPage() {
               <Input id="name" name="name" defaultValue={s.name} required />
             </Field>
             <Field label="Dirección web" htmlFor="slug" hint="Si la cambiás, el link viejo deja de funcionar.">
-              <div className="flex items-center overflow-hidden rounded-[10px] border border-line-strong bg-white focus-within:border-ink">
-                <span className="border-r border-line bg-paper-2 px-3 py-2.5 text-[15px] text-muted">/</span>
+              <div className="flex items-center overflow-hidden rounded-[4px] border border-filete-fuerte bg-white focus-within:border-verde">
+                <span className="border-r border-filete bg-papel-2 px-3 py-2.5 text-[15px] text-tinta-2">/</span>
                 <input id="slug" name="slug" defaultValue={s.slug} className="h-11 w-full min-w-0 px-3 outline-none" />
               </div>
             </Field>

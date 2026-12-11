@@ -35,8 +35,8 @@ export function SalesChart({ data }: { data: { day: string; label: string; total
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Ventas por día de los últimos 30 días" onMouseLeave={() => setHover(null)}>
         {nice.map((v) => (
           <g key={v}>
-            <line x1={padL} x2={W} y1={y(v)} y2={y(v)} stroke="#ece6da" strokeWidth={1} />
-            <text x={padL - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize="11" fill="#6b6358" className="tabular">
+            <line x1={padL} x2={W} y1={y(v)} y2={y(v)} stroke="#e3e7e0" strokeWidth={1} />
+            <text x={padL - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize="11" fill="#4e5b53" className="tabular">
               {short(v)}
             </text>
           </g>
@@ -51,11 +51,11 @@ export function SalesChart({ data }: { data: { day: string; label: string; total
               {bh > 0 ? (
                 <path
                   d={`M${x},${by + bh} V${by + r} Q${x},${by} ${x + r},${by} H${x + barW - r} Q${x + barW},${by} ${x + barW},${by + r} V${by + bh} Z`}
-                  fill={hover === null || hover === i ? "#1d3b8f" : "#a9b6d9"}
+                  fill={hover === null || hover === i ? "#1a7a4e" : "#a8cbb7"}
                 />
               ) : null}
-              {i % 5 === 0 || i === data.length - 1 ? (
-                <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#6b6358">
+              {(i % 5 === 0 && i < data.length - 3) || i === data.length - 1 ? (
+                <text x={i === data.length - 1 ? x + barW : x + barW / 2} y={H - 8} textAnchor={i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="#4e5b53">
                   {d.label}
                 </text>
               ) : null}
@@ -66,7 +66,7 @@ export function SalesChart({ data }: { data: { day: string; label: string; total
       </svg>
       {h && hover !== null ? (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-[10px] bg-char px-3 py-2 text-[13px] text-white shadow-[var(--shadow-lift)]"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-[4px] bg-tinta px-3 py-2 text-[13px] text-white shadow-[var(--shadow-lift)]"
           style={{ left: `${((padL + hover * slot + slot / 2) / W) * 100}%` }}
         >
           <p className="font-semibold">{h.label}</p>

@@ -2,7 +2,7 @@ import { MessageCircle, Search, Users } from "lucide-react";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
-import { Card, EmptyState, Input, PageHeader } from "@/components/ui";
+import { Card, EmptyState, Input, PageHeader, Table, Td, Th } from "@/components/ui";
 import { formatDate, waLink } from "@/lib/utils";
 
 export const metadata = { title: "Clientes" };
@@ -19,57 +19,78 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     orderBy: { createdAt: "desc" },
     take: 200,
   });
+  const rows = customers.map((c) => ({
+    c,
+    total: c.orders.reduce((s, o) => s + o.total, 0),
+    last: c.orders.map((o) => o.createdAt).sort((a, b) => b.getTime() - a.getTime())[0],
+    wa: waLink(c.phone, `Hola ${c.name.split(" ")[0]}! Te escribimos de ${store.name}.`),
+  }));
   return (
     <>
       <PageHeader title="Clientes" description="Todas las personas que te compraron. Se agregan solos con cada pedido." />
       <Card>
-        <form className="border-b border-line p-3">
+        <form className="border-b border-filete p-3">
           <div className="relative max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
             <Input name="q" defaultValue={q} placeholder="Buscar por nombre, email o teléfono" className="pl-9" />
           </div>
         </form>
         {customers.length === 0 ? (
           <EmptyState icon={<Users className="h-6 w-6" />} title={q ? "Sin resultados" : "Todavía no tenés clientes"} text={q ? "Probá con otra búsqueda." : "Con tu primera venta, el cliente aparece acá con su historial."} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-[14.5px]">
-              <thead className="text-left text-[13px] text-muted">
-                <tr className="border-b border-line">
-                  <th className="px-4 py-2.5 font-semibold">Cliente</th>
-                  <th className="px-4 py-2.5 font-semibold">Compras</th>
-                  <th className="px-4 py-2.5 text-right font-semibold">Total gastado</th>
-                  <th className="px-4 py-2.5 font-semibold">Última compra</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {customers.map((c) => {
-                  const total = c.orders.reduce((s, o) => s + o.total, 0);
-                  const last = c.orders.map((o) => o.createdAt).sort((a, b) => b.getTime() - a.getTime())[0];
-                  const wa = waLink(c.phone, `Hola ${c.name.split(" ")[0]}! Te escribimos de ${store.name}.`);
-                  return (
+          <>
+            <ul className="divide-y divide-filete md:hidden">
+              {rows.map(({ c, total, last, wa }) => (
+                <li key={c.id} className="flex items-center gap-3 px-4 py-3.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{c.name}</span>
+                    <span className="block truncate text-[13px] text-tinta-2">{c.email}</span>
+                    <span className="tabular mt-1 block text-[13px]">
+                      {c.orders.length} {c.orders.length === 1 ? "compra" : "compras"} · <b>{formatARS(total)}</b>{last ? <span className="text-tinta-2"> · última {formatDate(last)}</span> : null}
+                    </span>
+                  </span>
+                  {wa ? (
+                    <a href={wa} target="_blank" rel="noreferrer" aria-label={`Escribir a ${c.name} por WhatsApp`} className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] text-ok hover:bg-ok-soft">
+                      <MessageCircle className="h-5 w-5" />
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <div className="hidden px-5 pb-2 md:block">
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Cliente</Th>
+                    <Th numeric>Compras</Th>
+                    <Th numeric>Total gastado</Th>
+                    <Th>Última compra</Th>
+                    <Th><span className="sr-only">Contacto</span></Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ c, total, last, wa }) => (
                     <tr key={c.id}>
-                      <td className="px-4 py-3">
+                      <Td>
                         <span className="block font-semibold">{c.name}</span>
-                        <span className="text-[13px] text-muted">{c.email}</span>
-                      </td>
-                      <td className="tabular px-4 py-3">{c.orders.length}</td>
-                      <td className="tabular px-4 py-3 text-right font-semibold">{formatARS(total)}</td>
-                      <td className="px-4 py-3 text-muted">{last ? formatDate(last) : "—"}</td>
-                      <td className="px-4 py-3 text-right">
+                        <span className="text-[13px] text-tinta-2">{c.email}</span>
+                      </Td>
+                      <Td numeric>{c.orders.length}</Td>
+                      <Td numeric className="font-semibold">{formatARS(total)}</Td>
+                      <Td className="text-tinta-2">{last ? formatDate(last) : "—"}</Td>
+                      <Td className="text-right">
                         {wa ? (
-                          <a href={wa} target="_blank" className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-ok hover:bg-ok-soft">
+                          <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-[4px] px-2.5 text-[13px] font-semibold text-ok hover:bg-ok-soft">
                             <MessageCircle className="h-4 w-4" /> WhatsApp
                           </a>
                         ) : null}
-                      </td>
+                      </Td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          </>
         )}
       </Card>
     </>

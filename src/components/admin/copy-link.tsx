@@ -5,7 +5,7 @@ import { Check, Copy, Share2 } from "lucide-react";
 export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <button
         type="button"
         onClick={async () => {
@@ -13,16 +13,16 @@ export function CopyLink({ url }: { url: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1800);
         }}
-        className="flex h-10 max-w-[320px] items-center gap-2 rounded-[10px] border border-line-strong bg-white px-3 text-[14px] font-medium hover:border-char/40"
+        className="flex h-11 min-w-0 max-w-[320px] items-center gap-2 rounded-[4px] border border-filete-fuerte bg-papel px-3 text-[14px] font-medium hover:border-tinta"
       >
-        <span className="truncate text-muted">{url.replace(/^https?:\/\//, "")}</span>
+        <span className="truncate text-tinta-2">{url.replace(/^https?:\/\//, "")}</span>
         {copied ? <Check className="h-4 w-4 shrink-0 text-ok" /> : <Copy className="h-4 w-4 shrink-0" />}
         <span className="sr-only">{copied ? "Copiado" : "Copiar link"}</span>
       </button>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(`¡Ya podés comprar online en nuestra tienda! ${url}`)}`}
         target="_blank"
-        className="flex h-10 items-center gap-2 rounded-[10px] bg-ink px-3 text-[14px] font-semibold text-white hover:bg-ink-dark"
+        className="flex h-11 shrink-0 items-center gap-2 rounded-[4px] bg-verde px-3.5 text-[14px] font-semibold text-white hover:bg-verde-osc"
       >
         <Share2 className="h-4 w-4" /> Compartir
       </a>

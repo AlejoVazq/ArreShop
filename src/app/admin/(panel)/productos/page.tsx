@@ -3,7 +3,7 @@ import { Copy, Eye, EyeOff, Package, Plus, Search } from "lucide-react";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
-import { Badge, Card, EmptyState, Input, LinkButton, PageHeader, Select } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input, LinkButton, PageHeader, Select, Table, Td, Th } from "@/components/ui";
 import { ProductThumb } from "@/components/product-thumb";
 import { duplicateProductAction, togglePublishedAction } from "./actions";
 
@@ -27,6 +27,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     db.product.count({ where: { storeId: store.id } }),
   ]);
   const max = store.subscription?.plan.maxProducts;
+  const rows = products.map((p) => {
+    const tracked = p.variants.filter((v) => v.stock !== null);
+    const stock = tracked.length === p.variants.length ? tracked.reduce((s, v) => s + (v.stock ?? 0), 0) : null;
+    return { p, stock };
+  });
 
   return (
     <>
@@ -40,7 +45,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         }
       />
       {sp.guardado ? (
-        <div role="status" className="mb-4 rounded-[10px] bg-ok-soft px-4 py-3 text-[14.5px] font-semibold text-ok">
+        <div role="status" className="mb-4 rounded-[4px] border border-ok/30 bg-ok-soft px-4 py-3 text-[14.5px] font-semibold text-ok">
           Producto guardado.{" "}
           <Link href={`/admin/productos/${sp.guardado}`} className="underline">
             Volver a editarlo
@@ -48,9 +53,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
       <Card>
-        <form className="flex flex-wrap gap-2 border-b border-line p-3">
+        <form className="flex flex-wrap gap-2 border-b border-filete p-3">
           <div className="relative min-w-52 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
             <Input name="q" defaultValue={q} placeholder="Buscar por nombre" className="pl-9" />
           </div>
           <Select name="cat" defaultValue={sp.cat ?? ""} className="w-auto min-w-44" aria-label="Filtrar por categoría">
@@ -61,7 +66,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               </option>
             ))}
           </Select>
-          <button className="h-11 rounded-[10px] bg-paper-2 px-4 font-semibold hover:bg-line">Filtrar</button>
+          <Button variant="secondary">Filtrar</Button>
         </form>
         {products.length === 0 ? (
           q || sp.cat ? (
@@ -75,54 +80,91 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             />
           )
         ) : (
-          <ul className="divide-y divide-line">
-            {products.map((p) => {
-              const tracked = p.variants.filter((v) => v.stock !== null);
-              const stock = tracked.length === p.variants.length ? tracked.reduce((s, v) => s + (v.stock ?? 0), 0) : null;
-              return (
-                <li key={p.id} className="flex items-center gap-3 px-3 py-3 sm:px-4">
+          <>
+            <ul className="divide-y divide-filete md:hidden">
+              {rows.map(({ p, stock }) => (
+                <li key={p.id} className="flex items-center gap-3 px-3 py-3">
                   <Link href={`/admin/productos/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <ProductThumb url={p.images[0]?.url} name={p.name} className="w-14 shrink-0" />
+                    <ProductThumb url={p.images[0]?.url} name={p.name} className="w-14 shrink-0" rounded="rounded-[4px]" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold hover:underline">{p.name}</span>
-                      <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
-                        {p.category?.name ?? "Sin categoría"}
-                        {p.variants.length > 1 ? <span>· {p.variants.length} variantes</span> : null}
+                      <span className="block truncate font-semibold">{p.name}</span>
+                      <span className="tabular block text-[14px] font-semibold">{formatARS(p.price)}</span>
+                      <span className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-tinta-2">
+                        <StockLabel stock={stock} />
+                        {!p.published ? <Badge tone="bad">Oculto</Badge> : null}
                       </span>
                     </span>
                   </Link>
-                  <span className="hidden w-28 text-right sm:block">
-                    {stock === null ? (
-                      <span className="text-[13px] text-muted">Sin control</span>
-                    ) : stock === 0 ? (
-                      <Badge tone="bad">Sin stock</Badge>
-                    ) : (
-                      <span className="tabular text-[14px]">{stock} u.</span>
-                    )}
-                  </span>
-                  <span className="tabular w-24 text-right font-semibold">{formatARS(p.price)}</span>
-                  <form action={togglePublishedAction}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <button
-                      className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-paper-2 hover:text-char"
-                      aria-label={p.published ? "Ocultar de la tienda" : "Mostrar en la tienda"}
-                      title={p.published ? "Visible · tocá para ocultar" : "Oculto · tocá para mostrar"}
-                    >
-                      {p.published ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-bad" />}
-                    </button>
-                  </form>
-                  <form action={duplicateProductAction} className="hidden sm:block">
-                    <input type="hidden" name="id" value={p.id} />
-                    <button className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-paper-2 hover:text-char" aria-label="Duplicar" title="Duplicar">
-                      <Copy className="h-[18px] w-[18px]" />
-                    </button>
-                  </form>
+                  <Actions id={p.id} published={p.published} />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <div className="hidden px-5 pb-2 md:block">
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Producto</Th>
+                    <Th>Categoría</Th>
+                    <Th numeric>Stock</Th>
+                    <Th numeric>Precio</Th>
+                    <Th className="w-24"><span className="sr-only">Acciones</span></Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ p, stock }) => (
+                    <tr key={p.id} className="hover:bg-papel-2">
+                      <Td className="py-2">
+                        <Link href={`/admin/productos/${p.id}`} className="flex items-center gap-3">
+                          <ProductThumb url={p.images[0]?.url} name={p.name} className="w-11 shrink-0" rounded="rounded-[4px]" />
+                          <span className="min-w-0">
+                            <span className="line-clamp-2 font-semibold hover:underline">{p.name}</span>
+                            {p.variants.length > 1 ? <span className="text-[13px] text-tinta-2">{p.variants.length} variantes</span> : null}
+                          </span>
+                        </Link>
+                      </Td>
+                      <Td className="text-tinta-2">{p.category?.name ?? "Sin categoría"}</Td>
+                      <Td numeric><StockLabel stock={stock} /></Td>
+                      <Td numeric className="font-semibold">{formatARS(p.price)}</Td>
+                      <Td className="py-1.5"><Actions id={p.id} published={p.published} withDuplicate /></Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          </>
         )}
       </Card>
     </>
+  );
+}
+
+function StockLabel({ stock }: { stock: number | null }) {
+  if (stock === null) return <span className="text-[13px] text-tinta-2">Sin control</span>;
+  if (stock <= 0) return <Badge tone="bad">Sin stock</Badge>;
+  return <span className="tabular text-[14px]">{stock} u.</span>;
+}
+
+function Actions({ id, published, withDuplicate }: { id: string; published: boolean; withDuplicate?: boolean }) {
+  return (
+    <span className="flex justify-end">
+      <form action={togglePublishedAction}>
+        <input type="hidden" name="id" value={id} />
+        <button
+          className="grid h-11 w-11 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 hover:text-tinta"
+          aria-label={published ? "Ocultar de la tienda" : "Mostrar en la tienda"}
+          title={published ? "Visible · tocá para ocultar" : "Oculto · tocá para mostrar"}
+        >
+          {published ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-bad" />}
+        </button>
+      </form>
+      {withDuplicate ? (
+        <form action={duplicateProductAction}>
+          <input type="hidden" name="id" value={id} />
+          <button className="grid h-11 w-11 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 hover:text-tinta" aria-label="Duplicar" title="Duplicar">
+            <Copy className="h-[18px] w-[18px]" />
+          </button>
+        </form>
+      ) : null}
+    </span>
   );
 }

@@ -68,18 +68,18 @@ export default async function ShippingPage() {
         <Card>
           <CardHeader title="Envío propio por zonas" description="Ideal si repartís vos o con un cadete. Cada zona tiene su precio." />
           {zones.length ? (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-filete">
               {zones.map((z) => (
                 <li key={z.id} className="flex items-center gap-3 px-5 py-3">
-                  <MapPinned className="h-5 w-5 text-muted" />
+                  <MapPinned className="h-5 w-5 text-tinta-2" />
                   <span className="flex-1">
                     <span className="block font-semibold">{z.name}</span>
-                    {z.eta ? <span className="text-[13px] text-muted">{z.eta}</span> : null}
+                    {z.eta ? <span className="text-[13px] text-tinta-2">{z.eta}</span> : null}
                   </span>
                   <span className="tabular font-semibold">{z.price ? formatARS(z.price) : "Gratis"}</span>
                   <form action={deleteZoneAction}>
                     <input type="hidden" name="id" value={z.id} />
-                    <button className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-bad-soft hover:text-bad" aria-label={`Borrar zona ${z.name}`}>
+                    <button className="grid h-9 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar zona ${z.name}`}>
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </form>
@@ -87,7 +87,7 @@ export default async function ShippingPage() {
               ))}
             </ul>
           ) : null}
-          <ActionForm action={addZoneAction} resetOnSuccess className="grid gap-3 border-t border-line p-5 sm:grid-cols-[1fr_160px_1fr_auto] sm:items-end">
+          <ActionForm action={addZoneAction} resetOnSuccess className="grid gap-3 border-t border-filete p-5 sm:grid-cols-[1fr_160px_1fr_auto] sm:items-end">
             <Field label="Zona" htmlFor="zname">
               <Input id="zname" name="name" placeholder="Ej: Centro, Fisherton…" />
             </Field>
@@ -100,7 +100,7 @@ export default async function ShippingPage() {
             <SubmitButton variant="secondary">Agregar zona</SubmitButton>
           </ActionForm>
         </Card>
-        <p className="flex items-center gap-2 text-[13.5px] text-muted">
+        <p className="flex items-center gap-2 text-[13.5px] text-tinta-2">
           <Store className="h-4 w-4" /> <Truck className="h-4 w-4" /> En el checkout el cliente ve solo las opciones que activaste.
         </p>
       </div>

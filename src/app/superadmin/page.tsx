@@ -30,14 +30,14 @@ export default async function SuperadminHome() {
   return (
     <>
       <PageHeader title="Tiendas" description="Todas las tiendas de la plataforma y el estado de su abono." />
-      <Card className="mb-6 grid grid-cols-2 divide-line md:grid-cols-4 md:divide-x [&>div]:px-5 [&>div]:py-4">
-        <div><p className="text-[13px] font-semibold text-muted">Tiendas</p><p className="tabular text-[24px] font-extrabold">{stores.length}</p></div>
-        <div><p className="text-[13px] font-semibold text-muted">Pagando</p><p className="tabular text-[24px] font-extrabold">{paying.length}</p></div>
-        <div><p className="text-[13px] font-semibold text-muted">Ingreso mensual (abonos)</p><p className="tabular text-[24px] font-extrabold">{formatARS(mrr)}</p></div>
-        <div><p className="text-[13px] font-semibold text-muted">Vendido por las tiendas (30 d)</p><p className="tabular text-[24px] font-extrabold">{formatARS(monthOrders._sum.total ?? 0)}</p></div>
+      <Card className="mb-6 grid grid-cols-2 divide-filete md:grid-cols-4 md:divide-x [&>div]:px-5 [&>div]:py-4">
+        <div><p className="text-[13px] font-semibold text-tinta-2">Tiendas</p><p className="tabular text-[24px] font-extrabold">{stores.length}</p></div>
+        <div><p className="text-[13px] font-semibold text-tinta-2">Pagando</p><p className="tabular text-[24px] font-extrabold">{paying.length}</p></div>
+        <div><p className="text-[13px] font-semibold text-tinta-2">Ingreso mensual (abonos)</p><p className="tabular text-[24px] font-extrabold">{formatARS(mrr)}</p></div>
+        <div><p className="text-[13px] font-semibold text-tinta-2">Vendido por las tiendas (30 d)</p><p className="tabular text-[24px] font-extrabold">{formatARS(monthOrders._sum.total ?? 0)}</p></div>
       </Card>
       <Card>
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-filete">
           {stores.map((s) => {
             const sub = s.subscription;
             return (
@@ -47,9 +47,9 @@ export default async function SuperadminHome() {
                     {s.name}
                     {s.status === "SUSPENDED" ? <Badge tone="bad">Suspendida</Badge> : null}
                     {sub ? <Badge tone={SUB[sub.status].t}>{SUB[sub.status].l}</Badge> : null}
-                    <a href={`/${s.slug}`} target="_blank" className="text-muted hover:text-ink" aria-label="Abrir tienda"><ExternalLink className="h-4 w-4" /></a>
+                    <a href={`/${s.slug}`} target="_blank" className="text-tinta-2 hover:text-verde" aria-label="Abrir tienda"><ExternalLink className="h-4 w-4" /></a>
                   </p>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[13px] text-tinta-2">
                     {s.owner.name} · {s.owner.email} · {s._count.products} productos · {s._count.orders} pedidos
                     {sub?.status === "TRIAL" && sub.trialEndsAt ? ` · prueba hasta ${formatDate(sub.trialEndsAt)}` : ""}
                     {sub?.currentPeriodEnd ? ` · pagado hasta ${formatDate(sub.currentPeriodEnd)}` : ""}
@@ -60,17 +60,17 @@ export default async function SuperadminHome() {
                   <Select name="planId" defaultValue={sub?.planId} className="h-9 w-36 text-[14px]" aria-label="Plan">
                     {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </Select>
-                  <button className="h-9 rounded-lg bg-paper-2 px-3 text-[13px] font-semibold hover:bg-line">Cambiar</button>
+                  <button className="h-9 rounded-[4px] bg-papel-2 px-3 text-[13px] font-semibold hover:bg-filete">Cambiar</button>
                 </form>
                 <form action={registerPaymentAction} className="flex items-center gap-2">
                   <input type="hidden" name="id" value={s.id} />
                   <Input name="months" defaultValue="1" inputMode="numeric" className="h-9 w-14 text-center" aria-label="Meses" />
-                  <span className="text-[13px] text-muted">mes/es</span>
-                  <button className="h-9 rounded-lg bg-ink px-3 text-[13px] font-semibold text-white hover:bg-ink-dark">Registrar pago</button>
+                  <span className="text-[13px] text-tinta-2">mes/es</span>
+                  <button className="h-9 rounded-[4px] bg-verde px-3 text-[13px] font-semibold text-white hover:bg-verde-osc">Registrar pago</button>
                 </form>
                 <form action={toggleStoreAction}>
                   <input type="hidden" name="id" value={s.id} />
-                  <button className="h-9 rounded-lg px-3 text-[13px] font-semibold text-muted hover:bg-paper-2 hover:text-char">{s.status === "ACTIVE" ? "Suspender" : "Reactivar"}</button>
+                  <button className="h-9 rounded-[4px] px-3 text-[13px] font-semibold text-tinta-2 hover:bg-papel-2 hover:text-tinta">{s.status === "ACTIVE" ? "Suspender" : "Reactivar"}</button>
                 </form>
               </li>
             );
