@@ -65,11 +65,12 @@ export default async function Landing() {
           <div className="relative">
             <ProductShot />
             {/* La tienda del comercio, en el celular del vecino */}
-            <Link href={`/${DEMO_SLUG}`} className="absolute -bottom-10 -left-6 hidden w-[150px] overflow-hidden rounded-[14px] border-[5px] border-tinta bg-white shadow-[var(--shadow-lift)] sm:block lg:-left-14" aria-label="Entrar a la tienda demo La Esquina">
+            <Link href={`/${DEMO_SLUG}`} className="absolute -bottom-14 -right-3 hidden w-[140px] overflow-hidden rounded-[14px] border-[5px] border-tinta bg-white shadow-[var(--shadow-lift)] sm:block xl:-right-12" aria-label="Entrar a la tienda demo La Esquina">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/landing/tienda-demo.jpg" alt="" width={390} height={844} className="block h-auto w-full" />
             </Link>
-            <span className="marcador marcador-planta absolute -top-4 right-6 z-10 whitespace-nowrap text-[13.5px]">Pedido #1043 · pagado</span>
+            {/* .marcador es position: relative, por eso va envuelto */}
+            <div className="absolute -top-5 left-6 z-10"><span className="marcador marcador-planta whitespace-nowrap text-[13.5px]">Pedido #1043 · pagado</span></div>
           </div>
         </div>
       </section>
@@ -302,7 +303,7 @@ export default async function Landing() {
           <div className="mt-12 grid items-start gap-4 md:grid-cols-3">
             {plans.map((p) => (
               <div key={p.code} className={cn("relative flex h-full flex-col rounded-[8px] bg-papel p-6 sm:p-7", p.highlighted ? "border-2 border-verde shadow-[0_30px_60px_-30px_rgb(31_107_74/0.45)]" : "border border-filete")}>
-                {p.highlighted ? <span className="marcador absolute -top-4 right-5 w-max text-[12.5px]">El más elegido</span> : null}
+                {p.highlighted ? <div className="absolute -top-4 right-5"><span className="marcador w-max text-[12.5px]">El más elegido</span></div> : null}
                 <h3 className="text-[19px] font-bold">{p.name}</h3>
                 <p className="mt-4 flex items-baseline gap-1">
                   <span className="tabular font-display text-[42px] leading-none">{formatARS(p.priceMonthly)}</span>
