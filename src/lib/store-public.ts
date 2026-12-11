@@ -40,6 +40,7 @@ export async function homeSections(storeId: string): Promise<HomeSection[]> {
     select: {
       id: true, name: true, slug: true, description: true, ageRestricted: true,
       categories: {
+        orderBy: { sortOrder: "asc" },
         select: {
           _count: { select: { products: { where: { published: true } } } },
           products: { where: { published: true }, orderBy: [{ featured: "desc" }, { createdAt: "asc" }], take: 1, select: { images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },

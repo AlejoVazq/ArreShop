@@ -34,6 +34,20 @@ describe("secciones en la portada", () => {
     expect(r[0].description).toBe("Sección vivero");
   });
 
+  it("la foto de la tarjeta sale de la primera categoría de la sección en el orden de la tienda", async () => {
+    const s = await makeStore();
+    const vivero = await db.section.create({ data: { storeId: s.id, name: "Vivero", slug: "vivero", sortOrder: 0 } });
+    await sectionWith(s.id, "grow", 1, 1, true);
+    // Se crea primero la categoría que va última en el orden, para que el orden de inserción no coincida.
+    const last = await db.category.create({ data: { storeId: s.id, name: "Herramientas", slug: "herramientas", sortOrder: 5, sectionId: vivero.id } });
+    const first = await db.category.create({ data: { storeId: s.id, name: "Plantas", slug: "plantas", sortOrder: 0, sectionId: vivero.id } });
+    for (const [cat, url] of [[last, "/guantes.jpg"], [first, "/monstera.jpg"]] as const) {
+      const p = await makeProduct(s.id);
+      await db.product.update({ where: { id: p.id }, data: { categoryId: cat.id, images: { create: [{ url }] } } });
+    }
+    expect((await homeSections(s.id))[0].image).toBe("/monstera.jpg");
+  });
+
   it("una sección sin productos publicados no cuenta", async () => {
     const s = await makeStore();
     await sectionWith(s.id, "vivero", 0, 2);

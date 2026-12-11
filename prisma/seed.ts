@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
 import { createDemoStore } from "../src/lib/demos";
+import { ensureDemo, GROWSHOP_DEMO } from "../scripts/demos-grow";
 import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
@@ -33,6 +34,8 @@ async function main() {
     await createDemoStore({ name: "Vivero de muestra", slug: "vivero-de-muestra", vertical: "vivero-growshop", primaryColor: "#2F5D3A", whatsapp: "5493415551234", city: "Rosario", note: "Demo de rubro vivero y growshop" });
     console.log("Demo /vivero-de-muestra creada.");
   }
+  // Demo pública de growshop (la misma que crea scripts/demos-grow.ts en producción)
+  if (await ensureDemo(GROWSHOP_DEMO)) console.log("Demo /growshop-de-muestra creada.");
   if (await db.store.findUnique({ where: { slug: "la-esquina" } })) {
     console.log("Datos de demo ya cargados.");
     return;

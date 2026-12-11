@@ -33,3 +33,27 @@ Todo se maneja desde **Superadmin → Demos** (`/superadmin/demos`).
 | 8–10 | **El 0% de comisión:** abrí la landing en "La cuenta" y cargá en la calculadora lo que vende por mes. | "Pagás un abono fijo. Lo que vendés es tuyo." |
 
 Cerrá con la prueba de 14 días sin tarjeta y ofrecé ayudarlo a cargar los primeros productos.
+
+## Demos con secciones y +18
+
+Algunos rubros vienen armados para comercios que venden cosas para mayores de edad:
+
+- **Vivero y growshop** separa la tienda en dos **secciones**: *Vivero*, que está abierta, y *Grow*, marcada +18. En la portada aparece una tarjeta grande por sección. Cuando el cliente entra a Grow, la tienda le pide una sola vez que confirme que es mayor de 18, y el navegador se acuerda. Mientras no confirme, las fotos de Grow se ven borrosas y sus productos no aparecen en Destacados ni en "Te puede interesar".
+- **Growshop** pide +18 apenas se entra a la tienda. Después de confirmar, todo se ve normal.
+
+Cualquier comercio puede hacer lo mismo desde el panel: en **Categorías** crea secciones, marca una como +18 y elige la sección de cada categoría. En **Diseño** activa "Pedir +18 al entrar a la tienda".
+
+En el guion, después de mostrar una compra del vivero: "Mirá: entrás a Grow y te pide la edad una sola vez. No hace falta armar otra tienda".
+
+### Crear las demos de grow en el servidor
+
+En producción el seed no carga demos, así que se crean con un script. Se puede correr las veces que haga falta: si una demo ya existe, no la toca.
+
+```bash
+ssh vps
+cd /srv/arreshop/web
+# demo pública /growshop-de-muestra
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts'
+# además, la tienda de Roll Up! con su logo (el archivo se copia a las imágenes subidas, nunca al repo)
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts --rollup --logo /tmp/rollup-logo.jpg'
+```

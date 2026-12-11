@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 
 const DEMO_SLUG = "la-esquina";
 
-/** Rubros: cada uno enlaza a su tienda demo cuando existe (vivero-de-muestra se crea en el seed). */
+/** Rubros: cada uno enlaza a su tienda demo cuando existe (vivero-de-muestra y growshop-de-muestra se crean en el seed; en producción, growshop-de-muestra con scripts/demos-grow.ts). */
 const RUBROS: { name: string; text: string; photo?: string; demo?: string }[] = [
   { name: "Viveros", text: "Plantas, macetas y sustratos, con la ficha de cuidados de cada planta.", photo: "/fotos/vivero-plantas-en-venta.jpg", demo: "vivero-de-muestra" },
-  { name: "Growshops", text: "Luces, sustratos, fertilizantes y kits, con stock por variante.", photo: "/fotos/plantines-luz-de-cultivo.jpg", demo: "vivero-de-muestra" },
+  { name: "Growshops", text: "Luces, sustratos, fertilizantes y kits, con stock por variante.", photo: "/fotos/plantines-luz-de-cultivo.jpg", demo: "growshop-de-muestra" },
   { name: "Almacenes y dietéticas", text: "Pedidos para retirar o con envío en el día por zona.", demo: DEMO_SLUG },
   { name: "Ropa y regalería", text: "Talles, colores y fotos por variante.", photo: undefined },
 ];

@@ -9,7 +9,7 @@ import { outlineBtn, wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
 import { pickKey } from "@/lib/domain/guards";
 import { getVertical } from "@/lib/verticals";
-import { activeFilters } from "@/lib/catalog-filters";
+import { activeFilters, relevantFilterFields } from "@/lib/catalog-filters";
 import { AgeGate } from "@/components/store/age-gate";
 
 const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" }, "mayor-precio": { price: "desc" }, az: { name: "asc" } } as const;
@@ -38,7 +38,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   const shown = Math.min(MAX_SHOWN, Math.max(PAGE, Math.ceil((Number(one("n")) || PAGE) / PAGE) * PAGE));
   const vertical = getVertical(s.vertical);
   const filters = activeFilters(vertical, sp);
-  const filterFields = vertical.attributeFields.filter((f) => f.type !== "text" && f.filterable);
+  const allFilterFields = vertical.attributeFields.filter((f) => f.type !== "text" && f.filterable);
   const where: Prisma.ProductWhereInput = {
     storeId: s.id, published: true,
     ...(cat ? { categoryId: cat.id } : sec ? { category: { sectionId: sec.id } } : {}),
@@ -49,6 +49,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
     db.product.findMany({ where, include: productCardInclude, orderBy: [SORTS[sortKey] as Prisma.ProductOrderByWithRelationInput, { id: "asc" }], take: shown }),
     db.product.count({ where }),
   ]);
+  const filterFields = relevantFilterFields(allFilterFields, products, filters);
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const m: Record<string, string | undefined> = { q, cat: one("cat"), seccion: sec ? sec.slug : undefined, orden: one("orden"), ...Object.fromEntries(filters.map((f) => [f.key, f.value === true ? "si" : String(f.value)])), ...o };
