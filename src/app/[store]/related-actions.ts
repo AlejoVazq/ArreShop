@@ -14,7 +14,8 @@ export async function cartSuggestionsAction(storeSlug: string, productIds: strin
   const inCart = new Set(productIds.slice(0, 50));
   const r = await relatedProducts(store.id, last, 8);
   return r
-    .filter((p) => !inCart.has(p.id) && !isAdultProduct(p, store.adultOnly))
+    // En una tienda +18 el cliente ya confirmó la edad al entrar: ahí se sugiere todo.
+    .filter((p) => !inCart.has(p.id) && (store.adultOnly || !isAdultProduct(p)))
     .slice(0, 3)
     .map((p) => ({ id: p.id, slug: p.slug, name: p.name, price: Math.min(p.price, ...p.variants.map((v) => v.price ?? p.price)), image: p.images[0]?.url ?? null }));
 }

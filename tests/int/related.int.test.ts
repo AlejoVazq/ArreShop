@@ -71,4 +71,12 @@ describe("productos relacionados", () => {
     expect(out.map((x) => x.id)).not.toContain(g1.id);
     expect(out.map((x) => x.id)).not.toContain(g2.id);
   });
+
+  it("en una tienda que pide +18 al entrar sí sugiere (el cliente ya confirmó en la puerta)", async () => {
+    const s = await makeStore({ adultOnly: true });
+    const a = await inCat(s.id, null, {}, { featured: true });
+    const b = await inCat(s.id, null, {}, { featured: true });
+    const out = await cartSuggestionsAction(s.slug, [a.id]);
+    expect(out.map((x) => x.id)).toContain(b.id);
+  });
 });
