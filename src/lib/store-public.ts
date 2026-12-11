@@ -7,6 +7,7 @@ export const getPublicStore = cache(async (slug: string) => {
     where: { slug },
     include: {
       categories: { orderBy: { sortOrder: "asc" } },
+      sections: { orderBy: { sortOrder: "asc" } },
       pages: { where: { published: true }, orderBy: { title: "asc" }, select: { title: true, slug: true } },
       _count: { select: { shippingZones: { where: { active: true } } } },
     },
@@ -28,6 +29,33 @@ export const productCardInclude = {
   category: adultCategory,
   bundleItems: adultSelect.bundleItems,
 };
+
+export type HomeSection = { id: string; name: string; slug: string; description: string | null; ageRestricted: boolean; image: string | null; count: number };
+
+/** Tarjetas de sección de la portada: solo si hay 2 o más secciones con productos publicados (con una sola no aporta nada). */
+export async function homeSections(storeId: string): Promise<HomeSection[]> {
+  const rows = await db.section.findMany({
+    where: { storeId },
+    orderBy: { sortOrder: "asc" },
+    select: {
+      id: true, name: true, slug: true, description: true, ageRestricted: true,
+      categories: {
+        select: {
+          _count: { select: { products: { where: { published: true } } } },
+          products: { where: { published: true }, orderBy: [{ featured: "desc" }, { createdAt: "asc" }], take: 1, select: { images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },
+        },
+      },
+    },
+  });
+  const out = rows
+    .map(({ categories, ...sec }) => ({
+      ...sec,
+      count: categories.reduce((n, c) => n + c._count.products, 0),
+      image: categories.flatMap((c) => c.products.flatMap((p) => p.images.map((i) => i.url)))[0] ?? null,
+    }))
+    .filter((x) => x.count > 0);
+  return out.length >= 2 ? out : [];
+}
 
 export async function trackVisit(storeId: string) {
   const day = new Date();

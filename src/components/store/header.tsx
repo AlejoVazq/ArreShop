@@ -7,9 +7,10 @@ import { useCart } from "./cart";
 import { Drawer } from "./drawer";
 import { cn } from "@/lib/utils";
 
-type Cat = { name: string; slug: string };
+type Cat = { name: string; slug: string; sectionId?: string | null };
+type Sec = { id: string; name: string; slug: string; ageRestricted: boolean };
 
-export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string; name: string; logoUrl: string | null; categories: Cat[] }) {
+export function StoreHeader({ slug, name, logoUrl, categories, sections = [] }: { slug: string; name: string; logoUrl: string | null; categories: Cat[]; sections?: Sec[] }) {
   const { count: cartCount, lastAdded, setDrawerOpen } = useCart();
   // El header hidrata dentro de un Suspense, cuando el carrito ya se leyó de localStorage:
   // el contador recién se muestra después de montar para no diferir del HTML del servidor.
@@ -22,6 +23,10 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
   const pathname = usePathname();
   const params = useSearchParams();
   const activeCat = pathname === `/${slug}/productos` ? params.get("cat") : null;
+  const activeSec = pathname === `/${slug}/productos` ? params.get("seccion") : null;
+  // Con secciones, la barra muestra las secciones y las categorías sueltas; el menú agrupa cada categoría bajo su sección.
+  const groups = sections.map((sec) => ({ sec, cats: categories.filter((c) => c.sectionId === sec.id) })).filter((g) => g.cats.length);
+  const loose = groups.length ? categories.filter((c) => !groups.some((g) => g.sec.id === c.sectionId)) : categories;
   const closeMenu = useCallback(() => setMenu(false), []);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname, params]);
   useEffect(() => {
@@ -66,8 +71,13 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
       </div>
       {categories.length ? (
         <nav className="sin-barra mx-auto hidden max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6 md:flex" aria-label="Categorías">
-          <NavLink href={`/${slug}/productos`} active={pathname === `/${slug}/productos` && !activeCat}>Todo</NavLink>
-          {categories.map((c) => (
+          <NavLink href={`/${slug}/productos`} active={pathname === `/${slug}/productos` && !activeCat && !activeSec}>Todo</NavLink>
+          {groups.map(({ sec }) => (
+            <NavLink key={sec.id} href={`/${slug}/productos?seccion=${sec.slug}`} active={activeSec === sec.slug}>
+              {sec.name}{sec.ageRestricted ? <AdultTag /> : null}
+            </NavLink>
+          ))}
+          {loose.map((c) => (
             <NavLink key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} active={activeCat === c.slug}>{c.name}</NavLink>
           ))}
         </nav>
@@ -77,8 +87,20 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
         <nav className="flex flex-col p-2" aria-label="Categorías" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) closeMenu(); }}>
           <Link href={`/${slug}`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Inicio</Link>
           <Link href={`/${slug}/productos`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Todos los productos</Link>
-          {categories.length ? <p className="mt-3 border-t border-t-line px-3 pb-1 pt-4 text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Categorías</p> : null}
-          {categories.map((c) => (
+          {groups.map(({ sec, cats }) => (
+            <div key={sec.id} className="flex flex-col">
+              <Link href={`/${slug}/productos?seccion=${sec.slug}`} className="mt-3 flex items-center border-t border-t-line px-3 pb-1 pt-4 text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2 hover:text-t-ink">
+                {sec.name}{sec.ageRestricted ? <AdultTag /> : null}
+              </Link>
+              {cats.map((c) => (
+                <Link key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} className={cn("rounded-[6px] px-3 py-3 text-[16px] hover:bg-t-soft", activeCat === c.slug && "font-bold")}>
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          ))}
+          {loose.length ? <p className="mt-3 border-t border-t-line px-3 pb-1 pt-4 text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{groups.length ? "Más" : "Categorías"}</p> : null}
+          {loose.map((c) => (
             <Link key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} className={cn("rounded-[6px] px-3 py-3 text-[16px] hover:bg-t-soft", activeCat === c.slug && "font-bold")}>
               {c.name}
             </Link>
@@ -87,6 +109,10 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
       </Drawer>
     </header>
   );
+}
+
+function AdultTag() {
+  return <span className="ml-1.5 rounded-[3px] border border-current px-1 text-[10.5px] font-bold leading-[1.4]">+18</span>;
 }
 
 function NavLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {

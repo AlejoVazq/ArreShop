@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Banknote, MapPin, Store as StoreIcon, Truck } from "lucide-react";
 import { db } from "@/lib/db";
-import { getPublicStore, productCardInclude, trackVisit } from "@/lib/store-public";
+import { getPublicStore, homeSections, productCardInclude, trackVisit, type HomeSection } from "@/lib/store-public";
+import { isAdultProduct } from "@/lib/domain/adult";
+import { AdultBlur } from "@/components/store/age-gate";
 import { formatARS } from "@/lib/domain/money";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductThumb } from "@/components/product-thumb";
@@ -14,20 +16,31 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
   const s = await getPublicStore(slug);
   if (!s || s.status !== "ACTIVE") notFound();
   await trackVisit(s.id);
-  const [featured, latest, cats] = await Promise.all([
-    db.product.findMany({ where: { storeId: s.id, published: true, featured: true }, include: productCardInclude, orderBy: { updatedAt: "desc" }, take: 8 }),
-    db.product.findMany({ where: { storeId: s.id, published: true }, include: productCardInclude, orderBy: { createdAt: "desc" }, take: 8 }),
+  const [featuredAll, latestAll, cats, secs] = await Promise.all([
+    db.product.findMany({ where: { storeId: s.id, published: true, featured: true }, include: productCardInclude, orderBy: { updatedAt: "desc" }, take: 24 }),
+    db.product.findMany({ where: { storeId: s.id, published: true }, include: productCardInclude, orderBy: { createdAt: "desc" }, take: 24 }),
     db.category.findMany({
       where: { storeId: s.id },
       orderBy: { sortOrder: "asc" },
       select: {
-        id: true, name: true, slug: true,
+        id: true, name: true, slug: true, ageRestricted: true, sectionId: true,
         _count: { select: { products: { where: { published: true } } } },
         products: { where: { published: true }, orderBy: { featured: "desc" }, take: 1, select: { name: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },
       },
     }),
+    homeSections(s.id),
   ]);
+  // En la portada no se muestran productos +18 (se ven al entrar a su sección y confirmar la edad).
+  // En una tienda +18 al entrar todo está detrás del aviso, así que no hace falta filtrar.
+  const open = <T extends Parameters<typeof isAdultProduct>[0]>(list: T[]) => (s.adultOnly ? list : list.filter((p) => !isAdultProduct(p))).slice(0, 8);
+  const featured = open(featuredAll);
+  const latest = open(latestAll);
   const categories = cats.filter((c) => c._count.products > 0);
+  const adultSection = new Set(s.sections.filter((x) => x.ageRestricted).map((x) => x.id));
+  const blurCat = (c: { ageRestricted: boolean; sectionId: string | null }) => !s.adultOnly && (c.ageRestricted || (!!c.sectionId && adultSection.has(c.sectionId)));
+  const catGroups = secs.length
+    ? [...secs.map((x) => ({ title: x.name, items: categories.filter((c) => c.sectionId === x.id) })), { title: "Más", items: categories.filter((c) => !secs.some((x) => x.id === c.sectionId)) }].filter((g) => g.items.length)
+    : [{ title: null as string | null, items: categories }];
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
   const benefits = [
     s.carrierEnabled || s._count.shippingZones > 0 || s.freeShippingFrom
@@ -86,13 +99,30 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         </section>
       ) : null}
 
+      {secs.length ? (
+        <section className={cn(wrap, "mt-10")} aria-label="Secciones">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {secs.map((x) => <SectionCard key={x.id} storeSlug={s.slug} sec={x} blur={x.ageRestricted && !s.adultOnly} />)}
+          </div>
+        </section>
+      ) : null}
+
       {categories.length > 1 ? (
         <section className={cn(wrap, "mt-14")}>
           <SectionHead title="Categorías" href={`/${s.slug}/productos`} link="Ver todo" />
+          {catGroups.map((g) => (
+          <div key={g.title ?? "todas"}>
+          {g.title ? <h3 className="mt-6 text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{g.title}</h3> : null}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {categories.slice(0, 8).map((c) => (
+            {(secs.length ? g.items : g.items.slice(0, 8)).map((c) => (
               <Link key={c.id} href={`/${s.slug}/productos?cat=${c.slug}`} className="group flex items-center gap-3 rounded-[6px] border border-t-line p-2.5 pr-3 transition-colors hover:border-t-ink">
-                <ProductThumb url={c.products[0]?.images[0]?.url} name={c.name} className="w-14 shrink-0 sm:w-16" rounded="rounded-[4px]" />
+                {blurCat(c) ? (
+                  <AdultBlur storeSlug={s.slug}>
+                    <ProductThumb url={c.products[0]?.images[0]?.url} name={c.name} className="w-14 shrink-0 sm:w-16" rounded="rounded-[4px]" />
+                  </AdultBlur>
+                ) : (
+                  <ProductThumb url={c.products[0]?.images[0]?.url} name={c.name} className="w-14 shrink-0 sm:w-16" rounded="rounded-[4px]" />
+                )}
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-[14.5px] font-bold leading-snug">{c.name}</span>
                   <span className="tabular text-[13px] text-t-ink-2">{c._count.products} {c._count.products === 1 ? "producto" : "productos"}</span>
@@ -100,6 +130,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
               </Link>
             ))}
           </div>
+          </div>
+          ))}
         </section>
       ) : null}
 
@@ -138,6 +170,30 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         </section>
       ) : null}
     </>
+  );
+}
+
+function SectionCard({ storeSlug, sec, blur }: { storeSlug: string; sec: HomeSection; blur: boolean }) {
+  const photo = sec.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={sec.image} alt="" className="aspect-[16/9] w-full object-cover sm:aspect-[4/3]" />
+  ) : (
+    <div className="aspect-[16/9] w-full bg-t-soft sm:aspect-[4/3]" />
+  );
+  return (
+    <Link href={`/${storeSlug}/productos?seccion=${sec.slug}`} className="group relative block overflow-hidden rounded-[6px] border border-t-line">
+      {blur ? <AdultBlur storeSlug={storeSlug}>{photo}</AdultBlur> : photo}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent p-5 pt-16 text-white">
+        <p className="flex items-center gap-2 text-[26px] font-bold leading-none tracking-[-0.02em] sm:text-[30px]">
+          {sec.name}
+          {sec.ageRestricted ? <span className="rounded-[3px] border border-white/80 px-1.5 text-[12px] font-bold leading-[1.5]">+18</span> : null}
+        </p>
+        {sec.description ? <p className="mt-1.5 text-[15px] opacity-90">{sec.description}</p> : null}
+        <p className="mt-3 inline-flex items-center gap-1 text-[14.5px] font-semibold underline-offset-4 group-hover:underline">
+          Ver {sec.count} {sec.count === 1 ? "producto" : "productos"} <ArrowRight className="h-4 w-4" />
+        </p>
+      </div>
+    </Link>
   );
 }
 
