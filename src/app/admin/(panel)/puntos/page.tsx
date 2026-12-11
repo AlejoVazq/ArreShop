@@ -5,6 +5,7 @@ import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { centsToInput } from "@/lib/domain/money";
 import { Card, CardHeader, EmptyState, Field, Input, MoneyInput, PageHeader, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
+import { PlanNotice } from "@/components/admin/plan-notice";
 import { formatDate } from "@/lib/utils";
 import { adjustPointsAction, saveLoyaltyAction } from "./actions";
 
@@ -25,6 +26,7 @@ export default async function LoyaltyPage() {
   return (
     <>
       <PageHeader title="Programa de puntos" description="Tus clientes suman puntos con cada compra y los usan como descuento. Los que invitan a alguien, suman más." />
+      <PlanNotice store={store} feature="loyalty" />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="self-start">
           <CardHeader title="Clientes con puntos" description={accounts.length ? "Los 100 con más saldo." : undefined} />

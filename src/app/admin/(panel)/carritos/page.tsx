@@ -6,6 +6,7 @@ import { salesWindows } from "@/lib/domain/dates";
 import { recoveryLink, recoveryMessage } from "@/lib/jobs/abandoned-carts";
 import { Badge, Card, CardHeader, EmptyState, Field, Input, PageHeader, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
+import { PlanNotice } from "@/components/admin/plan-notice";
 import { waLink } from "@/lib/utils";
 import { saveCartRecoveryAction } from "./actions";
 import { CopyLink } from "./copy-link";
@@ -43,6 +44,7 @@ export default async function AbandonedCartsPage() {
   return (
     <>
       <PageHeader title="Carritos abandonados" description="Gente que empezó a comprar y no terminó. Un mensaje a tiempo recupera muchas ventas." />
+      <PlanNotice store={store} feature="cartRecovery" />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="self-start">
           {carts.length === 0 ? (

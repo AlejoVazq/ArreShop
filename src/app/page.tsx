@@ -109,6 +109,26 @@ export default async function Landing() {
         </ol>
       </section>
 
+      {/* VENDER MÁS */}
+      <section id="vender-mas" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-20 sm:px-8 sm:pb-24">
+        <h2 className="max-w-[24ch] font-display text-[34px] leading-[1.02] sm:text-[40px]">Para que el que compró, vuelva</h2>
+        <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { t: "Puntos por cada compra", d: "Tus clientes suman puntos y los usan como descuento. Con su link, invitan a otros y suman más." },
+            { t: "Carritos abandonados", d: "El que dejó la compra por la mitad recibe un recordatorio, o se lo mandás vos por WhatsApp con un toque." },
+            { t: "Reseñas de verdad", d: "A los días de la entrega le pedimos la opinión al comprador. Vos elegís qué se publica." },
+            { t: "Avisame cuando entre", d: "Si algo se agotó, el cliente deja su email y le avisamos solos cuando cargás stock." },
+            { t: "Combos", d: "Armá un pack con productos que ya tenés; el stock se descuenta de cada uno." },
+            { t: "Te puede interesar", d: "La ficha y el carrito sugieren lo que suele comprarse junto." },
+          ].map((f) => (
+            <li key={f.t} className="border-t-[1.5px] border-tinta pt-4">
+              <h3 className="text-[19px] font-bold">{f.t}</h3>
+              <p className="mt-1.5 text-[16px] leading-relaxed text-tinta-2">{f.d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* LA CUENTA */}
       <section id="cuenta" className="scroll-mt-4 border-y border-filete bg-papel-2">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-8 sm:py-24">

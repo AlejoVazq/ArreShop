@@ -7,11 +7,15 @@ import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { parseARS } from "@/lib/domain/money";
 import { adjustPoints, LoyaltyError } from "@/lib/loyalty";
 import { bool, str } from "@/lib/utils";
+import { planAllows } from "@/lib/domain/plan-features";
+import { planError } from "@/components/admin/plan-notice";
+
 
 const num = (fd: FormData, k: string) => (str(fd, k) === "" ? NaN : Number(str(fd, k)));
 
 export async function saveLoyaltyAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { store } = await requireStore();
+  if (bool(fd, "enabled") && !planAllows(store, "loyalty")) return { error: planError("loyalty") };
   const raw = {
     enabled: bool(fd, "enabled"),
     earnPer100: num(fd, "earnPer100"),

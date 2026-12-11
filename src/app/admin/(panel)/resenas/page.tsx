@@ -4,6 +4,7 @@ import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Badge, Card, CardHeader, EmptyState, PageHeader, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
+import { PlanNotice } from "@/components/admin/plan-notice";
 import { cn, formatDate } from "@/lib/utils";
 import { saveReviewSettingsAction, setReviewStatusAction } from "./actions";
 
@@ -28,6 +29,7 @@ export default async function ReviewsAdminPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title="Reseñas" description="A los 3 días de entregado un pedido, le pedimos al comprador que opine. Vos decidís qué se publica." />
+      <PlanNotice store={store} feature="reviews" />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="self-start">
           <nav className="flex gap-1 border-b border-filete px-3 pt-2" aria-label="Estado">
