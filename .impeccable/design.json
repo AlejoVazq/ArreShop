@@ -1,0 +1,7 @@
+{
+  "world": "papel-madera-sello",
+  "colors": { "kraft": "#c9a57a", "kraftLight": "#e6d2b5", "kraftPale": "#f1e6d4", "kraftDeep": "#8a6a45", "kraftInk": "#4a3722", "ink": "#1d3b8f", "inkDark": "#142b6b", "inkSoft": "#e7ecf8", "paper": "#fbf8f2", "paper2": "#f4efe6", "char": "#1e1b16", "muted": "#6b6358", "line": "#e5ddcf", "lineStrong": "#d3c7b3", "ok": "#1f7a4d", "warn": "#a35c08", "bad": "#b42318" },
+  "fonts": { "display": "Archivo (wdth 125)", "ui": "Archivo", "storeOptions": ["Archivo", "Alegreya", "Encode Sans"] },
+  "radius": { "control": 10, "card": 14 },
+  "motion": { "signature": "stamp-land 620ms cubic-bezier(0.16,1,0.3,1)" }
+}

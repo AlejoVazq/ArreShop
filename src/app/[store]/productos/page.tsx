@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getPublicStore, productCardInclude } from "@/lib/store-public";
 import { ProductCard } from "@/components/store/product-card";
 import { cn } from "@/lib/utils";
+import { pickKey } from "@/lib/domain/guards";
 
 const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" }, "mayor-precio": { price: "desc" }, az: { name: "asc" } } as const;
 
@@ -19,7 +20,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   if (!s || s.status !== "ACTIVE") notFound();
   const cat = s.categories.find((c) => c.slug === sp.cat);
   const q = sp.q?.trim();
-  const sortKey = (sp.orden && sp.orden in SORTS ? sp.orden : "nuevos") as keyof typeof SORTS;
+  const sortKey = pickKey(SORTS, sp.orden, "nuevos");
   const where: Prisma.ProductWhereInput = {
     storeId: s.id, published: true,
     ...(cat ? { categoryId: cat.id } : {}),

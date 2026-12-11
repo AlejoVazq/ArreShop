@@ -157,7 +157,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
             ))}
           </ul>
           <div className="mt-4 flex gap-2 border-t border-black/10 pt-4">
-            <input className={cn(input, "h-11 uppercase")} placeholder="Cupón de descuento" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} aria-label="Cupón" />
+            <input className={cn(input, "h-11 [&:not(:placeholder-shown)]:uppercase")} placeholder="Cupón de descuento" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} aria-label="Cupón" />
             <button type="button" onClick={() => setCoupon(couponInput.trim())} className="h-11 shrink-0 rounded-xl bg-black/80 px-4 text-[14px] font-semibold text-white hover:bg-black">Aplicar</button>
           </div>
           {quote.couponError ? <p className="mt-2 text-[13.5px] font-medium text-[#b42318]">{quote.couponError}</p> : null}

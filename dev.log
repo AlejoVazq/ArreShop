@@ -1,0 +1,17 @@
+
+> mitienda@0.1.0 dev
+> next dev -p 3000
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://169.254.61.79:3000
+   - Environments: .env
+   - Experiments (use with caution):
+     · serverActions
+
+ ✓ Starting...
+ ✓ Ready in 3.3s
+ ○ Compiling /[store] ...
+ ✓ Compiled /[store] in 2.7s (711 modules)
+ GET /la-esquina 200 in 4869ms
+ ○ Compiling /api/webhooks/cvu/[provider] ...

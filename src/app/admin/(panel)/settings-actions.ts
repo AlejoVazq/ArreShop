@@ -5,6 +5,7 @@ import { requireStore } from "@/lib/auth";
 import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
 import { saveUpload } from "@/lib/upload";
+import { cvuAvailableFor } from "@/lib/payments/cvu";
 import type { ActionResult } from "@/components/ui/action-form";
 import { bool, optStr, str } from "@/lib/utils";
 
@@ -59,6 +60,8 @@ export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise
   const mpAccessToken = optStr(fd, "mpAccessToken");
   if (mpEnabled && !mpAccessToken) return { error: "Para activar Mercado Pago pegá tu Access Token" };
   const cash = bool(fd, "cashEnabled"), cvu = bool(fd, "cvuEnabled");
+  if (cvu && !cvuAvailableFor(store.slug))
+    return { error: "El CVU por pedido todavía no está disponible: la plataforma tiene que conectar un proveedor de CVU." };
   if (!transferEnabled && !cash && !mpEnabled && !cvu) return { error: "Dejá activo al menos un medio de pago" };
   await db.store.update({
     where: { id: store.id },
@@ -137,7 +140,7 @@ export async function saveStoreInfoAction(_: ActionResult, fd: FormData): Promis
   const slug = slugify(str(fd, "slug"));
   if (slug !== store.slug) {
     if (slug.length < 3) return { error: "La dirección tiene que tener al menos 3 letras" };
-    if (isReservedSlug(slug)) return { error: "Esa dirección está reservada" };
+    if (isReservedSlug(slug) || (process.env.DEMO_STORE_SLUGS ?? "la-esquina").split(",").map((x) => x.trim()).includes(slug)) return { error: "Esa dirección está reservada" };
     if (await db.store.findUnique({ where: { slug } })) return { error: "Esa dirección ya está en uso" };
   }
   await db.store.update({

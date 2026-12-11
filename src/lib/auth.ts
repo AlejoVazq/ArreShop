@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createHash } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { token } from "./utils";
+import { token } from "./token";
 
 const COOKIE = "mt_session";
 const DAYS = 30;

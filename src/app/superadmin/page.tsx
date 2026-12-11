@@ -3,11 +3,13 @@ import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
 import { Badge, Card, Input, PageHeader, Select } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
+import { requireSuperadmin } from "@/lib/auth";
 import { changePlanAction, registerPaymentAction, toggleStoreAction } from "./actions";
 
 const SUB = { TRIAL: { l: "Prueba", t: "kraft" }, ACTIVE: { l: "Al día", t: "ok" }, PAST_DUE: { l: "Vencido", t: "warn" }, CANCELED: { l: "Cancelado", t: "bad" } } as const;
 
 export default async function SuperadminHome() {
+  await requireSuperadmin();
   const [stores, plans, monthOrders] = await Promise.all([
     db.store.findMany({ include: { owner: true, subscription: { include: { plan: true } }, _count: { select: { products: true, orders: true } } }, orderBy: { createdAt: "desc" } }),
     db.plan.findMany({ orderBy: { sortOrder: "asc" } }),

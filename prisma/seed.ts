@@ -3,11 +3,14 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
+import { superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
 const tok = () => randomBytes(18).toString("base64url");
 
 async function main() {
+  const problem = superadminPasswordProblem({ nodeEnv: process.env.NODE_ENV, password: process.env.SUPERADMIN_PASSWORD });
+  if (problem) throw new Error(problem);
   for (const p of DEFAULT_PLANS) await db.plan.upsert({ where: { code: p.code }, update: {}, create: p });
   const plan = await db.plan.findUniqueOrThrow({ where: { code: "comercio" } });
 
@@ -18,6 +21,10 @@ async function main() {
     create: { name: "Administrador", email: adminEmail, role: "SUPERADMIN", passwordHash: await bcrypt.hash(process.env.SUPERADMIN_PASSWORD || "admin1234", 10) },
   });
 
+  if (process.env.SEED_DEMO === "0") {
+    console.log("Planes y superadmin listos (sin datos de demo).");
+    return;
+  }
   if (await db.store.findUnique({ where: { slug: "la-esquina" } })) {
     console.log("Datos de demo ya cargados.");
     return;

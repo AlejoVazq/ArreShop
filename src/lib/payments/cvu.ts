@@ -1,9 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { db } from "../db";
-import { reconcileCvuPayment } from "../domain/payments";
+import { canSimulateCvu } from "../domain/guards";
 import { addEvent, markOrderPaid } from "../orders";
-import { token } from "../utils";
+import { token } from "../token";
 
 /**
  * Proveedor de CVU único por pedido.
@@ -35,6 +35,14 @@ const PROVIDERS: Record<string, CvuProvider> = { simulated };
 export function getCvuProvider(): CvuProvider {
   return PROVIDERS[process.env.CVU_PROVIDER || "simulated"] ?? simulated;
 }
+/** ¿Se puede ofrecer CVU en esta tienda? Con proveedor simulado, solo en desarrollo o tiendas demo. */
+export function simulationAllowed(storeSlug: string) {
+  return canSimulateCvu({ nodeEnv: process.env.NODE_ENV, demoSlugs: process.env.DEMO_STORE_SLUGS ?? "la-esquina", storeSlug, providerSimulated: getCvuProvider().simulated });
+}
+export function cvuAvailableFor(storeSlug: string) {
+  return !getCvuProvider().simulated || simulationAllowed(storeSlug);
+}
+
 export function cvuProviderInfo() {
   const p = getCvuProvider();
   return { name: p.name, simulated: p.simulated };
@@ -47,12 +55,16 @@ export async function applyCvuCredit(provider: string, credit: { creditId: strin
   } catch {
     return { status: "duplicate" as const };
   }
-  const order = await db.order.findFirst({ where: { cvu: credit.cvu, paymentMethod: "CVU" } });
-  if (!order) return { status: "unknown_cvu" as const };
-  const r = reconcileCvuPayment(order, credit.amount);
-  if (r.action === "ignore") return { status: "already_paid" as const };
-  await db.order.update({ where: { id: order.id }, data: { amountReceived: r.amountReceived } });
-  if (r.action === "approve") {
+  const found = await db.order.findFirst({ where: { cvu: credit.cvu, paymentMethod: "CVU" } });
+  if (!found) return { status: "unknown_cvu" as const };
+  // Suma atómica: dos acreditaciones simultáneas no se pisan
+  const order = await db.order.update({ where: { id: found.id }, data: { amountReceived: { increment: Math.max(0, credit.amount) } } });
+  if (order.status === "CANCELED") {
+    await addEvent(order.id, "payment", "Llegó una transferencia a un pedido cancelado. Revisá si hay que devolverla.");
+    return { status: "canceled_order" as const, orderId: order.id };
+  }
+  if (order.paymentStatus === "APPROVED") return { status: "already_paid" as const };
+  if (order.amountReceived >= order.total) {
     await markOrderPaid(order.id, "acreditación automática en CVU");
     return { status: "approved" as const, orderId: order.id };
   }

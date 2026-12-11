@@ -1,12 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
-import { randomBytes } from "node:crypto";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...c: ClassValue[]) {
-  return clsx(c);
-}
-
-export function token(bytes = 24): string {
-  return randomBytes(bytes).toString("base64url");
+  return twMerge(clsx(c));
 }
 
 export function appUrl(path = ""): string {

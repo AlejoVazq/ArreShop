@@ -7,11 +7,12 @@ import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
 import { uniqueTransferAmount } from "./domain/payments";
 import { formatARS } from "./domain/money";
-import { getCvuProvider } from "./payments/cvu";
+import { cvuAvailableFor, getCvuProvider } from "./payments/cvu";
 import { createMpPreference } from "./payments/mercadopago";
 import { addEvent } from "./orders";
 import { sendEmail } from "./email";
-import { appUrl, token } from "./utils";
+import { appUrl } from "./utils";
+import { token } from "./token";
 
 export const checkoutSchema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(99) })).min(1, "Tu carrito está vacío"),
@@ -73,7 +74,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
 
   // Medio de pago habilitado
   const method = input.paymentMethod as PaymentMethod;
-  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled, CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
+  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store.slug), CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
   if (!enabled[method]) throw new CheckoutError("Ese medio de pago no está disponible");
 
   const isTransfer = method === "TRANSFER" || method === "CVU";
@@ -125,9 +126,15 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
 
   let redirectUrl = `/${store.slug}/pedido/${order.publicToken}`;
 
+  // A partir de acá el pedido ya existe: un error no puede hacer que el cliente reintente y duplique el pedido.
   if (method === "CVU") {
-    const charge = await getCvuProvider().createCharge({ orderId: order.id, amount: order.total, holder: store.name, description: `Pedido #${order.number}` });
-    await db.order.update({ where: { id: order.id }, data: { cvu: charge.cvu, cvuAlias: charge.alias, cvuExpiresAt: charge.expiresAt, cvuExternalId: charge.externalId } });
+    try {
+      const charge = await getCvuProvider().createCharge({ orderId: order.id, amount: order.total, holder: store.name, description: `Pedido #${order.number}` });
+      await db.order.update({ where: { id: order.id }, data: { cvu: charge.cvu, cvuAlias: charge.alias, cvuExpiresAt: charge.expiresAt, cvuExternalId: charge.externalId } });
+    } catch (e) {
+      console.error("[cvu] createCharge", e);
+      await addEvent(order.id, "payment", "No se pudo generar el CVU; el cliente puede reintentar desde su pedido").catch(() => {});
+    }
   }
   if (method === "MERCADOPAGO" && store.mpAccessToken) {
     const pref = await createMpPreference({
@@ -144,7 +151,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   const itemsText = lines.map((l) => `• ${l.qty} × ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}`).join("\n");
   await sendEmail(order.contactEmail, `${store.name}: recibimos tu pedido #${order.number}`,
     `¡Gracias ${order.contactName}!\n\nRecibimos tu pedido #${order.number} por ${formatARS(order.total)}.\n\n${itemsText}\n\nVer el pedido y cómo pagar: ${link}\n\n${store.name}`, store.name);
-  const owner = await db.user.findUnique({ where: { id: store.ownerId } });
+  const owner = await db.user.findUnique({ where: { id: store.ownerId } }).catch(() => null);
   if (owner) await sendEmail(store.email || owner.email, `Nuevo pedido #${order.number} · ${formatARS(order.total)}`,
     `Entró un pedido de ${order.contactName}.\n\n${itemsText}\n\nTotal: ${formatARS(order.total)}\nEntrega: ${ship.label}\n\nGestionalo: ${appUrl(`/admin/pedidos/${order.id}`)}`);
 

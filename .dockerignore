@@ -1,0 +1,8 @@
+node_modules
+.next
+uploads
+.env
+*.log
+.git
+.impeccable
+.superpowers

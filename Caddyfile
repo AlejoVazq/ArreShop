@@ -1,0 +1,6 @@
+# Sin dominio: sirve por http en el puerto 80 (DOMAIN=:80).
+# Con dominio: DOMAIN=tudominio.com y Caddy saca el certificado HTTPS solo.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

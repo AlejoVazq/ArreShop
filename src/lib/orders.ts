@@ -21,10 +21,12 @@ async function restock(orderId: string) {
 export async function markOrderPaid(orderId: string, by: string) {
   const o = await db.order.findUnique({ where: { id: orderId }, include: { store: true } });
   if (!o || o.paymentStatus === "APPROVED" || o.status === "CANCELED") return;
-  await db.order.update({
-    where: { id: orderId },
+  // Solo el primero que confirma manda el aviso (evita emails duplicados si llegan dos confirmaciones juntas)
+  const r = await db.order.updateMany({
+    where: { id: orderId, paymentStatus: { not: "APPROVED" }, status: { not: "CANCELED" } },
     data: { paymentStatus: "APPROVED", paidAt: new Date(), status: o.status === "PENDING" ? "PAID" : o.status, amountReceived: Math.max(o.amountReceived, o.total) },
   });
+  if (r.count !== 1) return;
   await addEvent(orderId, "paid", `Pago confirmado (${by})`);
   await sendEmail(
     o.contactEmail,

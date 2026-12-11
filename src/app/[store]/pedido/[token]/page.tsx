@@ -6,9 +6,9 @@ import { ORDER_STATUS, PAYMENT_METHOD } from "@/lib/order-status";
 import { ProductThumb } from "@/components/product-thumb";
 import { CopyField } from "@/components/store/copy-field";
 import { AutoRefresh } from "@/components/store/auto-refresh";
-import { getCvuProvider } from "@/lib/payments/cvu";
+import { simulationAllowed } from "@/lib/payments/cvu";
 import { cn, formatDateTime, waLink } from "@/lib/utils";
-import { payWithMpAction, simulateCvuTransferAction } from "./actions";
+import { payWithMpAction, retryCvuAction, simulateCvuTransferAction } from "./actions";
 
 export const metadata = { title: "Tu pedido", robots: { index: false } };
 
@@ -23,7 +23,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   const steps: readonly string[] = o.shippingType === "PICKUP" ? STEPS.filter((x) => x !== "SHIPPED") : STEPS;
   const idx = steps.indexOf(o.status);
   const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? " Te paso el comprobante de la transferencia." : ""}`);
-  const simulated = getCvuProvider().simulated;
+  const simulated = simulationAllowed(s.slug);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
@@ -78,6 +78,13 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
                 </form>
               ) : null}
             </>
+          ) : o.paymentMethod === "CVU" ? (
+            <form action={retryCvuAction}>
+              <input type="hidden" name="token" value={o.publicToken} />
+              <h2 className="text-[19px] font-bold">Estamos generando tus datos de pago</h2>
+              <p className="mt-1 text-[14.5px] text-black/60">Hubo una demora al crear el CVU de tu pedido. Tu pedido ya está reservado.</p>
+              <button className="mt-4 h-12 rounded-full px-6 font-bold" style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}>Obtener CVU</button>
+            </form>
           ) : o.paymentMethod === "TRANSFER" ? (
             <>
               <h2 className="text-[19px] font-bold">Transferí para confirmar tu pedido</h2>

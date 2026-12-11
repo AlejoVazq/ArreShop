@@ -2,7 +2,7 @@ import { Banknote, Landmark, ScanLine, Wallet } from "lucide-react";
 import { requireStore } from "@/lib/auth";
 import { Badge, Card, Field, Input, PageHeader, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
-import { cvuProviderInfo } from "@/lib/payments/cvu";
+import { cvuAvailableFor, cvuProviderInfo } from "@/lib/payments/cvu";
 import { savePaymentsAction } from "../settings-actions";
 
 export const metadata = { title: "Medios de pago" };
@@ -10,6 +10,7 @@ export const metadata = { title: "Medios de pago" };
 export default async function PaymentsPage() {
   const { store: s } = await requireStore();
   const cvu = cvuProviderInfo();
+  const cvuOk = cvuAvailableFor(s.slug);
   return (
     <>
       <PageHeader title="Medios de pago" description="Elegí cómo te pagan tus clientes. Nosotros no cobramos comisión por ninguna venta." />
@@ -51,7 +52,9 @@ export default async function PaymentsPage() {
             </p>
             {cvu.simulated ? (
               <p className="rounded-[10px] bg-warn-soft px-3.5 py-3 text-[14px] text-warn">
-                Funciona en modo demostración: el CVU es de prueba y la acreditación se simula desde la página del pedido. Para cobrar de verdad la plataforma tiene que conectar un proveedor de CVU.
+                {cvuOk
+                  ? "Funciona en modo demostración: el CVU es de prueba y la acreditación se simula desde la página del pedido. Para cobrar de verdad la plataforma tiene que conectar un proveedor de CVU."
+                  : "Próximamente: se activa cuando la plataforma conecte un proveedor de CVU. Mientras tanto usá transferencia al alias, que tampoco tiene costo."}
               </p>
             ) : null}
             <Toggle name="cvuEnabled" defaultChecked={s.cvuEnabled} label="Ofrecer CVU único por pedido" />

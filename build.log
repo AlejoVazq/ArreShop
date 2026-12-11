@@ -1,0 +1,88 @@
+
+> mitienda@0.1.0 build
+> prisma generate && next build
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 156ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+   ▲ Next.js 15.5.29
+   - Environments: .env
+   - Experiments (use with caution):
+     · serverActions
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 10.4s
+   Skipping linting
+   Checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/24) ...
+   Generating static pages (6/24) 
+   Generating static pages (12/24) 
+   Generating static pages (18/24) 
+ ✓ Generating static pages (24/24)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    1.58 kB         108 kB
+├ ○ /_not-found                            997 B         104 kB
+├ ƒ /[store]                             1.57 kB         108 kB
+├ ƒ /[store]/carrito                     3.57 kB         120 kB
+├ ƒ /[store]/checkout                    5.81 kB         122 kB
+├ ƒ /[store]/p/[slug]                      144 B         103 kB
+├ ƒ /[store]/pedido/[token]              2.68 kB         106 kB
+├ ƒ /[store]/productos                     165 B         106 kB
+├ ƒ /[store]/productos/[slug]            3.59 kB         120 kB
+├ ƒ /admin                               3.76 kB         110 kB
+├ ƒ /admin/categorias                    2.48 kB         119 kB
+├ ƒ /admin/clientes                      1.58 kB         108 kB
+├ ƒ /admin/configuracion                 2.47 kB         119 kB
+├ ƒ /admin/crear-tienda                  2.91 kB         119 kB
+├ ƒ /admin/cupones                       2.92 kB         120 kB
+├ ƒ /admin/diseno                         4.8 kB         121 kB
+├ ƒ /admin/envios                        2.48 kB         119 kB
+├ ƒ /admin/paginas                       2.48 kB         119 kB
+├ ƒ /admin/pagos                         2.48 kB         119 kB
+├ ƒ /admin/pedidos                       1.57 kB         108 kB
+├ ƒ /admin/pedidos/[id]                  1.56 kB         118 kB
+├ ƒ /admin/plan                          1.58 kB         108 kB
+├ ƒ /admin/productos                     1.57 kB         108 kB
+├ ƒ /admin/productos/[id]                  546 B         123 kB
+├ ƒ /admin/productos/nuevo                 180 B         123 kB
+├ ƒ /api/upload                            144 B         103 kB
+├ ƒ /api/webhooks/cvu/[provider]           144 B         103 kB
+├ ƒ /api/webhooks/mercadopago              144 B         103 kB
+├ ƒ /login                               2.46 kB         119 kB
+├ ○ /registro                            2.46 kB         119 kB
+├ ƒ /salir                                 144 B         103 kB
+├ ƒ /superadmin                          1.58 kB         108 kB
+├ ƒ /superadmin/planes                   2.47 kB         119 kB
+└ ƒ /uploads/[...path]                     144 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/1255-b84741b894bb9354.js      46.6 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+  └ other shared chunks (total)             2 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

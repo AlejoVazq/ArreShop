@@ -7,8 +7,8 @@ export function ProductThumb({ url, name, className, rounded = "rounded-[10px]" 
     return <img src={url} alt={name} className={cn("aspect-square w-full bg-paper-2 object-cover", rounded, className)} loading="lazy" />;
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   return (
-    <div className={cn("kraft-surface grid aspect-square w-full place-items-center", rounded, className)} aria-label={name} role="img">
-      <span className="font-wide text-[clamp(14px,4vw,34px)] font-extrabold text-kraft-ink/70">{initials}</span>
+    <div className={cn("kraft-surface @container grid aspect-square w-full place-items-center", rounded, className)} aria-label={name} role="img">
+      <span className="font-wide text-[26cqw] font-extrabold text-kraft-ink/70">{initials}</span>
     </div>
   );
 }

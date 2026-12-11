@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
+import { requireSuperadmin } from "@/lib/auth";
 import { centsToInput } from "@/lib/domain/money";
 import { Card, Field, Input, MoneyInput, PageHeader, Textarea } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { savePlanAction } from "../actions";
 
 export default async function PlansAdmin() {
+  await requireSuperadmin();
   const plans = await db.plan.findMany({ orderBy: { sortOrder: "asc" } });
   return (
     <>
