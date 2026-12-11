@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { ensurePlans, TRIAL_DAYS } from "./plans";
-import { samplesFor } from "./samples";
+import { getVertical } from "./verticals";
 import { slugify } from "./domain/slug";
 
 export async function uniqueProductSlug(storeId: string, name: string, excludeId?: string) {
@@ -19,45 +19,54 @@ export function combinations(values: string[][]): string[][] {
 }
 
 export async function createStoreFor(opts: {
-  ownerId: string; name: string; slug: string; category: string | null; whatsapp: string | null; withSamples: boolean;
+  ownerId: string; name: string; slug: string; vertical: string | null; whatsapp: string | null; withSamples: boolean;
   /** Paso 3 del onboarding: color de marca (#RRGGBB) y logo ya subido. */
   primaryColor?: string | null; logoUrl?: string | null;
 }) {
+  const vertical = getVertical(opts.vertical);
   const color = opts.primaryColor && /^#[0-9a-f]{6}$/i.test(opts.primaryColor) ? opts.primaryColor : undefined;
   await ensurePlans();
   const plan = await db.plan.findUniqueOrThrow({ where: { code: "comercio" } });
   const store = await db.store.create({
     data: {
-      ownerId: opts.ownerId, name: opts.name, slug: opts.slug, category: opts.category, whatsapp: opts.whatsapp,
+      ownerId: opts.ownerId, name: opts.name, slug: opts.slug, vertical: vertical.id, category: vertical.name, whatsapp: opts.whatsapp,
       ...(color ? { primaryColor: color } : {}), logoUrl: opts.logoUrl ?? null,
-      bannerTitle: opts.name, bannerText: "Comprá online y retirá en el local o recibilo en tu casa.",
+      bannerTitle: opts.name, bannerText: vertical.bannerText,
       subscription: { create: { planId: plan.id, status: "TRIAL", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400_000) } },
       pages: {
         create: [
           { title: "Cómo comprar", slug: "como-comprar", content: "1. Elegí tus productos y agregalos al carrito.\n2. Elegí cómo recibirlo: retiro en el local o envío.\n3. Pagá por transferencia, en efectivo o con Mercado Pago.\n4. Te avisamos por WhatsApp cuando esté listo." },
           { title: "Cambios y devoluciones", slug: "cambios", content: "Tenés 30 días para cambiar tu compra presentando el comprobante. El producto tiene que estar sin uso y con su etiqueta." },
+          ...(vertical.pages ?? []),
         ],
       },
     },
   });
-  if (opts.withSamples) await addSampleProducts(store.id, opts.category);
+  if (opts.withSamples) await addSampleProducts(store.id, vertical.id);
   return store;
 }
 
-export async function addSampleProducts(storeId: string, category: string | null) {
-  const s = samplesFor(category);
+/** Carga las categorías y los productos de ejemplo del rubro. El código de barras va en la primera variante. */
+export async function addSampleProducts(storeId: string, verticalId: string | null) {
+  const v = getVertical(verticalId);
   const cats = [];
-  for (const [i, name] of s.cats.entries())
-    cats.push(await db.category.create({ data: { storeId, name, slug: slugify(name), sortOrder: i } }));
-  for (const [i, it] of s.items.entries()) {
+  for (const [i, c] of v.categories.entries())
+    cats.push(await db.category.upsert({
+      where: { storeId_slug: { storeId, slug: slugify(c.name) } },
+      update: {},
+      create: { storeId, name: c.name, slug: slugify(c.name), sortOrder: i, ageRestricted: c.ageRestricted ?? false },
+    }));
+  for (const [i, it] of v.samples.entries()) {
     const options = it.options ?? [];
     const combos = options.length ? combinations(options.map((o) => o.values)) : [[]];
     await db.product.create({
       data: {
         storeId, name: it.name, slug: await uniqueProductSlug(storeId, it.name), description: it.desc, price: it.price,
         comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 4,
+        attributes: it.attributes ?? {}, images: it.image ? { create: [{ url: it.image }] } : undefined,
+        ageRestricted: v.categories[it.cat]?.ageRestricted ?? false,
         options: { create: options.map((o, j) => ({ name: o.name, values: o.values, sortOrder: j })) },
-        variants: { create: combos.map((c) => ({ title: c.join(" / "), optionValues: c, stock: 10 })) },
+        variants: { create: combos.map((c, j) => ({ title: c.join(" / "), optionValues: c, stock: 10, barcode: j === 0 ? (it.barcode ?? null) : null })) },
       },
     });
   }

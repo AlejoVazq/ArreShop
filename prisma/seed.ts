@@ -40,7 +40,7 @@ async function main() {
 
   const store = await db.store.create({
     data: {
-      ownerId: demo.id, slug: "la-esquina", name: "La Esquina", category: "Almacén y dietética",
+      ownerId: demo.id, slug: "la-esquina", name: "La Esquina", category: "Almacén y dietética", vertical: "almacen",
       description: "Almacén de barrio con productos frescos, dietética y panadería artesanal.",
       whatsapp: "5493415551234", phone: "341 555-1234", email: "hola@laesquina.com.ar", instagram: "laesquina.almacen",
       address: "Mitre 1450", city: "Rosario", primaryColor: "#1F6F5C", fontStyle: "moderna",

@@ -11,9 +11,9 @@ import { SlugPreview } from "./slug-preview";
 const STEPS = ["Tu tienda", "Qué vendés", "Cómo se ve"] as const;
 
 /** Onboarding en 3 pasos: nombre → rubro → color y logo, con vista previa. Un solo formulario: los pasos solo se ocultan. */
-export function CreateStoreWizard({ action, categories, prefix, initialName = "" }: {
+export function CreateStoreWizard({ action, verticals, prefix, initialName = "" }: {
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
-  categories: readonly string[];
+  verticals: { id: string; name: string; tagline: string }[];
   prefix: string;
   initialName?: string;
 }) {
@@ -84,10 +84,11 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
         <fieldset>
           <legend className="mb-3 text-[15px] font-semibold">¿Qué vende {name.trim() || "tu local"}?</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {categories.map((c) => (
-              <label key={c} className={cn("flex min-h-12 cursor-pointer items-center rounded-[4px] border px-3 py-2 text-[14.5px] font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-verde", category === c ? "border-verde bg-zona font-bold shadow-[inset_0_0_0_1px_var(--color-verde)]" : "border-filete bg-papel hover:border-filete-fuerte")}>
-                <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} className="sr-only" />
-                {c}
+            {verticals.map((v) => (
+              <label key={v.id} className={cn("flex min-h-14 cursor-pointer flex-col justify-center rounded-[4px] border px-3 py-2 text-[14.5px] font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-verde", category === v.id ? "border-verde bg-zona font-bold shadow-[inset_0_0_0_1px_var(--color-verde)]" : "border-filete bg-papel hover:border-filete-fuerte")}>
+                <input type="radio" name="vertical" value={v.id} checked={category === v.id} onChange={() => setCategory(v.id)} className="sr-only" />
+                {v.name}
+                <span className="text-[12.5px] font-normal text-tinta-2">{v.tagline}</span>
               </label>
             ))}
           </div>
@@ -135,7 +136,7 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
             </div>
             <div className="px-3 py-5" style={{ background: color, color: fg }}>
               <p className="text-[16px] font-bold leading-tight">{name.trim() || "Tu tienda"}</p>
-              <p className="mt-1 text-[11px] opacity-90">{category || "Comprá online"}</p>
+              <p className="mt-1 text-[11px] opacity-90">{verticals.find((v) => v.id === category)?.name ?? "Comprá online"}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 p-3">
               {[0, 1].map((i) => <div key={i} className="aspect-square rounded-[4px] bg-black/[0.045]" />)}

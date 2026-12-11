@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { STORE_CATEGORIES } from "@/lib/samples";
+import { listVerticals } from "@/lib/verticals";
 import { appUrl } from "@/lib/utils";
 import { createStoreAction } from "./actions";
 import { CreateStoreWizard } from "./wizard";
@@ -21,7 +21,7 @@ export default async function CreateStorePage({ searchParams }: { searchParams: 
         <Logo />
         <h1 className="mt-10 font-display text-[30px] leading-tight sm:text-[34px]">Hola, {user.name.split(" ")[0]}. Armemos tu tienda.</h1>
         <p className="mt-2 text-[16.5px] text-tinta-2">Tres pasos. Todo lo podés cambiar después.</p>
-        <CreateStoreWizard action={createStoreAction} categories={STORE_CATEGORIES} prefix={prefix} initialName={initialName} />
+        <CreateStoreWizard action={createStoreAction} verticals={listVerticals().map((v) => ({ id: v.id, name: v.name, tagline: v.tagline }))} prefix={prefix} initialName={initialName} />
       </div>
     </div>
   );
