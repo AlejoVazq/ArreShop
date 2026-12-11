@@ -112,7 +112,7 @@ export const estiloPlano = (t: Teselas): StyleSpecification => ({
       type: "symbol",
       source: "osm",
       "source-layer": "place",
-      maxzoom: 14,
+      maxzoom: 13,
       filter: ["in", ["get", "class"], ["literal", ["town", "city", "village"]]],
       layout: { "text-field": ["upcase", ["get", "name"]], "text-font": ["Noto Sans Bold"], "text-size": 14, "text-letter-spacing": 0.14 },
       paint: { "text-color": C.tinta, "text-halo-color": C.calle, "text-halo-width": 2 },

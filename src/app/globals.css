@@ -281,6 +281,11 @@
 .mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
 .mapa-marcador[hidden] { display: none; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+/* Celular, mapa completo: solo el rótulo del local que muestra el carrusel (si no, se pisan). */
+@media (max-width: 639px) {
+  .mapa-completo .mapa-marcador:not([data-activo="true"]) { display: none; }
+  .mapa-completo .maplibregl-ctrl-bottom-right { bottom: 150px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mapa-marcador, .mapa-marcador::before { transition: none; }
 }

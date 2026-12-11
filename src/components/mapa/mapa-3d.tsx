@@ -45,6 +45,8 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
   const [rubro, setRubro] = useState("Todos");
   const [q, setQ] = useState("");
   const [entrando, setEntrando] = useState<{ l: LocalMapa; x: number; y: number; abierto: boolean } | null>(null);
+  const [actual, setActual] = useState(0); // tarjeta visible del carrusel en celular
+  const [buscar, setBuscar] = useState(false);
   const vitrina = modo === "vitrina";
 
   const rubros = useMemo(() => ["Todos", ...Array.from(new Set(locales.map((l) => l.rubro)))], [locales]);
@@ -100,12 +102,16 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     map.current = m;
     m.on("error", (e) => console.error("[mapa]", e.error ?? e));
 
-    // Encuadre: todos los locales a la vista, dejando lugar al panel.
-    if (locales.length > 1) {
+    // Encuadre. En celular (pantalla completa) arranca cerca del primer local y el carrusel recorre el resto;
+    // en compu, todos los locales a la vista dejando lugar al panel.
+    const movil = !vitrina && window.innerWidth < 640;
+    if (movil && locales[0]) {
+      m.setPadding({ top: 0, right: 0, bottom: 190, left: 0 });
+      m.jumpTo({ center: [locales[0].lng, locales[0].lat], zoom: 16.3, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing });
+    } else if (locales.length > 1) {
       const lngs = locales.map((l) => l.lng);
       const lats = locales.map((l) => l.lat);
-      const chico = window.innerWidth < 640;
-      const padding = vitrina ? 60 : chico ? { top: 60, right: 60, bottom: Math.round(window.innerHeight * 0.45), left: 30 } : { top: 90, right: 110, bottom: 90, left: 390 };
+      const padding = vitrina ? 60 : { top: 90, right: 110, bottom: 90, left: 390 };
       m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing, maxZoom: 16.2, duration: 0 });
     }
 
@@ -214,6 +220,30 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Celular: el carrusel manda. La tarjeta visible lleva el mapa a su local y solo ese rótulo se muestra.
+  const tira = useRef<HTMLDivElement>(null);
+  const alDeslizar = () => {
+    const el = tira.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const paso = card ? card.offsetWidth + 10 : el.clientWidth;
+    const i = Math.min(visibles.length - 1, Math.max(0, Math.round(el.scrollLeft / paso)));
+    if (i !== actual) setActual(i);
+  };
+  useEffect(() => {
+    const l = visibles[actual];
+    for (const [id, el] of marcadores.current) el.dataset.activo = String(l?.id === id);
+    if (!l || !listo || window.innerWidth >= 640 || vitrina) return;
+    resaltado.current = l.id;
+    repintar.current();
+    camara({ center: [l.lng, l.lat], zoom: Math.max(map.current?.getZoom() ?? 16, 16) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actual, visibles, listo]);
+  useEffect(() => {
+    setActual(0);
+    tira.current?.scrollTo({ left: 0 });
+  }, [rubro, q]);
+
   // Filtro: oculta maquetas y rótulos fuera del rubro o la búsqueda.
   useEffect(() => {
     const ids = visibles.map((l) => l.id);
@@ -245,7 +275,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
   const ctrl = "grid h-10 w-10 place-items-center text-tinta hover:bg-zona disabled:opacity-40";
 
   return (
-    <div className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "h-full w-full" : "h-[calc(100dvh-64px)] w-full")}>
+    <div className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "h-full w-full" : "mapa-completo h-[calc(100dvh-64px)] w-full")}>
       {/* Posición inline: el CSS de MapLibre (.maplibregl-map { position: relative }) pisa las clases. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
 
@@ -268,19 +298,19 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
               {es3D ? <MapIcon className="h-4 w-4" /> : <Box className="h-4 w-4" />}
               {es3D ? "2D" : "3D"}
             </button>
-            <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) - 45 })} className={ctrl} aria-label="Girar a la izquierda" disabled={!es3D}><RotateCcw className="h-4 w-4" /></button>
-            <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) + 45 })} className={ctrl} aria-label="Girar a la derecha" disabled={!es3D}><RotateCw className="h-4 w-4" /></button>
+            <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) - 45 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Girar a la izquierda" disabled={!es3D}><RotateCcw className="h-4 w-4" /></button>
+            <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) + 45 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Girar a la derecha" disabled={!es3D}><RotateCw className="h-4 w-4" /></button>
           </div>
           <div className="recuadro flex flex-col divide-y divide-filete shadow-[var(--shadow-lift)]">
-            <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) + 1 })} className={ctrl} aria-label="Acercar"><Plus className="h-4 w-4" /></button>
-            <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) - 1 })} className={ctrl} aria-label="Alejar"><Minus className="h-4 w-4" /></button>
+            <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) + 1 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Acercar"><Plus className="h-4 w-4" /></button>
+            <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) - 1 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Alejar"><Minus className="h-4 w-4" /></button>
             <button type="button" onClick={() => camara({ center: CENTRO, zoom: VISTA_3D.zoom, pitch: es3D ? VISTA_3D.pitch : 0, bearing: es3D ? VISTA_3D.bearing : 0 })} className={ctrl} aria-label="Volver al centro de Arrecifes"><LocateFixed className="h-4 w-4" /></button>
           </div>
         </div>
       ) : null}
 
       {!vitrina ? (
-        <aside className="absolute inset-x-3 bottom-3 z-10 flex max-h-[42dvh] flex-col sm:inset-x-auto sm:bottom-auto sm:left-5 sm:top-5 sm:max-h-[calc(100%-40px)] sm:w-[330px]">
+        <aside className="absolute left-5 top-5 z-10 hidden max-h-[calc(100%-40px)] w-[330px] flex-col sm:flex">
           <div className="recuadro flex min-h-0 flex-col shadow-[var(--shadow-lift)]">
             <div className="border-b border-filete p-4">
               <h1 className="font-display text-[26px] leading-none">Locales de Arrecifes</h1>
@@ -334,6 +364,46 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
             </Link>
           </div>
         </aside>
+      ) : null}
+
+      {/* Celular: tira deslizable de locales */}
+      {!vitrina ? (
+        <div className="absolute inset-x-0 bottom-0 z-10 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden">
+          <div className="mx-3 mb-2 flex items-center gap-2">
+            <h1 className="marcador text-[14px]">Locales de Arrecifes · {visibles.length}</h1>
+            <button type="button" onClick={() => setBuscar((v) => !v)} className="recuadro ml-auto grid h-9 w-9 place-items-center" aria-label={buscar ? "Cerrar búsqueda" : "Buscar local"} aria-expanded={buscar}>
+              <Search className="h-4 w-4" />
+            </button>
+          </div>
+          {buscar ? (
+            <div className="mx-3 mb-2 recuadro p-2">
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o rubro" aria-label="Buscar local" className="h-10 w-full rounded-[4px] border border-filete-fuerte bg-white px-3 text-[16px] outline-none focus:border-verde" />
+            </div>
+          ) : null}
+          <div ref={tira} onScroll={alDeslizar} className="flex snap-x snap-mandatory gap-[10px] overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
+            {visibles.map((l, i) => (
+              <a
+                key={l.id}
+                href={l.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  entrarRef.current(l);
+                }}
+                className={cn("recuadro flex w-[78vw] max-w-[320px] shrink-0 snap-center items-center gap-3 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-verde")}
+              >
+                <span className="h-11 w-11 shrink-0 rounded-[4px] border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-bold leading-tight">{l.name}</span>
+                  <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
+                </span>
+                <span className="grid h-10 shrink-0 place-items-center rounded-[4px] bg-verde px-3 text-[14px] font-bold text-white">Entrar</span>
+              </a>
+            ))}
+            <Link href="/registro" className="recuadro flex w-[62vw] max-w-[260px] shrink-0 snap-center items-center p-3 text-[14.5px] font-semibold text-verde">
+              ¿Tenés un local en Arrecifes? Sumalo al mapa →
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       {/* Velo de entrada: el color del local se abre en círculo y cubre todo antes de cambiar de página. */}
