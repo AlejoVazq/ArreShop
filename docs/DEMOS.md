@@ -57,3 +57,13 @@ sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx t
 # además, la tienda de Roll Up! con su logo (el archivo se copia a las imágenes subidas, nunca al repo)
 sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts --rollup --logo /tmp/rollup-logo.jpg'
 ```
+
+### Ponerle fotos a una demo
+
+Para que una demo no tenga productos sin foto, juntá las fotos en una carpeta, cada una con el nombre del link del producto (por ejemplo `carpa-indoor-80-80-160-cm.jpg`), y corré:
+
+```bash
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/attach-images.ts --store rollup --dir /tmp/fotos'
+```
+
+Solo completa los productos que no tienen foto. Las fotos quedan como imágenes subidas de esa tienda, no en el repositorio. **Restablecer la demo las borra**, porque vuelve a las muestras del rubro.
