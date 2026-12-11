@@ -17,6 +17,12 @@ const C = {
 };
 
 const ancho = (base: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 12, base * 0.25, 15, base, 18, base * 4.5] as unknown as number;
+const MAYORES = ["primary", "trunk", "motorway", "secondary"];
+/** Ancho por clase de calle. El zoom tiene que ir afuera: MapLibre no acepta ["zoom"] dentro de un match. */
+const anchoPorClase = (mayor: number, terciaria: number, menor: number) => {
+  const por = (k: number) => ["match", ["get", "class"], MAYORES, mayor * k, ["tertiary"], terciaria * k, menor * k];
+  return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
+};
 
 export const estiloPlano: StyleSpecification = {
   version: 8,
@@ -54,7 +60,7 @@ export const estiloPlano: StyleSpecification = {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": C.filete,
-        "line-width": ["match", ["get", "class"], ["primary", "trunk", "motorway", "secondary"], ancho(13), ["tertiary"], ancho(10), ancho(8)] as unknown as number,
+        "line-width": anchoPorClase(13, 10, 8),
       },
     },
     {
@@ -65,8 +71,8 @@ export const estiloPlano: StyleSpecification = {
       filter: ["in", ["get", "class"], ["literal", ["minor", "service", "tertiary", "secondary", "primary", "trunk", "motorway"]]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": ["match", ["get", "class"], ["primary", "trunk", "motorway", "secondary"], C.avenida, C.calle] as unknown as string,
-        "line-width": ["match", ["get", "class"], ["primary", "trunk", "motorway", "secondary"], ancho(11), ["tertiary"], ancho(8.5), ancho(6.5)] as unknown as number,
+        "line-color": ["match", ["get", "class"], MAYORES, C.avenida, C.calle] as unknown as string,
+        "line-width": anchoPorClase(11, 8.5, 6.5),
       },
     },
     {

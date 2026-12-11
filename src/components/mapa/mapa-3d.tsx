@@ -12,6 +12,7 @@ import { estiloPlano } from "./estilo";
 const CENTRO: [number, number] = [-60.1075, -34.0675];
 const VISTA_3D = { zoom: 15.7, pitch: 58, bearing: -28 };
 const KIND_LABEL: Record<LocalMapa["kind"], string> = { real: "Tienda en ArreShop", demo: "Tienda de muestra" };
+const etiqueta = (l: LocalMapa) => (/^https?:/.test(l.href) ? "Sitio propio" : KIND_LABEL[l.kind]);
 
 /** Alto del prisma de cada local (m). Exagerado a propósito: es un rótulo, no una maqueta. */
 const ALTO = { real: 95, demo: 70 } as const;
@@ -81,7 +82,7 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
           canvasContextAttributes: { antialias: true },
         });
         map.current = m;
-        m.on("error", () => undefined);
+        m.on("error", (e) => console.error("[mapa]", e.error ?? e));
         m.on("load", () => {
           if (cancel) return;
           const quieto = reduceMotion();
@@ -156,7 +157,7 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
             el.className = "mapa-marcador";
             el.dataset.kind = l.kind;
             el.textContent = l.name;
-            el.setAttribute("aria-label", `${l.name}, ${KIND_LABEL[l.kind]}: entrar a la tienda`);
+            el.setAttribute("aria-label", `${l.name}, ${etiqueta(l)}: entrar a la tienda`);
             el.addEventListener("click", (e) => {
               e.preventDefault();
               ir.current(l.href);
@@ -280,7 +281,7 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
                     <span className="h-4 w-4 shrink-0 border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-bold">{l.name}</span>
-                      <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {KIND_LABEL[l.kind]}</span>
+                      <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
                     </span>
                     <ArrowUpRight className="h-4 w-4 shrink-0 text-tinta-2 group-hover:text-tinta" aria-hidden />
                   </Link>

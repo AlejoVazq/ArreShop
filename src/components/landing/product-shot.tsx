@@ -48,7 +48,7 @@ export function ProductShot() {
             <div className="mt-3 rounded-[6px] border border-filete bg-papel p-3">
               <div className="flex h-24 items-end gap-2">
                 {BARRAS.map((h, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                  <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                     <div className={i === 5 ? "w-full rounded-t-[2px] bg-verde" : "w-full rounded-t-[2px] bg-manzana"} style={{ height: `${h}%` }} />
                     <span className="text-[10px] text-tinta-2">{DIAS[i]}</span>
                   </div>
