@@ -32,6 +32,15 @@ export async function renameCategoryAction(fd: FormData) {
   revalidatePath("/admin/categorias");
 }
 
+/** Marca o desmarca la categoría como solo para mayores de 18. */
+export async function toggleAdultCategoryAction(fd: FormData) {
+  const { store } = await requireStore();
+  const c = await db.category.findFirst({ where: { id: str(fd, "id"), storeId: store.id } });
+  if (c) await db.category.update({ where: { id: c.id }, data: { ageRestricted: !c.ageRestricted } });
+  revalidatePath("/admin/categorias");
+  revalidatePath(`/${store.slug}`, "layout");
+}
+
 export async function moveCategoryAction(fd: FormData) {
   const { store } = await requireStore();
   const id = str(fd, "id"), dir = str(fd, "dir");

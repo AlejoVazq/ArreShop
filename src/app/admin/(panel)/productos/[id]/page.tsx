@@ -4,6 +4,7 @@ import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PageHeader, buttonClass } from "@/components/ui";
 import { ProductForm } from "@/components/admin/product-form";
+import { verticalForForm } from "@/lib/verticals";
 import { deleteProductAction, saveProductAction } from "../actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 
@@ -42,6 +43,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       <ProductForm
         action={saveProductAction}
         categories={categories}
+        vertical={verticalForForm(store.vertical)}
         initial={{
           id: p.id,
           name: p.name,
@@ -53,7 +55,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           featured: p.featured,
           images: p.images.map((i) => i.url),
           options: p.options.map((o) => ({ name: o.name, values: o.values })),
-          variants: p.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: v.price, stock: v.stock, sku: v.sku })),
+          variants: p.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode })),
+          attributes: (p.attributes ?? {}) as Record<string, string | boolean>,
+          ageRestricted: p.ageRestricted,
         }}
       />
     </>

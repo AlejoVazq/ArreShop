@@ -3,12 +3,13 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import type { VerticalForForm } from "@/lib/verticals";
 import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonClass } from "@/components/ui";
 import type { ActionResult } from "@/components/ui/action-form";
 import { centsToInput, parseARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
 
-type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string; stockOriginal?: number | null };
+type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string; barcode: string; stockOriginal?: number | null };
 type Option = { name: string; values: string[] };
 export type ProductFormInitial = {
   id?: string;
@@ -21,8 +22,17 @@ export type ProductFormInitial = {
   featured: boolean;
   images: string[];
   options: Option[];
-  variants: { id?: string; optionValues: string[]; price: number | null; stock: number | null; sku: string | null }[];
+  variants: { id?: string; optionValues: string[]; price: number | null; stock: number | null; sku: string | null; barcode: string | null }[];
+  attributes: Record<string, string | boolean>;
+  ageRestricted: boolean;
 };
+
+/** Código interno de 13 dígitos (prefijo 200, uso en el local) con dígito verificador EAN-13. */
+export function internalBarcode(): string {
+  const body = "200" + Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join("");
+  const sum = [...body].reduce((acc, d, i) => acc + Number(d) * (i % 2 ? 3 : 1), 0);
+  return body + ((10 - (sum % 10)) % 10);
+}
 
 function combos(opts: Option[]): string[][] {
   return opts.reduce<string[][]>((acc, o) => acc.flatMap((a) => o.values.map((v) => [...a, v])), [[]]);
@@ -31,10 +41,12 @@ function combos(opts: Option[]): string[][] {
 export function ProductForm({
   initial,
   categories,
+  vertical,
   action,
 }: {
   initial: ProductFormInitial;
   categories: { id: string; name: string }[];
+  vertical: VerticalForForm;
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -50,13 +62,16 @@ export function ProductForm({
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? "");
   const [published, setPublished] = useState(initial.published);
   const [featured, setFeatured] = useState(initial.featured);
+  const [attributes, setAttributes] = useState<Record<string, string | boolean>>(initial.attributes);
+  const [ageRestricted, setAgeRestricted] = useState(initial.ageRestricted);
+  const setAttr = (k: string, v: string | boolean) => setAttributes((a) => ({ ...a, [k]: v }));
   const [images, setImages] = useState<string[]>(initial.images);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [hasVariants, setHasVariants] = useState(initial.options.length > 0);
   const [options, setOptions] = useState<Option[]>(initial.options.length ? initial.options : [{ name: "Talle", values: [] }]);
   const [variants, setVariants] = useState<Variant[]>(
-    initial.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: centsToInput(v.price), stock: v.stock === null ? "" : String(v.stock), sku: v.sku ?? "", stockOriginal: v.stock })),
+    initial.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: centsToInput(v.price), stock: v.stock === null ? "" : String(v.stock), sku: v.sku ?? "", barcode: v.barcode ?? "", stockOriginal: v.stock })),
   );
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -66,7 +81,7 @@ export function ProductForm({
     const keys = activeOptions.length ? combos(activeOptions) : [[]];
     return keys.map((k) => {
       const found = variants.find((v) => v.optionValues.join("|") === k.join("|"));
-      return found ?? { optionValues: k, price: "", stock: "", sku: "" };
+      return found ?? { optionValues: k, price: "", stock: "", sku: "", barcode: "" };
     });
   }, [activeOptions, variants]);
 
@@ -107,6 +122,8 @@ export function ProductForm({
     published,
     featured,
     images,
+    attributes,
+    ageRestricted,
     options: activeOptions,
     variants: rows.map((r) => ({
       id: r.id,
@@ -115,6 +132,7 @@ export function ProductForm({
       stock: r.stock.trim() === "" ? null : Math.max(0, parseInt(r.stock, 10) || 0),
       stockOriginal: r.stockOriginal,
       sku: r.sku.trim() || null,
+      barcode: r.barcode.trim() || null,
     })),
   });
 
@@ -185,6 +203,36 @@ export function ProductForm({
             </div>
           </Card>
 
+          {vertical.attributeFields.length ? (
+            <Card>
+              <CardHeader title={vertical.specsTitle} description="Se muestra en la ficha del producto. Completá solo lo que aplique." />
+              <div className="grid gap-4 p-5 sm:grid-cols-2">
+                {vertical.attributeFields.map((f) => {
+                  const val = attributes[f.key];
+                  const id = `attr-${f.key}`;
+                  return (
+                    <Field key={f.key} label={f.label} htmlFor={id}>
+                      {f.type === "select" ? (
+                        <Select id={id} value={typeof val === "string" ? val : ""} onChange={(e) => setAttr(f.key, e.target.value)}>
+                          <option value="">Sin dato</option>
+                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        </Select>
+                      ) : f.type === "boolean" ? (
+                        <Select id={id} value={val === true ? "si" : val === false ? "no" : ""} onChange={(e) => setAttr(f.key, e.target.value === "si" ? true : e.target.value === "no" ? false : "")}>
+                          <option value="">Sin dato</option>
+                          <option value="si">Sí</option>
+                          <option value="no">No</option>
+                        </Select>
+                      ) : (
+                        <Input id={id} value={typeof val === "string" ? val : ""} onChange={(e) => setAttr(f.key, e.target.value)} maxLength={120} />
+                      )}
+                    </Field>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+
           <Card>
             <CardHeader title="Precio" />
             <div className="grid gap-4 p-5 sm:grid-cols-2">
@@ -224,13 +272,14 @@ export function ProductForm({
               ) : null}
 
               <div className="overflow-x-auto rounded-[4px] border border-filete">
-                <table className="w-full min-w-[520px] text-[14.5px]">
+                <table className="w-full min-w-[680px] text-[14.5px]">
                   <thead className="bg-papel text-left text-[13px] text-tinta-2">
                     <tr>
                       {activeOptions.length ? <th className="px-3 py-2 font-semibold">Variante</th> : null}
                       <th className="px-3 py-2 font-semibold">Stock</th>
                       {activeOptions.length ? <th className="px-3 py-2 font-semibold">Precio propio</th> : null}
                       <th className="px-3 py-2 font-semibold">Código (SKU)</th>
+                      <th className="px-3 py-2 font-semibold">Código de barras</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-filete">
@@ -248,6 +297,16 @@ export function ProductForm({
                         <td className="px-3 py-2">
                           <Input className="h-9 w-36" value={r.sku} onChange={(e) => updateRow(i, { sku: e.target.value })} aria-label="SKU" />
                         </td>
+                        <td className="px-3 py-2">
+                          <span className="flex items-center gap-1.5">
+                            <Input className="h-9 w-40 tabular" inputMode="numeric" value={r.barcode} onChange={(e) => updateRow(i, { barcode: e.target.value.trim() })} aria-label={`Código de barras${r.optionValues.length ? ` de ${r.optionValues.join(" / ")}` : ""}`} />
+                            {r.barcode ? null : (
+                              <button type="button" onClick={() => updateRow(i, { barcode: internalBarcode() })} className={buttonClass("ghost", "sm", "whitespace-nowrap text-verde")}>
+                                Generar
+                              </button>
+                            )}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -263,6 +322,9 @@ export function ProductForm({
             <div className="flex flex-col gap-3 p-5">
               <Check checked={published} onChange={setPublished} label="Mostrar en la tienda" hint="Si lo apagás, queda guardado pero nadie lo ve." />
               <Check checked={featured} onChange={setFeatured} label="Destacado en el inicio" />
+              {vertical.ageGate || ageRestricted ? (
+                <Check checked={ageRestricted} onChange={setAgeRestricted} label="Solo mayores de 18" hint="La tienda pide confirmar la edad antes de mostrarlo y de comprarlo." />
+              ) : null}
             </div>
           </Card>
           <Card>

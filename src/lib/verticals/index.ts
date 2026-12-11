@@ -21,6 +21,13 @@ export function listVerticals(): Vertical[] {
   return ALL;
 }
 
+/** Lo que el formulario de producto necesita del rubro (serializable para el cliente). */
+export function verticalForForm(id: string | null | undefined) {
+  const v = getVertical(id);
+  return { specsTitle: v.specsTitle, attributeFields: v.attributeFields, ageGate: v.features.ageGate };
+}
+export type VerticalForForm = ReturnType<typeof verticalForForm>;
+
 /** Esquema de la ficha del rubro: solo claves conocidas, select dentro de opciones. */
 export function attributesSchema(v: Vertical): z.ZodType<Record<string, string | boolean>> {
   const shape: Record<string, z.ZodType<string | boolean>> = {};

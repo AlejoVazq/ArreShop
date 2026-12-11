@@ -3,7 +3,7 @@ import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Card, EmptyState, Field, Input, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
-import { createCategoryAction, deleteCategoryAction, moveCategoryAction, renameCategoryAction } from "./actions";
+import { createCategoryAction, deleteCategoryAction, moveCategoryAction, renameCategoryAction, toggleAdultCategoryAction } from "./actions";
 
 export const metadata = { title: "Categorías" };
 
@@ -26,7 +26,17 @@ export default async function CategoriesPage() {
                     <Input name="name" defaultValue={c.name} className="h-10 border-transparent bg-transparent font-semibold hover:border-filete focus:bg-white" aria-label="Nombre" />
                     <button className="hidden rounded-[4px] px-2 py-1 text-[13px] font-semibold text-verde hover:bg-zona sm:block">Guardar</button>
                   </form>
-                  <span className="w-24 text-right text-[13px] text-tinta-2">{c._count.products} productos</span>
+                  <form action={toggleAdultCategoryAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button
+                      aria-pressed={c.ageRestricted}
+                      title={c.ageRestricted ? "Solo mayores de 18: tocá para quitar" : "Marcar como solo para mayores de 18"}
+                      className={c.ageRestricted ? "h-8 rounded-[4px] bg-tinta px-2 text-[12.5px] font-bold text-papel" : "h-8 rounded-[4px] border border-filete px-2 text-[12.5px] font-semibold text-tinta-2 hover:border-filete-fuerte"}
+                    >
+                      +18
+                    </button>
+                  </form>
+                  <span className="hidden w-24 text-right text-[13px] text-tinta-2 sm:block">{c._count.products} productos</span>
                   <form action={moveCategoryAction} className="flex">
                     <input type="hidden" name="id" value={c.id} />
                     <button name="dir" value="up" disabled={i === 0} className="grid h-9 w-8 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label="Subir">
