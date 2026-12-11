@@ -44,13 +44,14 @@ export async function togglePublishedAction(fd: FormData) {
 export async function duplicateProductAction(fd: FormData) {
   const { store } = await requireStore();
   const id = String(fd.get("id"));
-  const p = await db.product.findFirst({ where: { id, storeId: store.id }, include: { images: true, options: true, variants: true } });
+  const p = await db.product.findFirst({ where: { id, storeId: store.id }, include: { images: true, options: true, variants: true, bundleItems: true } });
   if (!p) return;
   const name = `${p.name} (copia)`;
   await db.product.create({
     data: {
       storeId: store.id, name, slug: await uniqueProductSlug(store.id, name), description: p.description, price: p.price, comparePrice: p.comparePrice,
       categoryId: p.categoryId, published: false, featured: false, attributes: p.attributes ?? {}, ageRestricted: p.ageRestricted,
+      kind: p.kind, bundleItems: { create: p.bundleItems.map((b) => ({ variantId: b.variantId, qty: b.qty })) },
       images: { create: p.images.map((i) => ({ url: i.url, sortOrder: i.sortOrder })) },
       options: { create: p.options.map((o) => ({ name: o.name, values: o.values, sortOrder: o.sortOrder })) },
       variants: { create: p.variants.map((v) => ({ title: v.title, optionValues: v.optionValues, price: v.price, stock: v.stock, sku: v.sku })) },

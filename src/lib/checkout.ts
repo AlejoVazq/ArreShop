@@ -3,6 +3,7 @@ import type { PaymentMethod, ShippingType } from "@prisma/client";
 import { z } from "zod";
 import { db } from "./db";
 import { computeTotals } from "./domain/cart";
+import { bundleStock } from "./domain/bundles";
 import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
 import { uniqueTransferAmount } from "./domain/payments";
@@ -48,8 +49,18 @@ export class CheckoutError extends Error {}
 export async function priceCart(storeId: string, items: { variantId: string; qty: number }[]) {
   const variants = await db.variant.findMany({
     where: { id: { in: items.map((i) => i.variantId) }, product: { storeId, published: true } },
-    include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: { select: { ageRestricted: true } } } } },
+    include: {
+      product: {
+        include: {
+          images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: { select: { ageRestricted: true } },
+          bundleItems: { select: { variantId: true, qty: true, variant: { select: { stock: true } } } },
+        },
+      },
+    },
   });
+  // Combos: el stock disponible sale de los componentes.
+  for (const v of variants)
+    if (v.product.kind === "BUNDLE") v.stock = bundleStock(v.product.bundleItems.map((b) => ({ qty: b.qty, stock: b.variant.stock })));
   const lines = items.flatMap((i) => {
     const v = variants.find((x) => x.id === i.variantId);
     if (!v) return [];
@@ -167,8 +178,13 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     });
     // El stock se descuenta en la misma transacción: si alguno se agotó, no queda ni el pedido ni los otros descuentos.
     for (const l of lines) {
-      const r = await applyStockChange(tx, { storeId: store.id, variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER", refId: created.id });
-      if (!r.ok) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
+      const parts = l.variant.product.kind === "BUNDLE"
+        ? l.variant.product.bundleItems.map((b) => ({ variantId: b.variantId, delta: -b.qty * l.qty, reason: "BUNDLE" as const }))
+        : [{ variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER" as const }];
+      for (const part of parts) {
+        const r = await applyStockChange(tx, { storeId: store.id, ...part, refId: created.id });
+        if (!r.ok) throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}. Revisá tu carrito.`);
+      }
     }
     if (pointsAccountId)
       await redeemInTx(tx, pointsAccountId, points, created.id).catch((e) => {

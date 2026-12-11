@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { PageHeader, buttonClass } from "@/components/ui";
 import { ProductForm } from "@/components/admin/product-form";
 import { verticalForForm } from "@/lib/verticals";
+import { bundleOptionsFor } from "@/lib/products";
 import { deleteProductAction, saveProductAction } from "../actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 
@@ -13,13 +14,14 @@ export const metadata = { title: "Editar producto" };
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { store } = await requireStore();
   const { id } = await params;
-  const [p, categories, waiting] = await Promise.all([
+  const [p, categories, waiting, bundleOptions] = await Promise.all([
     db.product.findFirst({
       where: { id, storeId: store.id },
-      include: { images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true },
+      include: { images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, bundleItems: { select: { variantId: true, qty: true } } },
     }),
     db.category.findMany({ where: { storeId: store.id }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     db.stockAlert.count({ where: { storeId: store.id, notifiedAt: null, variant: { productId: id } } }),
+    bundleOptionsFor(store.id, id),
   ]);
   if (!p) notFound();
   return (
@@ -51,6 +53,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         action={saveProductAction}
         categories={categories}
         vertical={verticalForForm(store.vertical)}
+        bundleOptions={bundleOptions}
         initial={{
           id: p.id,
           name: p.name,
@@ -65,6 +68,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           variants: p.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode })),
           attributes: (p.attributes ?? {}) as Record<string, string | boolean>,
           ageRestricted: p.ageRestricted,
+          kind: p.kind,
+          bundleItems: p.bundleItems,
         }}
       />
     </>

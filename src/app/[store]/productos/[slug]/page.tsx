@@ -12,6 +12,7 @@ import { relatedProducts } from "@/lib/related";
 import { reviewStats } from "@/lib/reviews";
 import { ReviewsListView } from "@/components/store/reviews-summary";
 import { appUrl } from "@/lib/utils";
+import { bundleStock } from "@/lib/domain/bundles";
 import { ProductSpecs, RelatedProducts, ReviewsSummary, StockAlertForm } from "@/components/store/slots";
 import { wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,13 @@ async function load(storeSlug: string, slug: string) {
   if (!s || s.status !== "ACTIVE") return null;
   const p = await db.product.findFirst({
     where: { storeId: s.id, slug, published: true },
-    include: { images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, category: true },
+    include: {
+      images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, category: true,
+      bundleItems: { select: { qty: true, variant: { select: { stock: true, title: true, product: { select: { name: true, slug: true, published: true } } } } } },
+    },
   });
+  // Combo: su única variante toma el stock que permiten los componentes.
+  if (p?.kind === "BUNDLE" && p.variants[0]) p.variants[0].stock = bundleStock(p.bundleItems.map((b) => ({ qty: b.qty, stock: b.variant.stock })));
   return p ? { s, p } : null;
 }
 
@@ -70,7 +76,23 @@ export default async function ProductPage({ params }: P) {
           options={p.options.map((o) => ({ name: o.name, values: o.values }))}
           variants={p.variants.map((v) => ({ id: v.id, title: v.title, optionValues: v.optionValues, price: v.price ?? p.price, stock: v.stock }))}
         />
-        <StockAlertForm storeSlug={s.slug} variants={p.variants} />
+        {p.kind === "BUNDLE" && p.bundleItems.length ? (
+          <div className="mt-6">
+            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Incluye</p>
+            <ul className="mt-2 space-y-1.5 text-[15px]">
+              {p.bundleItems.map((b, i) => {
+                const label = b.variant.product.name + (b.variant.title ? ` (${b.variant.title})` : "");
+                return (
+                  <li key={i} className="flex gap-2">
+                    <span className="tabular font-semibold">{b.qty} ×</span>
+                    {b.variant.product.published ? <Link href={`/${s.slug}/productos/${b.variant.product.slug}`} className="hover:underline">{label}</Link> : <span>{label}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+        <StockAlertForm storeSlug={s.slug} variants={p.kind === "BUNDLE" ? [] : p.variants} />
         {delivery.length ? (
           <ul className="mt-7 divide-y divide-t-line rounded-[6px] border border-t-line">
             {delivery.map((d) => (

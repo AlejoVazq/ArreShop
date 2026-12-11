@@ -8,6 +8,7 @@ import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonCla
 import type { ActionResult } from "@/components/ui/action-form";
 import { centsToInput, parseARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
+import { BundleEditor, type BundleOption, type BundleRow } from "./bundle-editor";
 
 type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string; barcode: string; stockOriginal?: number | null };
 type Option = { name: string; values: string[] };
@@ -25,6 +26,8 @@ export type ProductFormInitial = {
   variants: { id?: string; optionValues: string[]; price: number | null; stock: number | null; sku: string | null; barcode: string | null }[];
   attributes: Record<string, string | boolean>;
   ageRestricted: boolean;
+  kind?: "SIMPLE" | "BUNDLE";
+  bundleItems?: { variantId: string; qty: number }[];
 };
 
 /** Código interno de 13 dígitos (prefijo 200, uso en el local) con dígito verificador EAN-13. */
@@ -43,10 +46,13 @@ export function ProductForm({
   categories,
   vertical,
   action,
+  bundleOptions = [],
 }: {
   initial: ProductFormInitial;
   categories: { id: string; name: string }[];
   vertical: VerticalForForm;
+  /** Variantes de productos simples de la tienda, para armar combos. */
+  bundleOptions?: BundleOption[];
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -64,6 +70,10 @@ export function ProductForm({
   const [featured, setFeatured] = useState(initial.featured);
   const [attributes, setAttributes] = useState<Record<string, string | boolean>>(initial.attributes);
   const [ageRestricted, setAgeRestricted] = useState(initial.ageRestricted);
+  const [isBundle, setIsBundle] = useState(initial.kind === "BUNDLE");
+  const [bundleRows, setBundleRows] = useState<BundleRow[]>(
+    initial.bundleItems?.length ? initial.bundleItems.map((b) => ({ variantId: b.variantId, qty: String(b.qty) })) : [{ variantId: "", qty: "1" }],
+  );
   const setAttr = (k: string, v: string | boolean) => setAttributes((a) => ({ ...a, [k]: v }));
   const [images, setImages] = useState<string[]>(initial.images);
   const [uploading, setUploading] = useState(false);
@@ -124,6 +134,8 @@ export function ProductForm({
     images,
     attributes,
     ageRestricted,
+    kind: isBundle ? "BUNDLE" : "SIMPLE",
+    bundleItems: isBundle ? bundleRows.filter((b) => b.variantId).map((b) => ({ variantId: b.variantId, qty: parseInt(b.qty, 10) || 0 })) : [],
     options: activeOptions,
     variants: rows.map((r) => ({
       id: r.id,
@@ -246,8 +258,16 @@ export function ProductForm({
           </Card>
 
           <Card>
-            <CardHeader title="Stock y variantes" description="Dejá el stock vacío si no querés controlarlo." />
+            <CardHeader title={isBundle ? "Productos del combo" : "Stock y variantes"} description={isBundle ? undefined : "Dejá el stock vacío si no querés controlarlo."} />
             <div className="flex flex-col gap-4 p-5">
+              {bundleOptions.length || isBundle ? (
+                <label className="flex cursor-pointer items-center gap-3">
+                  <input type="checkbox" className="h-5 w-5 accent-[var(--color-verde)]" checked={isBundle} onChange={(e) => setIsBundle(e.target.checked)} />
+                  <span className="font-semibold">Es un combo (junta otros productos de la tienda)</span>
+                </label>
+              ) : null}
+              {isBundle ? <BundleEditor options={bundleOptions} rows={bundleRows} onChange={setBundleRows} priceCents={priceCents} /> : null}
+              <div hidden={isBundle} className="flex flex-col gap-4">
               <label className="flex cursor-pointer items-center gap-3">
                 <input type="checkbox" className="h-5 w-5 accent-[var(--color-verde)]" checked={hasVariants} onChange={(e) => setHasVariants(e.target.checked)} />
                 <span className="font-semibold">Este producto tiene variantes (talle, color, sabor…)</span>
@@ -311,6 +331,7 @@ export function ProductForm({
                     ))}
                   </tbody>
                 </table>
+              </div>
               </div>
             </div>
           </Card>

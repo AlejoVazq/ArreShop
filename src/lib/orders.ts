@@ -46,6 +46,11 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
       for (const it of items)
         if (it.variantId && (await tx.variant.findUnique({ where: { id: it.variantId }, select: { id: true } })))
           await applyStockChange(tx, { storeId, variantId: it.variantId, delta: it.quantity, reason: "ORDER_CANCELED", refId: orderId });
+      // Componentes de combos: se repone exactamente lo que se descontó al vender.
+      const bundled = await tx.stockMovement.findMany({ where: { storeId, refId: orderId, reason: "BUNDLE", delta: { lt: 0 } } });
+      for (const m of bundled)
+        if (await tx.variant.findUnique({ where: { id: m.variantId }, select: { id: true } }))
+          await applyStockChange(tx, { storeId, variantId: m.variantId, delta: -m.delta, reason: "ORDER_CANCELED", refId: orderId });
       await reverseForOrder(tx, orderId);
       if (o.couponCode)
         await tx.coupon.updateMany({ where: { storeId, code: o.couponCode, uses: { gt: 0 } }, data: { uses: { decrement: 1 } } });
