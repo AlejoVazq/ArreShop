@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { setStockManually } from "@/lib/stock";
 import { requireStore } from "@/lib/auth";
 import { uniqueProductSlug } from "@/lib/store-setup";
 import type { ActionResult } from "@/components/ui/action-form";
@@ -71,10 +72,13 @@ export async function saveProductAction(_: ActionResult, fd: FormData): Promise<
       db.variant.deleteMany({ where: { productId: id, id: { notIn: [...keepIds] } } }),
       ...p.variants.map((v) =>
         v.id && existing.variants.some((ev) => ev.id === v.id)
-          ? db.variant.update({ where: { id: v.id }, data: { optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, stock: v.stock, sku: v.sku } })
+          ? db.variant.update({ where: { id: v.id }, data: { optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, sku: v.sku } })
           : db.variant.create({ data: { productId: id, optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, stock: v.stock, sku: v.sku } }),
       ),
     ]);
+    // El stock de variantes existentes pasa por el libro de movimientos (queda registrado el ajuste manual).
+    for (const v of p.variants)
+      if (v.id && existing.variants.some((ev) => ev.id === v.id)) await setStockManually(store.id, v.id, v.stock, "Edición desde el panel");
   } else {
     const created = await db.product.create({
       data: {

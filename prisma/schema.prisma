@@ -116,15 +116,15 @@ model SubscriptionPayment {
 }
 
 model Store {
-  id          String      @id @default(cuid())
-  ownerId     String
-  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  slug        String      @unique
-  name        String
-  category    String?
-  description String?
-  status      StoreStatus @default(ACTIVE)
-  customDomain String?    @unique
+  id           String      @id @default(cuid())
+  ownerId      String
+  owner        User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug         String      @unique
+  name         String
+  category     String?
+  description  String?
+  status       StoreStatus @default(ACTIVE)
+  customDomain String?     @unique
 
   // contacto
   email     String?
@@ -158,28 +158,29 @@ model Store {
   mpPublicKey      String?
 
   // envíos
-  pickupEnabled     Boolean @default(true)
-  pickupAddress     String?
-  pickupHours       String?
-  freeShippingFrom  Int? // centavos
-  carrierEnabled    Boolean @default(false)
-  carrierName       String? // Andreani | Correo Argentino
-  carrierFlatRate   Int?
-  carrierDays       String?
+  pickupEnabled    Boolean @default(true)
+  pickupAddress    String?
+  pickupHours      String?
+  freeShippingFrom Int? // centavos
+  carrierEnabled   Boolean @default(false)
+  carrierName      String? // Andreani | Correo Argentino
+  carrierFlatRate  Int?
+  carrierDays      String?
 
   onboardingDone Boolean  @default(false)
   orderCounter   Int      @default(1000)
   createdAt      DateTime @default(now())
 
-  subscription  Subscription?
-  categories    Category[]
-  products      Product[]
-  orders        Order[]
-  customers     Customer[]
-  coupons       Coupon[]
-  shippingZones ShippingZone[]
-  pages         StorePage[]
-  visits        StoreVisit[]
+  subscription   Subscription?
+  categories     Category[]
+  products       Product[]
+  orders         Order[]
+  customers      Customer[]
+  coupons        Coupon[]
+  shippingZones  ShippingZone[]
+  pages          StorePage[]
+  visits         StoreVisit[]
+  stockMovements StockMovement[]
 }
 
 model StoreVisit {
@@ -205,20 +206,20 @@ model Category {
 }
 
 model Product {
-  id           String         @id @default(cuid())
+  id           String          @id @default(cuid())
   storeId      String
-  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store        Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
   categoryId   String?
-  category     Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category     Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   name         String
   slug         String
   description  String?
   price        Int
   comparePrice Int? // precio anterior (tachado)
-  published    Boolean        @default(true)
-  featured     Boolean        @default(false)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  published    Boolean         @default(true)
+  featured     Boolean         @default(false)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   images       ProductImage[]
   options      ProductOption[]
   variants     Variant[]
@@ -247,15 +248,16 @@ model ProductOption {
 
 // Todo producto tiene al menos una variante (la "default" sin opciones)
 model Variant {
-  id         String      @id @default(cuid())
-  productId  String
-  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  title      String      @default("") // "M / Rojo"
-  optionValues String[]
-  price      Int? // null = usa precio del producto
-  stock      Int? // null = stock ilimitado
-  sku        String?
-  orderItems OrderItem[]
+  id             String          @id @default(cuid())
+  productId      String
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title          String          @default("") // "M / Rojo"
+  optionValues   String[]
+  price          Int? // null = usa precio del producto
+  stock          Int? // null = stock ilimitado
+  sku            String?
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
 }
 
 model Customer {
@@ -313,65 +315,65 @@ model StorePage {
 }
 
 model Order {
-  id            String        @id @default(cuid())
-  storeId       String
-  store         Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  number        Int
-  publicToken   String        @unique
-  customerId    String?
-  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  status        OrderStatus   @default(PENDING)
+  id          String      @id @default(cuid())
+  storeId     String
+  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  number      Int
+  publicToken String      @unique
+  customerId  String?
+  customer    Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status      OrderStatus @default(PENDING)
 
-  contactName   String
-  contactEmail  String
-  contactPhone  String?
-  shippingType  ShippingType
-  shippingLabel String
+  contactName     String
+  contactEmail    String
+  contactPhone    String?
+  shippingType    ShippingType
+  shippingLabel   String
   shippingAddress String?
-  shippingCity  String?
-  shippingNotes String?
-  trackingCode  String?
+  shippingCity    String?
+  shippingNotes   String?
+  trackingCode    String?
 
-  subtotal      Int
-  discount      Int           @default(0)
-  shippingCost  Int           @default(0)
-  total         Int
-  couponCode    String?
+  subtotal     Int
+  discount     Int     @default(0)
+  shippingCost Int     @default(0)
+  total        Int
+  couponCode   String?
 
-  paymentMethod PaymentMethod
-  paymentStatus PaymentStatus @default(PENDING)
-  paymentRef    String? // referencia corta para transferencia
-  cvu           String?
-  cvuAlias      String?
-  cvuExternalId String?       @unique
-  cvuExpiresAt  DateTime?
-  amountReceived Int          @default(0)
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  paymentRef     String? // referencia corta para transferencia
+  cvu            String?
+  cvuAlias       String?
+  cvuExternalId  String?       @unique
+  cvuExpiresAt   DateTime?
+  amountReceived Int           @default(0)
   mpPreferenceId String?
 
-  notes         String? // nota interna
-  customerNote  String?
-  createdAt     DateTime      @default(now())
-  paidAt        DateTime?
-  items         OrderItem[]
-  events        OrderEvent[]
+  notes        String? // nota interna
+  customerNote String?
+  createdAt    DateTime     @default(now())
+  paidAt       DateTime?
+  items        OrderItem[]
+  events       OrderEvent[]
 
   @@unique([storeId, number])
   @@index([storeId, status])
 }
 
 model OrderItem {
-  id        String   @id @default(cuid())
-  orderId   String
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String?
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-  variantId String?
-  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
-  name      String
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId    String?
+  variant      Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  name         String
   variantTitle String?
-  imageUrl  String?
-  unitPrice Int
-  quantity  Int
+  imageUrl     String?
+  unitPrice    Int
+  quantity     Int
 }
 
 model OrderEvent {
@@ -393,4 +395,30 @@ model CvuCredit {
   createdAt  DateTime @default(now())
 
   @@unique([provider, externalId])
+}
+
+enum StockReason {
+  ONLINE_ORDER
+  ORDER_CANCELED
+  POS_SALE
+  POS_VOID
+  MANUAL
+  BUNDLE
+}
+
+/// Libro de stock: todo cambio de Variant.stock deja un movimiento (ver src/lib/stock.ts).
+model StockMovement {
+  id         String      @id @default(cuid())
+  storeId    String
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant     @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta      Int
+  reason     StockReason
+  refId      String?
+  stockAfter Int?
+  createdAt  DateTime    @default(now())
+
+  @@index([storeId, createdAt])
+  @@index([variantId])
 }

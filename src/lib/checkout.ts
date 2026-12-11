@@ -13,6 +13,7 @@ import { addEvent } from "./orders";
 import { sendEmail } from "./email";
 import { appUrl } from "./utils";
 import { token } from "./token";
+import { applyStockChange } from "./stock";
 
 export const checkoutSchema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(99) })).min(1, "Tu carrito está vacío"),
@@ -88,11 +89,6 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   const total = method === "TRANSFER" ? uniqueTransferAmount(totals.total, publicToken) : totals.total;
 
   const order = await db.$transaction(async (tx) => {
-    for (const l of lines) {
-      if (l.variant.stock === null) continue;
-      const r = await tx.variant.updateMany({ where: { id: l.variant.id, stock: { gte: l.qty } }, data: { stock: { decrement: l.qty } } });
-      if (r.count === 0) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
-    }
     if (coupon) {
       const r = await tx.coupon.updateMany({ where: { id: coupon.id, OR: [{ maxUses: null }, { uses: { lt: coupon.maxUses ?? 0 } }] }, data: { uses: { increment: 1 } } });
       if (r.count === 0) throw new CheckoutError("El cupón ya alcanzó su límite de usos");
@@ -103,7 +99,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
       update: { name: input.name, phone: input.phone },
       create: { storeId: store.id, name: input.name, email: input.email, phone: input.phone },
     });
-    return tx.order.create({
+    const created = await tx.order.create({
       data: {
         storeId: store.id, number: orderCounter, publicToken, customerId: customer.id,
         contactName: input.name, contactEmail: input.email, contactPhone: input.phone,
@@ -122,6 +118,12 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         events: { create: { type: "created", message: "Pedido recibido" } },
       },
     });
+    // El stock se descuenta en la misma transacción: si alguno se agotó, no queda ni el pedido ni los otros descuentos.
+    for (const l of lines) {
+      const r = await applyStockChange(tx, { storeId: store.id, variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER", refId: created.id });
+      if (!r.ok) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
+    }
+    return created;
   });
 
   let redirectUrl = `/${store.slug}/pedido/${order.publicToken}`;
