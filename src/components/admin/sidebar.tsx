@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { trapTab } from "@/lib/focus-trap";
 import {
-  Home, ShoppingBag, ShoppingCart, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
+  Home, ShoppingBag, ShoppingCart, Award, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -25,6 +25,7 @@ const groups: { title: string; items: Item[] }[] = [
   ] },
   { title: "Clientes", items: [
     { href: "/admin/clientes", label: "Clientes", icon: Users },
+    { href: "/admin/puntos", label: "Puntos", icon: Award },
   ] },
   { title: "Configuración", items: [
     { href: "/admin/diseno", label: "Diseño", icon: Palette },

@@ -6,6 +6,7 @@ import { sendEmail } from "./email";
 import { formatARS } from "./domain/money";
 import { appUrl } from "./utils";
 import { ORDER_STATUS } from "./order-status";
+import { earnForOrder, reverseForOrder } from "./loyalty";
 
 export async function addEvent(orderId: string, type: string, message: string) {
   await db.orderEvent.create({ data: { orderId, type, message } });
@@ -21,6 +22,8 @@ export async function markOrderPaid(orderId: string, by: string) {
   });
   if (r.count !== 1) return;
   await addEvent(orderId, "paid", `Pago confirmado (${by})`);
+  // Los puntos nunca frenan la confirmación del pago.
+  await db.$transaction((tx) => earnForOrder(tx, orderId)).catch((e) => console.error("[puntos] earnForOrder", orderId, e));
   await sendEmail(
     o.contactEmail,
     `${o.store.name}: recibimos tu pago del pedido #${o.number}`,
@@ -43,6 +46,7 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
       for (const it of items)
         if (it.variantId && (await tx.variant.findUnique({ where: { id: it.variantId }, select: { id: true } })))
           await applyStockChange(tx, { storeId, variantId: it.variantId, delta: it.quantity, reason: "ORDER_CANCELED", refId: orderId });
+      await reverseForOrder(tx, orderId);
       if (o.couponCode)
         await tx.coupon.updateMany({ where: { storeId, code: o.couponCode, uses: { gt: 0 } }, data: { uses: { decrement: 1 } } });
     }

@@ -7,6 +7,8 @@ import { CartProvider } from "@/components/store/cart";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
+import { RefCapture } from "@/components/store/ref-capture";
+import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
 import { contrastText } from "@/lib/color";
 import { isReservedSlug } from "@/lib/domain/slug";
@@ -91,6 +93,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
             ) : null}
             <FooterCol title="La tienda">
               <li><Link href={`/${s.slug}/productos`} className="hover:underline">Todos los productos</Link></li>
+              {loyaltyConfig(s.loyalty).enabled ? <li><Link href={`/${s.slug}/puntos`} className="hover:underline">Mis puntos</Link></li> : null}
               {s.pages.map((p) => (
                 <li key={p.slug}><Link href={`/${s.slug}/p/${p.slug}`} className="hover:underline">{p.title}</Link></li>
               ))}
@@ -101,6 +104,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
           </div>
         </footer>
         <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} />
+        <RefCapture slug={s.slug} />
         {wa ? <WhatsAppButton href={wa} /> : null}
       </div>
     </CartProvider>

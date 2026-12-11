@@ -6,6 +6,8 @@ import { AlertCircle, ChevronDown, Loader2, Lock } from "lucide-react";
 import { useCart } from "./cart";
 import { formatARS } from "@/lib/domain/money";
 import { computeTotals } from "@/lib/domain/cart";
+import { LoyaltyCode, type LoyaltySession } from "./loyalty-code";
+import { refKey } from "./ref-capture";
 import { ProductThumb } from "@/components/product-thumb";
 import { placeOrderAction, quoteCartAction, saveCartDraftAction, type Quote } from "@/app/[store]/checkout-actions";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,12 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [ref, setRef] = useState("");
+  const [loy, setLoy] = useState<(LoyaltySession & { email: string }) | null>(null);
+  const [usePts, setUsePts] = useState(false);
+  useEffect(() => {
+    try { setRef(localStorage.getItem(refKey(storeSlug)) ?? ""); } catch {}
+  }, [storeSlug]);
 
   const items = useMemo(() => lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), [lines]);
   const key = JSON.stringify(items);
@@ -59,7 +67,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     if (!ready) return;
     if (!items.length) { setLoading(false); return; }
     let alive = true;
-    quoteCartAction(storeSlug, items, coupon || undefined).then((q) => {
+    quoteCartAction(storeSlug, items, coupon || undefined, ref || undefined).then((q) => {
       if (!alive) return;
       setQuote(q);
       setLoading(false);
@@ -71,7 +79,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, coupon, storeSlug]);
+  }, [ready, key, coupon, ref, storeSlug]);
 
   if (!ready || loading) return <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-t-ink-2" /></div>;
   if (!lines.length && !pending)
@@ -88,9 +96,20 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const totals = computeTotals({
     items: quote.lines.map((l) => ({ unitPrice: l.price, qty: l.qty })),
     shippingCost: shipOpt?.price ?? 0,
-    coupon: quote.coupon,
+    coupon: quote.coupon ?? (quote.referralOk && quote.loyalty ? { type: "PERCENT", value: quote.loyalty.referredDiscountPercent } : null),
     extraPercentOff: isTransfer ? quote.transferDiscount : 0,
   });
+  // Puntos: el saldo se confirmó con el código para este email; el servidor vuelve a validar todo.
+  const lc = quote.loyalty;
+  const loyOk = !!(lc && loy && loy.email === form.email.trim().toLowerCase());
+  const ptsCap = lc && loyOk
+    ? Math.min(loy!.balance, Math.floor((totals.subtotal * lc.maxRedeemPercent) / 100 / lc.pointValueCents), Math.floor((totals.subtotal - totals.discount) / lc.pointValueCents))
+    : 0;
+  const pts = lc && usePts && ptsCap >= lc.minRedeem && ptsCap > 0 ? ptsCap : 0;
+  if (pts && lc) {
+    totals.discount += pts * lc.pointValueCents;
+    totals.total -= pts * lc.pointValueCents;
+  }
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const needsAdult = quote.lines.some((l) => l.adult);
@@ -100,7 +119,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     setError(null);
     localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
     start(async () => {
-      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined });
+      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined, loyaltyToken: pts ? loy?.token : undefined, pointsToUse: pts || undefined, referralCode: ref || undefined });
       if ("error" in r) {
         setError(r.error);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -167,6 +186,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
             </div>
             {quote.couponError ? <p className="mt-2 text-[13.5px] font-medium text-bad">{quote.couponError}</p> : null}
             {quote.coupon ? <p className="mt-2 text-[13.5px] font-medium text-ok">Cupón {quote.coupon.code} aplicado</p> : null}
+            {!quote.coupon && quote.referralOk && lc ? <p className="mt-2 text-[13.5px] font-medium text-ok">{lc.referredDiscountPercent}% off por invitación, si es tu primera compra</p> : null}
             <dl className="tabular mt-4 space-y-2 border-t border-t-line pt-4 text-[15px]">
               <div className="flex justify-between"><dt className="text-t-ink-2">Subtotal</dt><dd>{formatARS(totals.subtotal)}</dd></div>
               {totals.discount > 0 ? <div className="flex justify-between text-ok"><dt>Descuentos</dt><dd>− {formatARS(totals.discount)}</dd></div> : null}
@@ -215,6 +235,25 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
                 ))}
               </div>
             )}
+            {lc ? (
+              <div className="mt-5 rounded-[6px] border border-t-line p-4">
+                <p className="font-semibold">¿Tenés puntos en esta tienda?</p>
+                {loyOk ? (
+                  ptsCap >= lc.minRedeem && ptsCap > 0 ? (
+                    <label className="mt-3 flex cursor-pointer items-start gap-3 text-[15px]">
+                      <input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-t-ink)]" />
+                      <span>Usar <b className="tabular">{ptsCap}</b> de tus {loy!.balance} puntos: <b className="tabular text-ok">− {formatARS(ptsCap * lc.pointValueCents)}</b></span>
+                    </label>
+                  ) : (
+                    <p className="mt-2 text-[14px] text-t-ink-2">Tenés {loy!.balance} puntos. Se pueden usar desde {lc.minRedeem} y hasta el {lc.maxRedeemPercent}% de la compra.</p>
+                  )
+                ) : form.email.trim() ? (
+                  <div className="mt-3"><LoyaltyCode key={form.email.trim().toLowerCase()} storeSlug={storeSlug} email={form.email.trim()} onVerified={(s, email) => { setLoy({ ...s, email }); setUsePts(true); }} /></div>
+                ) : (
+                  <p className="mt-2 text-[14px] text-t-ink-2">Poné tu email arriba y te mandamos un código para usarlos.</p>
+                )}
+              </div>
+            ) : null}
             <label className="mt-4 block"><span className={lbl}>¿Algo que quieras aclarar? (opcional)</span><textarea className={cn(input, "h-auto py-3")} rows={2} value={form.note} onChange={set("note")} /></label>
           </Step>
 

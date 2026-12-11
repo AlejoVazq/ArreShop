@@ -182,11 +182,14 @@ model Store {
   visits                    StoreVisit[]
   stockMovements            StockMovement[]
   vertical                  String? // rubro (src/lib/verticals); null = general
-  isDemo                    Boolean         @default(false)
+  isDemo                    Boolean          @default(false)
   demoNote                  String? // para qué reunión es la demo
   carts                     Cart[]
-  cartRecoveryEnabled       Boolean         @default(false)
-  cartRecoveryCouponPercent Int             @default(0)
+  cartRecoveryEnabled       Boolean          @default(false)
+  cartRecoveryCouponPercent Int              @default(0)
+  loyalty                   Json?
+  loyaltyAccounts           LoyaltyAccount[]
+  loyaltyCodes              LoyaltyCode[]
 }
 
 model StoreVisit {
@@ -273,14 +276,15 @@ model Variant {
 }
 
 model Customer {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   storeId   String
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name      String
   email     String
   phone     String?
-  createdAt DateTime @default(now())
+  createdAt DateTime        @default(now())
   orders    Order[]
+  loyalty   LoyaltyAccount?
 
   @@unique([storeId, email])
 }
@@ -362,12 +366,15 @@ model Order {
   amountReceived Int           @default(0)
   mpPreferenceId String?
 
-  notes        String? // nota interna
-  customerNote String?
-  createdAt    DateTime     @default(now())
-  paidAt       DateTime?
-  items        OrderItem[]
-  events       OrderEvent[]
+  notes          String? // nota interna
+  customerNote   String?
+  createdAt      DateTime     @default(now())
+  paidAt         DateTime?
+  items          OrderItem[]
+  events         OrderEvent[]
+  pointsRedeemed Int          @default(0)
+  pointsDiscount Int          @default(0)
+  referralCode   String?
 
   @@unique([storeId, number])
   @@index([storeId, status])
@@ -475,4 +482,60 @@ model Cart {
   createdAt      DateTime   @default(now())
 
   @@index([storeId, status, lastActivityAt])
+}
+
+enum LoyaltyEntryType {
+  EARN
+  REDEEM
+  EXPIRE
+  ADJUST
+  REFERRAL
+  REVERSAL
+}
+
+/// Cuenta de puntos de un cliente (uno por cliente de la tienda).
+model LoyaltyAccount {
+  id           String         @id @default(cuid())
+  storeId      String
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customerId   String         @unique
+  customer     Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  balance      Int            @default(0)
+  referralCode String         @unique
+  referredById String?
+  createdAt    DateTime       @default(now())
+  entries      LoyaltyEntry[]
+
+  @@index([storeId, balance])
+}
+
+model LoyaltyEntry {
+  id        String           @id @default(cuid())
+  accountId String
+  account   LoyaltyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  delta     Int
+  type      LoyaltyEntryType
+  orderId   String?
+  posSaleId String?
+  note      String?
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([orderId])
+}
+
+/// Código de 6 dígitos por email para consultar o usar los puntos (se guarda el hash).
+model LoyaltyCode {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([storeId, email])
 }

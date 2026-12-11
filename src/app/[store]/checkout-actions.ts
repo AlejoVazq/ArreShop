@@ -6,6 +6,8 @@ import { saveCartDraft } from "@/lib/carts";
 import { quoteShipping } from "@/lib/domain/shipping";
 import { validateCoupon } from "@/lib/domain/coupons";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
+import { loyaltyConfig } from "@/lib/domain/loyalty";
+import { LoyaltyError, requestLoyaltyCode, verifyLoyaltyCode } from "@/lib/loyalty";
 
 export type Quote = {
   lines: { variantId: string; productId: string; slug: string; name: string; variantTitle: string; price: number; image: string | null; qty: number; maxStock: number | null; adult: boolean }[];
@@ -16,10 +18,14 @@ export type Quote = {
   transferDiscount: number;
   coupon: { code: string; type: "PERCENT" | "FIXED" | "FREE_SHIPPING"; value: number } | null;
   couponError: string | null;
+  /** Programa de puntos de la tienda (null si está apagado). */
+  loyalty: { pointValueCents: number; minRedeem: number; maxRedeemPercent: number; referredDiscountPercent: number } | null;
+  /** El código de referido existe en esta tienda (el descuento se confirma al pedir, si es la primera compra). */
+  referralOk: boolean;
 };
 
 /** Revalida el carrito contra la base: precios actuales, stock y opciones de entrega/pago. */
-export async function quoteCartAction(storeSlug: string, items: { variantId: string; qty: number }[], couponCode?: string): Promise<Quote | null> {
+export async function quoteCartAction(storeSlug: string, items: { variantId: string; qty: number }[], couponCode?: string, referralCode?: string): Promise<Quote | null> {
   const store = await db.store.findUnique({ where: { slug: storeSlug }, include: { shippingZones: true } });
   if (!store || store.status !== "ACTIVE") return null;
   const priced = await priceCart(store.id, items.slice(0, 50));
@@ -51,7 +57,39 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     lines, removed: items.length - lines.length, subtotal,
     shipping: quoteShipping(store, store.shippingZones, subtotal).map(({ id, label, detail, price, needsAddress }) => ({ id, label, detail, price, needsAddress })),
     payments, transferDiscount: store.transferDiscount, coupon, couponError,
+    ...loyaltyQuote(store, referralCode ? await db.loyaltyAccount.count({ where: { storeId: store.id, referralCode: referralCode.trim().toUpperCase().slice(0, 20) } }) : 0),
   };
+}
+
+function loyaltyQuote(store: { loyalty: unknown }, referrers: number): Pick<Quote, "loyalty" | "referralOk"> {
+  const c = loyaltyConfig(store.loyalty);
+  if (!c.enabled) return { loyalty: null, referralOk: false };
+  return {
+    loyalty: { pointValueCents: c.pointValueCents, minRedeem: c.minRedeem, maxRedeemPercent: c.maxRedeemPercent, referredDiscountPercent: c.referredDiscountPercent },
+    referralOk: referrers > 0 && c.referredDiscountPercent > 0,
+  };
+}
+
+/** Manda el código de 6 dígitos para usar o consultar puntos. Siempre responde igual (no revela si el email es cliente). */
+export async function requestLoyaltyCodeAction(storeSlug: string, email: string): Promise<{ ok: true } | { error: string }> {
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) return { error: "Revisá tu email" };
+  try {
+    await requestLoyaltyCode(storeSlug, email);
+  } catch (e) {
+    console.error("[puntos] requestLoyaltyCode", e);
+  }
+  return { ok: true };
+}
+
+export async function verifyLoyaltyCodeAction(storeSlug: string, email: string, code: string): Promise<{ balance: number; token: string; referralCode: string } | { error: string }> {
+  if (!/^\d{6}$/.test(code.trim())) return { error: "El código tiene 6 números" };
+  try {
+    return await verifyLoyaltyCode(storeSlug, email, code);
+  } catch (e) {
+    if (e instanceof LoyaltyError) return { error: e.message };
+    console.error("[puntos] verifyLoyaltyCode", e);
+    return { error: "No pudimos verificar el código. Probá de nuevo." };
+  }
 }
 
 /** Borrador del carrito desde el checkout (para recuperar carritos abandonados). Nunca falla hacia el comprador. */
