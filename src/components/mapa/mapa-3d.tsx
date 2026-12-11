@@ -1,55 +1,50 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
+import * as maplibregl from "maplibre-gl";
+import type { ExpressionSpecification, Map as MLMap } from "maplibre-gl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GeoJSONSource, Map as MLMap } from "maplibre-gl";
 import { ArrowUpRight, Box, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, RotateCw, Search } from "lucide-react";
 import type { LocalMapa } from "@/lib/mapa";
+import { contrastText } from "@/lib/color";
 import { cn } from "@/lib/utils";
-import { estiloPlano } from "./estilo";
+import { estiloPlano, type Teselas } from "./estilo";
+import { piezasDelMapa } from "./modelos";
 
 const CENTRO: [number, number] = [-60.1075, -34.0675];
 const VISTA_3D = { zoom: 15.7, pitch: 58, bearing: -28 };
 const KIND_LABEL: Record<LocalMapa["kind"], string> = { real: "Tienda en ArreShop", demo: "Tienda de muestra" };
 const etiqueta = (l: LocalMapa) => (/^https?:/.test(l.href) ? "Sitio propio" : KIND_LABEL[l.kind]);
 
-/** Alto del prisma de cada local (m). Exagerado a propósito: es un rótulo, no una maqueta. */
-const ALTO = { real: 95, demo: 70 } as const;
-const LADO = 34; // m
-const SUBIDA_MS = 1100;
-const ESCALON_MS = 140;
-const VUELTA_MS = 14000; // una vuelta completa del prisma
+const SUBIDA_S = 1.1; // cada maqueta sube en 1,1 s
+const ESCALON_S = 0.14; // y arranca 140 ms después de la anterior
+const ENTRADA_MS = 1500; // vuelo de cámara al tocar un local
 
-const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Prisma cuadrado girado `ang` radianes alrededor del local. */
-function prisma(l: LocalMapa, alto: number, ang: number): GeoJSON.Feature {
-  const kLat = 1 / 111320;
-  const kLng = 1 / (111320 * Math.cos((l.lat * Math.PI) / 180));
-  const r = LADO / Math.SQRT2;
-  const ring = [0, 1, 2, 3, 0].map((i) => {
-    const a = ang + Math.PI / 4 + (i * Math.PI) / 2;
-    return [l.lng + r * Math.cos(a) * kLng, l.lat + r * Math.sin(a) * kLat];
-  });
-  return { type: "Feature", properties: { id: l.id, href: l.href, color: l.color, alto }, geometry: { type: "Polygon", coordinates: [ring] } };
+/** Factor de alto por pieza: sube con expo-out escalonado por local, y el resaltado la estira un 15%. */
+function factor(t: number, resaltado: string | null): ExpressionSpecification {
+  const p: ExpressionSpecification = ["min", 1, ["max", 0, ["/", ["-", t, ["*", ["get", "orden"], ESCALON_S]], SUBIDA_S]]];
+  const sube: ExpressionSpecification = ["-", 1, ["^", 2, ["*", -10, p]]];
+  return ["*", sube, ["case", ["==", ["get", "id"], resaltado ?? ""], 1.15, 1]];
 }
 
-export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; modo?: "completo" | "vitrina" }) {
+export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales: LocalMapa[]; modo?: "completo" | "vitrina"; teselas?: Teselas }) {
   const router = useRouter();
-  const navegar = (href: string) => (/^https?:/.test(href) ? window.location.assign(href) : router.push(href));
-  const ir = useRef(navegar);
-  ir.current = navegar;
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
-  const hover = useRef<string | null>(null);
+  const resaltado = useRef<string | null>(null);
+  const subida = useRef(true); // mientras sube, el bucle repinta los altos
+  const repintar = useRef<() => void>(() => undefined);
   const marcadores = useRef(new Map<string, HTMLAnchorElement>());
+  const entrarRef = useRef<(l: LocalMapa, punto?: { x: number; y: number }) => void>(() => undefined);
   const [listo, setListo] = useState(false);
   const [error, setError] = useState(false);
   const [es3D, setEs3D] = useState(true);
   const [rubro, setRubro] = useState("Todos");
   const [q, setQ] = useState("");
+  const [entrando, setEntrando] = useState<{ l: LocalMapa; x: number; y: number; abierto: boolean } | null>(null);
   const vitrina = modo === "vitrina";
 
   const rubros = useMemo(() => ["Todos", ...Array.from(new Set(locales.map((l) => l.rubro)))], [locales]);
@@ -57,153 +52,177 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
     () => locales.filter((l) => (rubro === "Todos" || l.rubro === rubro) && (!q || `${l.name} ${l.rubro}`.toLowerCase().includes(q.toLowerCase()))),
     [locales, rubro, q],
   );
-  const visiblesRef = useRef(new Set(locales.map((l) => l.id)));
+
+  /** Entrar al local: la cámara se zambulle hacia él y su color cubre la pantalla antes de abrir la página. */
+  entrarRef.current = (l, punto) => {
+    if (entrando) return;
+    const externo = /^https?:/.test(l.href);
+    const navegar = () => (externo ? window.location.assign(l.href) : router.push(l.href));
+    if (!externo) router.prefetch(l.href);
+    const m = map.current;
+    if (!m || !box.current || reduceMotion()) return navegar();
+    const rect = box.current.getBoundingClientRect();
+    const p = punto ?? m.project([l.lng, l.lat]);
+    resaltado.current = l.id;
+    repintar.current();
+    setEntrando({ l, x: rect.left + p.x, y: rect.top + p.y, abierto: false });
+    m.flyTo({ center: [l.lng, l.lat], zoom: 18.8, pitch: 70, bearing: m.getBearing() + 35, duration: ENTRADA_MS, curve: 1.25, essential: true });
+    // El velo se abre desde el centro del local cuando la cámara ya está llegando.
+    window.setTimeout(() => setEntrando((e) => (e ? { ...e, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, abierto: true } : e)), ENTRADA_MS - 620);
+    window.setTimeout(navegar, ENTRADA_MS + 120);
+  };
 
   useEffect(() => {
-    let cancel = false;
     let raf = 0;
-    let orbita = true;
-    (async () => {
-      try {
-        const ml = await import("maplibre-gl");
-        if (cancel || !box.current) return;
-        ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-        const m = new ml.Map({
-          container: box.current,
-          style: estiloPlano,
-          center: CENTRO,
-          ...VISTA_3D,
-          zoom: vitrina ? 15.3 : VISTA_3D.zoom,
-          maxPitch: 70,
-          minZoom: 12,
-          maxBounds: [[-60.25, -34.16], [-59.97, -33.97]],
-          attributionControl: { compact: true },
-          scrollZoom: !vitrina,
-          canvasContextAttributes: { antialias: true },
-        });
-        map.current = m;
-        m.on("error", (e) => console.error("[mapa]", e.error ?? e));
-        m.on("load", () => {
-          if (cancel) return;
-          const quieto = reduceMotion();
-          const dibujar = (ahora: number, t0: number) => {
-            const ang = quieto ? 0 : ((ahora - t0) / VUELTA_MS) * Math.PI * 2;
-            const features = locales
-              .filter((l) => visiblesRef.current.has(l.id))
-              .map((l, i) => {
-                const p = quieto ? 1 : expoOut(Math.max(0, ahora - t0 - i * ESCALON_MS) / SUBIDA_MS);
-                const extra = hover.current === l.id ? 1.25 : 1;
-                return prisma(l, ALTO[l.kind] * p * extra, ang);
-              });
-            (m.getSource("locales") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features });
-            // Pulso en el piso: una onda que sale de cada local cada 2,4 s.
-            const fase = quieto ? 0.35 : ((ahora - t0) % 2400) / 2400;
-            m.setPaintProperty("pulso", "circle-radius", 10 + fase * 46);
-            m.setPaintProperty("pulso", "circle-opacity", quieto ? 0.25 : 0.45 * (1 - fase));
-          };
+    let orbita = vitrina && !reduceMotion();
+    if (!box.current) return;
+    let m: MLMap;
+    try {
+      maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+      m = new maplibregl.Map({
+        container: box.current,
+        style: estiloPlano(teselas),
+        center: CENTRO,
+        ...VISTA_3D,
+        zoom: vitrina ? 15.3 : VISTA_3D.zoom,
+        maxPitch: 72,
+        minZoom: 12,
+        maxBounds: [[-60.25, -34.16], [-59.97, -33.97]],
+        attributionControl: { compact: true },
+        scrollZoom: !vitrina,
+        fadeDuration: 0,
+        canvasContextAttributes: { antialias: true },
+      });
+    } catch {
+      setError(true);
+      return;
+    }
+    map.current = m;
+    m.on("error", (e) => console.error("[mapa]", e.error ?? e));
 
-          m.addSource("locales", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          m.addSource("puntos", {
-            type: "geojson",
-            data: { type: "FeatureCollection", features: locales.map((l) => ({ type: "Feature", properties: { id: l.id, color: l.color }, geometry: { type: "Point", coordinates: [l.lng, l.lat] } })) },
-          });
-          m.addLayer({
-            id: "pulso",
-            type: "circle",
-            source: "puntos",
-            paint: { "circle-color": ["get", "color"], "circle-radius": 10, "circle-opacity": 0.3, "circle-pitch-alignment": "map", "circle-blur": 0.15 },
-          });
-          m.addLayer({
-            id: "locales-3d",
-            type: "fill-extrusion",
-            source: "locales",
-            paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-height": ["get", "alto"], "fill-extrusion-opacity": 0.97, "fill-extrusion-vertical-gradient": true },
-          });
+    // Encuadre: todos los locales a la vista, dejando lugar al panel.
+    if (locales.length > 1) {
+      const lngs = locales.map((l) => l.lng);
+      const lats = locales.map((l) => l.lat);
+      const chico = window.innerWidth < 640;
+      const padding = vitrina ? 60 : chico ? { top: 60, right: 60, bottom: Math.round(window.innerHeight * 0.45), left: 30 } : { top: 90, right: 110, bottom: 90, left: 390 };
+      m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing, maxZoom: 16.2, duration: 0 });
+    }
 
-          // Encuadre inicial: todos los locales a la vista, dejando lugar al panel.
-          if (locales.length > 1) {
-            const lngs = locales.map((l) => l.lng);
-            const lats = locales.map((l) => l.lat);
-            const chico = window.innerWidth < 640;
-            const padding = vitrina
-              ? 60
-              : chico
-                ? { top: 60, right: 60, bottom: Math.round(window.innerHeight * 0.45), left: 30 }
-                : { top: 90, right: 110, bottom: 90, left: 390 };
-            m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing, maxZoom: 16.2, duration: 0 });
-          }
+    // Rótulos (HTML): no dependen del estilo, se ponen ya.
+    for (const l of locales) {
+      const el = document.createElement("a");
+      el.href = l.href;
+      el.className = "mapa-marcador";
+      el.dataset.kind = l.kind;
+      el.textContent = l.name;
+      el.setAttribute("aria-label", `${l.name}, ${etiqueta(l)}: entrar`);
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        entrarRef.current(l);
+      });
+      el.addEventListener("mouseenter", () => {
+        resaltado.current = l.id;
+        repintar.current();
+      });
+      el.addEventListener("mouseleave", () => {
+        resaltado.current = null;
+        repintar.current();
+      });
+      new maplibregl.Marker({ element: el, anchor: "left", offset: [30, -6] }).setLngLat([l.lng, l.lat]).addTo(m);
+      marcadores.current.set(l.id, el);
+    }
 
-          const t0 = performance.now();
-          const tick = (ahora: number) => {
-            dibujar(ahora, t0);
-            if (orbita && vitrina) m.setBearing(m.getBearing() + 0.05);
-            raf = requestAnimationFrame(tick);
-          };
-          if (quieto) dibujar(t0, t0);
-          else raf = requestAnimationFrame(tick);
+    m.on("load", () => {
+      const quieto = reduceMotion();
+      m.addSource("modelos", { type: "geojson", data: piezasDelMapa(locales) });
+      m.addSource("puntos", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: locales.map((l) => ({ type: "Feature", properties: { id: l.id, color: l.color }, geometry: { type: "Point", coordinates: [l.lng, l.lat] } })) },
+      });
+      m.addLayer({ id: "pulso", type: "circle", source: "puntos", paint: { "circle-color": ["get", "color"], "circle-radius": 10, "circle-opacity": 0.3, "circle-pitch-alignment": "map", "circle-blur": 0.2 } });
+      m.addLayer({
+        id: "modelos-3d",
+        type: "fill-extrusion",
+        source: "modelos",
+        paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-height": 0, "fill-extrusion-base": 0, "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": true },
+      });
 
-          const parar = () => (orbita = false);
-          m.on("mousedown", parar);
-          m.on("touchstart", parar);
-
-          // Tocar el prisma lleva a la tienda.
-          m.on("click", "locales-3d", (e) => {
-            const href = e.features?.[0]?.properties?.href;
-            if (typeof href === "string") ir.current(href);
-          });
-          m.on("mousemove", "locales-3d", (e) => {
-            m.getCanvas().style.cursor = "pointer";
-            const id = e.features?.[0]?.properties?.id;
-            hover.current = typeof id === "string" ? id : null;
-            if (quieto) dibujar(performance.now(), t0);
-          });
-          m.on("mouseleave", "locales-3d", () => {
-            m.getCanvas().style.cursor = "";
-            hover.current = null;
-            if (quieto) dibujar(performance.now(), t0);
-          });
-
-          // Rótulo con el nombre, al costado del prisma; también es un link a la tienda.
-          for (const l of locales) {
-            const el = document.createElement("a");
-            el.href = l.href;
-            el.className = "mapa-marcador";
-            el.dataset.kind = l.kind;
-            el.textContent = l.name;
-            el.setAttribute("aria-label", `${l.name}, ${etiqueta(l)}: entrar a la tienda`);
-            el.addEventListener("click", (e) => {
-              e.preventDefault();
-              ir.current(l.href);
-            });
-            el.addEventListener("mouseenter", () => (hover.current = l.id));
-            el.addEventListener("mouseleave", () => (hover.current = null));
-            new ml.Marker({ element: el, anchor: "left", offset: [18, 0] }).setLngLat([l.lng, l.lat]).addTo(m);
-            marcadores.current.set(l.id, el);
-          }
-          setListo(true);
-        });
-      } catch {
-        if (!cancel) setError(true);
+      const t0 = performance.now();
+      const altos = (t: number) => {
+        const k = factor(t, resaltado.current);
+        m.setPaintProperty("modelos-3d", "fill-extrusion-height", ["*", ["get", "top"], k]);
+        m.setPaintProperty("modelos-3d", "fill-extrusion-base", ["*", ["get", "base"], k]);
+      };
+      const fin = (locales.length - 1) * ESCALON_S + SUBIDA_S + 0.1;
+      repintar.current = () => {
+        if (!subida.current) altos(fin + 1);
+      };
+      if (quieto) {
+        subida.current = false;
+        altos(fin + 1);
       }
-    })();
+
+      // Un solo bucle: subida de las maquetas (solo al principio), pulso en el piso y giro de la vitrina.
+      const tick = (ahora: number) => {
+        const t = (ahora - t0) / 1000;
+        if (subida.current) {
+          altos(t);
+          if (t > fin) subida.current = false;
+        }
+        const fase = (t % 2.4) / 2.4;
+        m.setPaintProperty("pulso", "circle-radius", 12 + fase * 48);
+        m.setPaintProperty("pulso", "circle-opacity", 0.45 * (1 - fase));
+        if (orbita) m.setBearing(m.getBearing() + 0.05);
+        raf = requestAnimationFrame(tick);
+      };
+      if (!quieto) raf = requestAnimationFrame(tick);
+
+      const parar = () => (orbita = false);
+      m.on("mousedown", parar);
+      m.on("touchstart", parar);
+
+      const localDe = (id: unknown) => locales.find((l) => l.id === id);
+      m.on("click", "modelos-3d", (e) => {
+        const l = localDe(e.features?.[0]?.properties?.id);
+        if (l) entrarRef.current(l, e.point);
+      });
+      m.on("mousemove", "modelos-3d", (e) => {
+        m.getCanvas().style.cursor = "pointer";
+        const id = e.features?.[0]?.properties?.id;
+        if (resaltado.current !== id) {
+          resaltado.current = typeof id === "string" ? id : null;
+          repintar.current();
+        }
+      });
+      m.on("mouseleave", "modelos-3d", () => {
+        m.getCanvas().style.cursor = "";
+        resaltado.current = null;
+        repintar.current();
+      });
+      setListo(true);
+    });
+
     const mk = marcadores.current;
     return () => {
-      cancel = true;
       cancelAnimationFrame(raf);
       mk.clear();
-      map.current?.remove();
+      m.remove();
       map.current = null;
     };
     // El mapa se crea una vez; los locales no cambian sin recargar la página.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Filtro: oculta prismas y rótulos fuera del rubro o la búsqueda.
+  // Filtro: oculta maquetas y rótulos fuera del rubro o la búsqueda.
   useEffect(() => {
-    visiblesRef.current = new Set(visibles.map((l) => l.id));
-    for (const [id, el] of marcadores.current) el.hidden = !visiblesRef.current.has(id);
+    const ids = visibles.map((l) => l.id);
+    for (const [id, el] of marcadores.current) el.hidden = !ids.includes(id);
     const m = map.current;
-    if (m && listo) m.setFilter("pulso", ["in", ["get", "id"], ["literal", [...visiblesRef.current]]]);
+    if (m && listo) {
+      m.setFilter("modelos-3d", ["in", ["get", "id"], ["literal", ids]]);
+      m.setFilter("pulso", ["in", ["get", "id"], ["literal", ids]]);
+    }
   }, [visibles, listo]);
 
   const camara = (cambio: Partial<{ zoom: number; pitch: number; bearing: number; center: [number, number] }>) => {
@@ -218,7 +237,8 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
     camara({ pitch: nuevo ? VISTA_3D.pitch : 0, bearing: nuevo ? VISTA_3D.bearing : 0 });
   };
   const verEnMapa = (l: LocalMapa) => {
-    hover.current = l.id;
+    resaltado.current = l.id;
+    repintar.current();
     camara({ center: [l.lng, l.lat], zoom: Math.max(map.current?.getZoom() ?? 16, 16) });
   };
 
@@ -229,11 +249,9 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
       {/* Posición inline: el CSS de MapLibre (.maplibregl-map { position: relative }) pisa las clases. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
 
-      {!listo && !error ? (
-        <div className="plano-surface absolute inset-0 grid place-items-center" aria-live="polite">
-          <span className="marcador text-[14px]">Cargando el plano de Arrecifes…</span>
-        </div>
-      ) : null}
+      <div className={cn("plano-surface pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", listo || error ? "opacity-0" : "opacity-100")} aria-hidden={listo}>
+        {!listo && !error ? <span className="marcador text-[14px]" aria-live="polite">Cargando el plano de Arrecifes…</span> : null}
+      </div>
       {error ? (
         <div className="plano-surface absolute inset-0 grid place-items-center p-6">
           <div className="recuadro max-w-sm p-5 text-[15px]">
@@ -287,9 +305,17 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
                 <li key={l.id}>
                   <Link
                     href={l.href}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                      e.preventDefault();
+                      entrarRef.current(l);
+                    }}
                     onMouseEnter={() => verEnMapa(l)}
                     onFocus={() => verEnMapa(l)}
-                    onMouseLeave={() => (hover.current = null)}
+                    onMouseLeave={() => {
+                      resaltado.current = null;
+                      repintar.current();
+                    }}
                     className="group flex items-center gap-3 px-4 py-3 hover:bg-zona focus-visible:bg-zona"
                   >
                     <span className="h-4 w-4 shrink-0 border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
@@ -308,6 +334,24 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
             </Link>
           </div>
         </aside>
+      ) : null}
+
+      {/* Velo de entrada: el color del local se abre en círculo y cubre todo antes de cambiar de página. */}
+      {entrando ? (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center"
+          style={{
+            background: entrando.l.color,
+            color: contrastText(entrando.l.color),
+            clipPath: `circle(${entrando.abierto ? "150vmax" : "0px"} at ${entrando.x}px ${entrando.y}px)`,
+            transition: "clip-path 620ms cubic-bezier(0.7, 0, 0.84, 0)",
+          }}
+          aria-live="polite"
+        >
+          <span className={cn("font-display text-[clamp(32px,6vw,72px)] leading-none transition-opacity delay-300 duration-300", entrando.abierto ? "opacity-100" : "opacity-0")}>
+            {entrando.l.name}
+          </span>
+        </div>
       ) : null}
     </div>
   );

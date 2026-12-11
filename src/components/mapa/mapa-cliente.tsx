@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { LocalMapa } from "@/lib/mapa";
+import type { Teselas } from "./estilo";
 
 // MapLibre usa WebGL y window: solo en el navegador.
 const Mapa3D = dynamic(() => import("./mapa-3d").then((m) => m.Mapa3D), {
@@ -10,7 +11,7 @@ const Mapa3D = dynamic(() => import("./mapa-3d").then((m) => m.Mapa3D), {
 });
 
 /** Carga el mapa cuando entra en pantalla (en la landing está más abajo; no tiene sentido bajar WebGL antes). */
-export function MapaCliente({ locales, modo }: { locales: LocalMapa[]; modo: "completo" | "vitrina" }) {
+export function MapaCliente({ locales, modo, teselas = null }: { locales: LocalMapa[]; modo: "completo" | "vitrina"; teselas?: Teselas }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ver, setVer] = useState(modo === "completo");
   useEffect(() => {
@@ -21,7 +22,7 @@ export function MapaCliente({ locales, modo }: { locales: LocalMapa[]; modo: "co
   }, [ver]);
   return (
     <div ref={ref} className={modo === "vitrina" ? "h-full w-full" : "min-h-[calc(100dvh-64px)]"}>
-      {ver ? <Mapa3D locales={locales} modo={modo} /> : <div className="plano-surface h-full w-full" aria-hidden />}
+      {ver ? <Mapa3D locales={locales} modo={modo} teselas={teselas} /> : <div className="plano-surface h-full w-full" aria-hidden />}
     </div>
   );
 }

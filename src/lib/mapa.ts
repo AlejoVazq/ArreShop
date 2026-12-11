@@ -70,3 +70,15 @@ export async function localesDelMapa(): Promise<LocalMapa[]> {
 
   return [...reales, ...EXTERNOS].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "real" ? -1 : 1));
 }
+
+/** URL de teselas de OpenFreeMap (cambia con cada versión del planeta); se cachea un día en el servidor. */
+export async function teselasOSM(): Promise<{ tiles: string[]; maxzoom: number } | null> {
+  try {
+    const r = await fetch("https://tiles.openfreemap.org/planet", { next: { revalidate: 86400 }, signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { tiles?: string[]; maxzoom?: number };
+    return j.tiles?.length ? { tiles: j.tiles, maxzoom: j.maxzoom ?? 14 } : null;
+  } catch {
+    return null;
+  }
+}

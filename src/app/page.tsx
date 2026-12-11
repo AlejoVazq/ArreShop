@@ -5,7 +5,8 @@ import { SavingsCalculator } from "@/components/landing/savings-calculator";
 import { SiteHeader } from "@/components/landing/site-header";
 import { ProductShot } from "@/components/landing/product-shot";
 import { MapaCliente } from "@/components/mapa/mapa-cliente";
-import { localesDelMapa } from "@/lib/mapa";
+import { localesDelMapa, teselasOSM } from "@/lib/mapa";
+import { preconnect } from "react-dom";
 import { db } from "@/lib/db";
 import { DEFAULT_PLANS } from "@/lib/plans";
 import { formatARS } from "@/lib/domain/money";
@@ -26,7 +27,8 @@ const RUBROS: { name: string; text: string; photo?: string; demo?: string }[] = 
 ];
 
 export default async function Landing() {
-  const [dbPlans, user, locales] = await Promise.all([db.plan.findMany({ orderBy: { sortOrder: "asc" } }).catch(() => []), getUser(), localesDelMapa()]);
+  preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
+  const [dbPlans, user, locales, teselas] = await Promise.all([db.plan.findMany({ orderBy: { sortOrder: "asc" } }).catch(() => []), getUser(), localesDelMapa(), teselasOSM()]);
   const plans = dbPlans.length ? dbPlans : DEFAULT_PLANS;
   const cheapest = Math.min(...plans.map((p) => p.priceMonthly));
   const wa = waLink(BRAND.supportWhatsapp, `Hola! Quiero saber más de ${BRAND.name} para mi local.`);
@@ -211,7 +213,7 @@ export default async function Landing() {
             <p className="mt-3 text-[13px] text-papel/65">Vista previa: incluye tiendas de muestra.</p>
           </div>
           <div className="relative h-[380px] overflow-hidden rounded-[8px] border border-papel/20 sm:h-[460px]">
-            <MapaCliente locales={locales} modo="vitrina" />
+            <MapaCliente locales={locales} modo="vitrina" teselas={teselas} />
             <Link href="/mapa" className="absolute bottom-3 right-3 z-10 inline-flex h-10 items-center gap-1.5 rounded-[4px] bg-tinta px-3.5 text-[14px] font-bold text-papel shadow-[var(--shadow-lift)] hover:bg-verde">
               Abrir mapa completo <ArrowRight className="h-4 w-4" />
             </Link>

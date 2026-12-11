@@ -24,11 +24,18 @@ const anchoPorClase = (mayor: number, terciaria: number, menor: number) => {
   return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
 };
 
-export const estiloPlano: StyleSpecification = {
+export type Teselas = { tiles: string[]; maxzoom: number } | null;
+
+const ATRIBUCION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>';
+
+/** Con las teselas resueltas en el servidor el navegador se ahorra pedir el TileJSON antes de empezar. */
+export const estiloPlano = (t: Teselas): StyleSpecification => ({
   version: 8,
   glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
-    osm: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>' },
+    osm: t
+      ? { type: "vector", tiles: t.tiles, maxzoom: t.maxzoom, attribution: ATRIBUCION }
+      : { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATRIBUCION },
   },
   layers: [
     { id: "fondo", type: "background", paint: { "background-color": C.manzana } },
@@ -111,4 +118,4 @@ export const estiloPlano: StyleSpecification = {
       paint: { "text-color": C.tinta, "text-halo-color": C.calle, "text-halo-width": 2 },
     },
   ],
-};
+});
