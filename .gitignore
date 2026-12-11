@@ -45,3 +45,6 @@ uploads/
 .superpowers/
 *.log
 .impeccable/review/
+.impeccable/shots/
+.impeccable/mocks/
+docs/design/shots/
