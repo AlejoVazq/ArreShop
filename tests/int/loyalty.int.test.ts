@@ -165,4 +165,15 @@ describe("programa de puntos", () => {
     expect((await db.loyaltyAccount.findUniqueOrThrow({ where: { id: a.id } })).balance).toBe(0);
     expect(await db.loyaltyEntry.count({ where: { accountId: a.id, type: "ADJUST" } })).toBe(2);
   });
+
+  it("intentos en paralelo: solo 5 comparaciones por código aunque lleguen juntas", async () => {
+    const { s, p } = await shop();
+    const o = await buy(s.slug, p.variants[0].id);
+    await markOrderPaid(o.id, "test");
+    const code = await codeFor(s.slug, baseCheckout.email);
+    const wrong = code === "000000" ? "111111" : "000000";
+    const r = await Promise.allSettled(Array.from({ length: 10 }, () => verifyLoyaltyCode(s.slug, baseCheckout.email, wrong)));
+    const msgs = r.map((x) => (x.status === "rejected" ? (x.reason as Error).message : "ok"));
+    expect(msgs.filter((m) => m === "El código no es correcto")).toHaveLength(5);
+  });
 });
