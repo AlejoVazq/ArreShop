@@ -8,7 +8,7 @@ export function ProductThumb({ url, name, className, rounded = "rounded-[6px]" }
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   return (
     <div className={cn("@container grid aspect-square w-full place-items-center bg-black/[0.045]", rounded, className)} aria-label={name} role="img">
-      <span className="text-[24cqw] font-bold tracking-[-0.03em] text-black/30">{initials}</span>
+      <span aria-hidden className="text-[24cqw] font-bold tracking-[-0.03em] text-black/60">{initials}</span>
     </div>
   );
 }

@@ -218,9 +218,14 @@
   /* tinta y no --brand: con marcas muy claras el foco desaparecería */
   outline-color: var(--color-t-ink);
 }
+/* Placeholders con contraste AA (antes heredaban un gris de 3:1) */
+::placeholder {
+  color: var(--color-tinta-2);
+  opacity: 0.9;
+}
 .store-theme ::placeholder {
   color: var(--color-t-ink-2);
-  opacity: 0.8;
+  opacity: 0.9;
 }
 /* Cajones laterales de la tienda */
 @keyframes cajon-izq { from { transform: translateX(-100%); } }

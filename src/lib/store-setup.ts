@@ -20,12 +20,16 @@ export function combinations(values: string[][]): string[][] {
 
 export async function createStoreFor(opts: {
   ownerId: string; name: string; slug: string; category: string | null; whatsapp: string | null; withSamples: boolean;
+  /** Paso 3 del onboarding: color de marca (#RRGGBB) y logo ya subido. */
+  primaryColor?: string | null; logoUrl?: string | null;
 }) {
+  const color = opts.primaryColor && /^#[0-9a-f]{6}$/i.test(opts.primaryColor) ? opts.primaryColor : undefined;
   await ensurePlans();
   const plan = await db.plan.findUniqueOrThrow({ where: { code: "comercio" } });
   const store = await db.store.create({
     data: {
       ownerId: opts.ownerId, name: opts.name, slug: opts.slug, category: opts.category, whatsapp: opts.whatsapp,
+      ...(color ? { primaryColor: color } : {}), logoUrl: opts.logoUrl ?? null,
       bannerTitle: opts.name, bannerText: "Comprá online y retirá en el local o recibilo en tu casa.",
       subscription: { create: { planId: plan.id, status: "TRIAL", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400_000) } },
       pages: {

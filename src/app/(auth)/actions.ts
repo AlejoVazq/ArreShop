@@ -21,7 +21,8 @@ export async function registerAction(_: ActionResult, fd: FormData): Promise<Act
     data: { name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) },
   });
   await createSession(user.id);
-  redirect("/admin/crear-tienda");
+  const tienda = str(fd, "tienda").slice(0, 80);
+  redirect(tienda ? `/admin/crear-tienda?tienda=${encodeURIComponent(tienda)}` : "/admin/crear-tienda");
 }
 
 export async function loginAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

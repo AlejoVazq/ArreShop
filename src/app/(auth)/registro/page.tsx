@@ -5,12 +5,14 @@ import { registerAction } from "../actions";
 
 export const metadata = { title: "Crear mi tienda" };
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ tienda?: string }> }) {
+  const tienda = (await searchParams).tienda?.trim().slice(0, 80) ?? "";
   return (
     <>
-      <h1 className="font-semiwide text-[30px] font-extrabold tracking-[-0.02em]">Creá tu tienda</h1>
-      <p className="mt-1 text-muted">14 días gratis. Sin tarjeta. Sin comisiones.</p>
+      <h1 className="font-display text-[30px] leading-tight">Creá tu tienda</h1>
+      <p className="mt-1.5 text-tinta-2">{tienda ? <>Primero tu cuenta; después armamos <b className="text-tinta">{tienda}</b>.</> : "14 días gratis. Sin tarjeta. Sin comisiones."}</p>
       <ActionForm action={registerAction} className="mt-8 flex flex-col gap-4">
+        {tienda ? <input type="hidden" name="tienda" value={tienda} /> : null}
         <Field label="Tu nombre" htmlFor="name">
           <Input id="name" name="name" autoComplete="name" required />
         </Field>
@@ -24,9 +26,9 @@ export default function RegisterPage() {
           Continuar
         </SubmitButton>
       </ActionForm>
-      <p className="mt-6 text-center text-[15px] text-muted">
+      <p className="mt-6 border-t border-filete pt-5 text-center text-[15px] text-tinta-2">
         ¿Ya tenés cuenta?{" "}
-        <Link href="/login" className="font-semibold text-ink underline">
+        <Link href="/login" className="font-semibold text-verde underline underline-offset-4">
           Ingresá
         </Link>
       </p>
