@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonClass } from "@/components/ui";
@@ -275,9 +276,9 @@ export function ProductForm({
                   </option>
                 ))}
               </Select>
-              <a href="/admin/categorias" className="mt-2 inline-block text-[13px] font-semibold text-verde hover:underline">
+              <Link href="/admin/categorias" className="mt-2 inline-block text-[13px] font-semibold text-verde hover:underline">
                 Administrar categorías
-              </a>
+              </Link>
             </div>
           </Card>
         </div>
@@ -285,9 +286,9 @@ export function ProductForm({
 
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-filete bg-papel lg:bottom-0 lg:left-[248px]">
         <div className="mx-auto flex max-w-[1120px] items-center justify-end gap-3 px-4 py-3 sm:px-8">
-          <a href="/admin/productos" className={buttonClass("ghost")}>
+          <Link href="/admin/productos" className={buttonClass("ghost")}>
             Cancelar
-          </a>
+          </Link>
           <Save />
         </div>
       </div>
