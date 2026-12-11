@@ -41,6 +41,16 @@ describe("registro de rubros", () => {
     expect(g.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
   });
 
+  it("vivero-growshop: secciones Vivero y Grow (+18), esqueje de potus, 12+ productos de grow", () => {
+    const v = getVertical("vivero-growshop");
+    expect(v.sections?.map((x) => x.slug)).toEqual(["vivero", "grow"]);
+    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBe(true);
+    for (const c of v.categories) expect(c.section, c.name).toBeDefined();
+    const growCats = new Set(v.categories.flatMap((c, i) => (c.section === "grow" ? [i] : [])));
+    expect(v.samples.filter((x) => growCats.has(x.cat)).length).toBeGreaterThanOrEqual(12);
+    expect(v.samples.some((x) => /esqueje de potus/i.test(x.name))).toBe(true);
+  });
+
   it("un rubro desconocido o vacío cae en general", () => {
     expect(getVertical("nope").id).toBe("general");
     expect(getVertical(null).id).toBe("general");
@@ -75,14 +85,14 @@ describe("rubro vivero y growshop", () => {
     expect(v.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
     expect(v.attributeFields.map((f) => f.key)).toEqual(["luz", "riego", "ubicacion", "mascotas", "tamano", "maceta", "contenido"]);
   });
-  it("tiene 24 muestras, al menos 2 por categoría", () => {
-    expect(v.samples).toHaveLength(24);
+  it("tiene 33 muestras, al menos 2 por categoría", () => {
+    expect(v.samples).toHaveLength(33);
     v.categories.forEach((_, i) => expect(v.samples.filter((s) => s.cat === i).length, v.categories[i].name).toBeGreaterThanOrEqual(2));
   });
   it("todos los códigos de barras son únicos, de 13 dígitos e internos (200…)", () => {
     const codes = v.samples.map((s) => s.barcode);
     codes.forEach((c) => expect(c).toMatch(/^200\d{10}$/));
-    expect(new Set(codes).size).toBe(24);
+    expect(new Set(codes).size).toBe(33);
   });
   it("una muestra tiene variantes de maceta N°12 / N°16 / N°20", () => {
     expect(v.samples.some((s) => s.options?.some((o) => o.values.join() === "N°12,N°16,N°20"))).toBe(true);

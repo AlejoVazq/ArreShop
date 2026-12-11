@@ -1,4 +1,5 @@
-import type { Vertical } from "./types";
+import type { SampleProduct, Vertical } from "./types";
+import { growshop } from "./growshop";
 
 const F = "/fotos/";
 
@@ -7,16 +8,23 @@ export const viveroGrowshop: Vertical = {
   id: "vivero-growshop",
   name: "Vivero y growshop",
   tagline: "Plantas, macetas, sustratos y cultivo",
+  sections: [
+    { name: "Vivero", slug: "vivero", description: "Plantas, esquejes, macetas y tierras" },
+    { name: "Grow", slug: "grow", description: "Indoor, luces, fertilizantes y parafernalia", ageRestricted: true },
+  ],
   categories: [
-    { name: "Plantas de interior" },
-    { name: "Plantas de exterior" },
-    { name: "Suculentas y cactus" },
-    { name: "Esquejes" },
-    { name: "Macetas" },
-    { name: "Sustratos" },
-    { name: "Fertilizantes" },
-    { name: "Cultivo e iluminación" },
-    { name: "Parafernalia", ageRestricted: true },
+    { name: "Plantas de interior", section: "vivero" }, // 0
+    { name: "Plantas de exterior", section: "vivero" }, // 1
+    { name: "Suculentas y cactus", section: "vivero" }, // 2
+    { name: "Esquejes", section: "vivero" }, // 3
+    { name: "Macetas", section: "vivero" }, // 4
+    { name: "Sustratos y tierras", section: "vivero" }, // 5
+    { name: "Herramientas", section: "vivero" }, // 6
+    { name: "Indoor e iluminación", section: "grow" }, // 7
+    { name: "Extracción y clima", section: "grow" }, // 8
+    { name: "Fertilizantes de cultivo", section: "grow" }, // 9
+    { name: "Medición", section: "grow" }, // 10
+    { name: "Parafernalia", section: "grow", ageRestricted: true }, // 11
   ],
   attributeFields: [
     { key: "luz", label: "Luz", type: "select", options: ["Sol pleno", "Media sombra", "Sombra"], filterable: true, icon: "sun" },
@@ -77,24 +85,48 @@ export const viveroGrowshop: Vertical = {
       attributes: { contenido: "50 L" } },
     { cat: 5, name: "Sustrato para cactus y suculentas 5 L", price: 390000, desc: "Con arena y perlita para que drene rápido.", image: F + "brote-en-sustrato.jpg", barcode: "2000000000016",
       attributes: { contenido: "5 L" } },
-    // Fertilizantes (6)
-    { cat: 6, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
+    // Fertilizantes
+    { cat: 9, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
       attributes: { contenido: "1 L" } },
-    { cat: 6, name: "Humus de lombriz 5 kg", price: 650000, desc: "Abono orgánico para mezclar con la tierra.", barcode: "2000000000018",
+    { cat: 5, name: "Humus de lombriz 5 kg", price: 650000, desc: "Abono orgánico para mezclar con la tierra.", barcode: "2000000000018",
       attributes: { contenido: "5 kg" } },
-    // Cultivo e iluminación (7)
+    // Cultivo e iluminación (7, Grow)
     { cat: 7, name: "Panel LED de cultivo 100 W", price: 8900000, compare: 9900000, desc: "Espectro completo, bajo consumo. Cubre 60 × 60 cm.", image: F + "plantines-luz-de-cultivo.jpg", barcode: "2000000000019",
       attributes: { tamano: "30 × 30 cm" } },
     { cat: 7, name: "Kit hidropónico para lechugas", price: 4500000, desc: "Para 12 plantas, con bomba y canaletas. Cosechás en 6 semanas.", image: F + "hidroponia-lechugas.jpg", barcode: "2000000000020",
       attributes: { ubicacion: "Interior y exterior", tamano: "100 × 40 cm" } },
-    { cat: 7, name: "Regadera metálica 5 L", price: 1890000, desc: "Pico largo con flor desmontable.", image: F + "regadera-verde.jpg", barcode: "2000000000021",
+    { cat: 6, name: "Guantes de jardinería", price: 650000, desc: "Palma de látex que no deja pasar la tierra y puño elastizado.", image: F + "herramientas-guantes.jpg", barcode: "2000000000025",
+      attributes: { tamano: "Talle único" } },
+    { cat: 6, name: "Regadera metálica 5 L", price: 1890000, desc: "Pico largo con flor desmontable.", image: F + "regadera-verde.jpg", barcode: "2000000000021",
       attributes: { contenido: "5 L" } },
-    // Parafernalia (8, +18)
-    { cat: 8, name: "Picador de aluminio 4 partes", price: 950000, desc: "Con tamiz y recolector. 55 mm de diámetro.", barcode: "2000000000022",
+    // Parafernalia (11, Grow +18)
+    { cat: 11, name: "Picador de aluminio 4 partes", price: 950000, desc: "Con tamiz y recolector. 55 mm de diámetro.", barcode: "2000000000022",
       attributes: { tamano: "55 mm" } },
-    { cat: 8, name: "Librillo de papel de armar x 50", price: 120000, desc: "Papel fino de arroz, tamaño 1¼.", barcode: "2000000000023",
+    { cat: 11, name: "Librillo de papel de armar x 50", price: 120000, desc: "Papel fino de arroz, tamaño 1¼.", barcode: "2000000000023",
       attributes: { contenido: "50 hojas" } },
-    { cat: 8, name: "Frasco hermético de vidrio 500 ml", price: 680000, desc: "Tapa con cierre de goma. Conserva aromas.", barcode: "2000000000024",
+    { cat: 11, name: "Frasco hermético de vidrio 500 ml", price: 680000, desc: "Tapa con cierre de goma. Conserva aromas.", barcode: "2000000000024",
       attributes: { contenido: "500 ml" } },
+    // Más grow, del rubro Growshop
+    ...fromGrow([
+      ["Carpa indoor 80×80×160 cm", 7],
+      ["Extractor de aire 4\" (100 mm)", 8],
+      ["Ventilador clip 15 cm", 8],
+      ["Top Crop Veg 250 ml", 9],
+      ["Top Crop Candy 250 ml", 9],
+      ["Medidor de pH digital", 10],
+      ["Termohigrómetro digital", 10],
+      ["Timer analógico", 10],
+    ]),
   ],
 };
+
+/** Toma muestras del rubro Growshop por nombre, con la categoría de este rubro y solo los atributos que este rubro define. */
+function fromGrow(picks: [name: string, cat: number][]): SampleProduct[] {
+  const keys = new Set(["contenido", "tamano"]);
+  return picks.map(([name, cat], i) => {
+    const p = growshop.samples.find((x) => x.name === name);
+    if (!p) throw new Error(`Falta la muestra de grow "${name}"`);
+    const attributes = Object.fromEntries(Object.entries(p.attributes ?? {}).filter(([k]) => keys.has(k)));
+    return { ...p, cat, attributes, barcode: `2000000001${String(i).padStart(3, "0")}` };
+  });
+}
