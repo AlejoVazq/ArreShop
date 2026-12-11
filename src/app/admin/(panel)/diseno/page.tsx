@@ -30,6 +30,7 @@ export default async function DesignPage() {
           announcement={store.announcement}
           bannerTitle={store.bannerTitle}
           bannerText={store.bannerText}
+          adultOnly={store.adultOnly}
         />
         <div className="mt-6 flex justify-end">
           <SubmitButton size="lg">Guardar diseño</SubmitButton>
