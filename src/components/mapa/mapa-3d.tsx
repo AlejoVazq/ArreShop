@@ -213,7 +213,8 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
 
   return (
     <div className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "h-full w-full" : "h-[calc(100dvh-64px)] w-full")}>
-      <div ref={box} className="absolute inset-0" aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
+      {/* Posición inline: el CSS de MapLibre (.maplibregl-map { position: relative }) pisa las clases. */}
+      <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
 
       {!listo && !error ? (
         <div className="plano-surface absolute inset-0 grid place-items-center" aria-live="polite">
