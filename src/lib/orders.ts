@@ -36,7 +36,7 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
   const o = await db.order.findFirst({ where: { id: orderId, storeId }, include: { store: true } });
   if (!o || o.status === status) return;
   if (o.status === "CANCELED") return; // un pedido cancelado no se reabre
-  const data = { status, ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
+  const data = { status, ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}), ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
   // La transición es condicional: si dos cancelaciones llegan juntas, solo la primera repone stock y cupón.
   const changed = await db.$transaction(async (tx) => {
     const r = await tx.order.updateMany({ where: { id: orderId, storeId, status: { notIn: ["CANCELED", status] } }, data });

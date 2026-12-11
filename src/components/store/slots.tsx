@@ -9,6 +9,7 @@
 import { ProductCard, type CardProduct } from "./product-card";
 import { ProductSpecsView } from "./product-specs";
 import { StockAlertFormView } from "./stock-alert-form";
+import { ReviewsSummaryView } from "./reviews-summary";
 
 type ProductRef = { id: string; storeId: string };
 
@@ -16,9 +17,10 @@ export function ProductSpecs({ attributes, vertical }: { product: ProductRef; at
   return <ProductSpecsView attributes={attributes} vertical={vertical} />;
 }
 
-export function ReviewsSummary(props: { product: ProductRef }) {
-  void props;
-  return null;
+/** Estrellas junto al título: solo si la tienda tiene reseñas activas y hay alguna publicada. */
+export function ReviewsSummary({ stats }: { stats: { count: number; average: number } | null }) {
+  if (!stats?.count) return null;
+  return <ReviewsSummaryView count={stats.count} average={stats.average} />;
 }
 
 /** Solo para variantes agotadas (stock 0); las de stock ilimitado nunca se agotan. */

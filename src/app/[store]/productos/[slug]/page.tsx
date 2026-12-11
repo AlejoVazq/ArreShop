@@ -9,6 +9,9 @@ import { ProductBuy } from "@/components/store/product-buy";
 import { Gallery } from "@/components/store/gallery";
 import { AgeGate } from "@/components/store/age-gate";
 import { relatedProducts } from "@/lib/related";
+import { reviewStats } from "@/lib/reviews";
+import { ReviewsListView } from "@/components/store/reviews-summary";
+import { appUrl } from "@/lib/utils";
 import { ProductSpecs, RelatedProducts, ReviewsSummary, StockAlertForm } from "@/components/store/slots";
 import { wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
@@ -37,7 +40,11 @@ export default async function ProductPage({ params }: P) {
   const r = await load(store, slug);
   if (!r) notFound();
   const { s, p } = r;
-  const related = await relatedProducts(s.id, p.id, 4);
+  const [related, stats, reviews] = await Promise.all([
+    relatedProducts(s.id, p.id, 4),
+    s.reviewsEnabled ? reviewStats(p.id) : null,
+    s.reviewsEnabled ? db.review.findMany({ where: { productId: p.id, status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, take: 10 }) : [],
+  ]);
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
   const ref = { id: p.id, storeId: s.id };
   const adult = p.ageRestricted || !!p.category?.ageRestricted;
@@ -55,7 +62,7 @@ export default async function ProductPage({ params }: P) {
       </div>
       <div className="min-w-0">
         <h1 className="break-words text-[26px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[34px]">{p.name}</h1>
-        <ReviewsSummary product={ref} />
+        <ReviewsSummary stats={stats} />
         <ProductBuy
           storeSlug={s.slug}
           transferPct={transferPct}
@@ -102,7 +109,38 @@ export default async function ProductPage({ params }: P) {
         ) : null}
       </nav>
       {adult ? <AgeGate storeSlug={s.slug} backHref={`/${s.slug}/productos`}>{content}</AgeGate> : content}
+      {stats?.count ? <ReviewsListView count={stats.count} average={stats.average} reviews={reviews} /> : null}
+      {!adult ? (
+        <script
+          type="application/ld+json"
+          // JSON.stringify + reemplazo de "<" evita cerrar el <script> con datos del comercio.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(s.slug, p, stats)).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
       <RelatedProducts storeSlug={s.slug} products={related} transferPct={transferPct} />
     </div>
   );
+}
+
+function productJsonLd(
+  storeSlug: string,
+  p: { name: string; slug: string; description: string | null; price: number; images: { url: string }[]; variants: { stock: number | null; price: number | null }[] },
+  stats: { count: number; average: number } | null,
+) {
+  const inStock = p.variants.some((v) => v.stock === null || v.stock > 0);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    ...(p.description ? { description: p.description.slice(0, 500) } : {}),
+    ...(p.images.length ? { image: p.images.map((i) => (i.url.startsWith("http") ? i.url : appUrl(i.url))) } : {}),
+    offers: {
+      "@type": "Offer",
+      url: appUrl(`/${storeSlug}/productos/${p.slug}`),
+      priceCurrency: "ARS",
+      price: (Math.min(p.price, ...p.variants.map((v) => v.price ?? p.price)) / 100).toFixed(2),
+      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+    ...(stats?.count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: stats.average, reviewCount: stats.count, bestRating: 5, worstRating: 1 } } : {}),
+  };
 }

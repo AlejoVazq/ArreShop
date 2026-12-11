@@ -191,6 +191,9 @@ model Store {
   loyaltyAccounts           LoyaltyAccount[]
   loyaltyCodes              LoyaltyCode[]
   stockAlerts               StockAlert[]
+  reviewsEnabled            Boolean          @default(false)
+  reviewsAutoPublish        Boolean          @default(false)
+  reviews                   Review[]
 }
 
 model StoreVisit {
@@ -237,6 +240,7 @@ model Product {
   orderItems    OrderItem[]
   attributes    Json            @default("{}") // ficha del rubro (luz, riego…)
   ageRestricted Boolean         @default(false)
+  reviews       Review[]
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -368,15 +372,20 @@ model Order {
   amountReceived Int           @default(0)
   mpPreferenceId String?
 
-  notes          String? // nota interna
-  customerNote   String?
-  createdAt      DateTime     @default(now())
-  paidAt         DateTime?
-  items          OrderItem[]
-  events         OrderEvent[]
-  pointsRedeemed Int          @default(0)
-  pointsDiscount Int          @default(0)
-  referralCode   String?
+  notes             String? // nota interna
+  customerNote      String?
+  createdAt         DateTime     @default(now())
+  paidAt            DateTime?
+  items             OrderItem[]
+  events            OrderEvent[]
+  pointsRedeemed    Int          @default(0)
+  pointsDiscount    Int          @default(0)
+  referralCode      String?
+  deliveredAt       DateTime?
+  /// Link para opinar (uno por pedido) y cuándo se mandó el pedido de opinión
+  reviewToken       String?      @unique
+  reviewRequestedAt DateTime?
+  reviews           Review[]
 
   @@unique([storeId, number])
   @@index([storeId, status])
@@ -555,4 +564,30 @@ model StockAlert {
 
   @@unique([variantId, email])
   @@index([storeId, notifiedAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+/// Opinión de un comprador sobre un producto de su pedido (una por producto y pedido).
+model Review {
+  id         String       @id @default(cuid())
+  storeId    String
+  store      Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rating     Int
+  text       String?
+  authorName String
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@unique([orderId, productId])
+  @@index([productId, status])
+  @@index([storeId, status, createdAt])
 }
