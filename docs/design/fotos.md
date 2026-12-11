@@ -36,10 +36,10 @@ Fotos de uso comercial **sin atribución obligatoria** (CC0 o dominio público),
 | `vivero-canteros.jpg` | CC0 | rawpixel | National Park Service | https://www.rawpixel.com/image/8733874/photo-image-plants-tree-public-domain |
 | `vivero-plantas-en-venta.jpg` | CC0 | wordpress | Jade | https://wordpress.org/photos/photo/976ab549f0/ |
 | `vivero-plantines-bandeja.jpg` | CC0 | rawpixel | National Park Service | https://www.rawpixel.com/image/8733765/photo-image-plant-tree-public-domain |
-
-Cada foto se descargó el 2026-12-11 desde la URL de la columna Página. Antes de usar una en publicidad paga, conviene volver a mirar esa página.
 | `grow-bandeja-plantines-luz.jpg` | CC0 | rawpixel | U.S. Department of Agriculture | https://www.rawpixel.com/image/8732024/photo-image-plant-light-public-domain |
 | `grow-herramientas-poda.jpg` | CC0 | wordpress | Midhun P | https://wordpress.org/photos/photo/41466c42f4/ |
 | `grow-hoja.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6040004/photo-image-background-public-domain-leaf |
 | `grow-plantas-floracion.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5948180/free-public-domain-cc0-photo |
 | `grow-plantin-sustrato.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923166/photo-image-public-domain-plant-green |
+
+Cada foto se descargó el 2026-12-11 desde la URL de la columna Página. Antes de usar una en publicidad paga, conviene volver a mirar esa página.
