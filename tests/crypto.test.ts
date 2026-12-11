@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { decryptSecret, encryptSecret, readMaybeEncrypted } from "@/lib/crypto";
+import { decryptSecret, encryptSecret, readMaybeEncrypted, safeReadSecret } from "@/lib/crypto";
+import { vi } from "vitest";
 import { appSecretProblem } from "@/lib/domain/guards";
 
 const KEY = "una-clave-de-prueba-bien-larga-de-32-caracteres!";
@@ -32,6 +33,20 @@ describe("encryptSecret / decryptSecret", () => {
     expect(readMaybeEncrypted("APP_USR-viejo")).toBe("APP_USR-viejo");
     expect(readMaybeEncrypted(encryptSecret("nuevo"))).toBe("nuevo");
     expect(readMaybeEncrypted(null)).toBeNull();
+  });
+});
+
+describe("safeReadSecret", () => {
+  beforeEach(() => { process.env.APP_SECRET = KEY; });
+  it("devuelve null y registra el error si el secreto es ilegible", () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(safeReadSecret("v1:basura:x:y", "mp")).toBeNull();
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+  });
+  it("lee cifrados y planos", () => {
+    expect(safeReadSecret(encryptSecret("ok"), "mp")).toBe("ok");
+    expect(safeReadSecret("plano", "mp")).toBe("plano");
   });
 });
 

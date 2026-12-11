@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getMpPayment } from "@/lib/payments/mercadopago";
 import { markOrderPaid } from "@/lib/orders";
-import { readMaybeEncrypted } from "@/lib/crypto";
+import { safeReadSecret } from "@/lib/crypto";
 
 export async function POST(req: Request) {
   const url = new URL(req.url);
@@ -14,7 +14,9 @@ export async function POST(req: Request) {
   const store = await db.store.findUnique({ where: { id: storeId } });
   if (!store?.mpAccessToken) return NextResponse.json({ ok: true });
   // Nunca confiamos en el body: consultamos el pago a Mercado Pago con el token del comercio.
-  const p = await getMpPayment(readMaybeEncrypted(store.mpAccessToken)!, String(paymentId));
+  const mpToken = safeReadSecret(store.mpAccessToken, `mp webhook ${store.id}`);
+  if (!mpToken) return NextResponse.json({ ok: true });
+  const p = await getMpPayment(mpToken, String(paymentId));
   if (p?.status === "approved") {
     const order = await db.order.findFirst({ where: { id: p.external_reference, storeId } });
     if (order && Math.round(p.transaction_amount * 100) >= order.total) await markOrderPaid(order.id, "Mercado Pago");

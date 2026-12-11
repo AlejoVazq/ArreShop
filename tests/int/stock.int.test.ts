@@ -91,3 +91,23 @@ describe("setStockManually", () => {
     expect(await db.stockMovement.count()).toBe(0);
   });
 });
+
+describe("applyStockEdit", () => {
+  it("guardar sin tocar el stock no repone lo vendido mientras el form estaba abierto", async () => {
+    const { applyStockEdit } = await import("@/lib/stock");
+    const s = await makeStore();
+    const v = (await makeProduct(s.id, { stock: 5 })).variants[0];
+    await db.$transaction((tx) => applyStockChange(tx, { storeId: s.id, variantId: v.id, delta: -2, reason: "ONLINE_ORDER" }));
+    await applyStockEdit(s.id, v.id, { kind: "none" });
+    expect(await stockOf(v.id)).toBe(3);
+  });
+  it("un +2 en el form suma 2 sobre el stock actual", async () => {
+    const { applyStockEdit } = await import("@/lib/stock");
+    const s = await makeStore();
+    const v = (await makeProduct(s.id, { stock: 5 })).variants[0];
+    await db.$transaction((tx) => applyStockChange(tx, { storeId: s.id, variantId: v.id, delta: -2, reason: "ONLINE_ORDER" }));
+    await applyStockEdit(s.id, v.id, { kind: "delta", delta: 2 });
+    expect(await stockOf(v.id)).toBe(5);
+    expect(await db.stockMovement.count({ where: { variantId: v.id, reason: "MANUAL", delta: 2 } })).toBe(1);
+  });
+});

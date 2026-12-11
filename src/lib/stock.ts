@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma, StockReason } from "@prisma/client";
 import { db } from "./db";
+import type { StockEdit } from "./domain/stock-edit";
 
 export type StockChange = {
   storeId: string;
@@ -54,4 +55,13 @@ export async function setStockManually(storeId: string, variantId: string, newSt
     const res = await applyStockChange(tx, { storeId, variantId, delta, reason: "MANUAL", refId: userNote, allowNegative: true });
     if (!res.ok) throw new Error("No se pudo ajustar el stock");
   });
+}
+
+/** Aplica una edición del formulario de producto (ver domain/stock-edit). */
+export async function applyStockEdit(storeId: string, variantId: string, edit: StockEdit): Promise<void> {
+  if (edit.kind === "none") return;
+  if (edit.kind === "set") return setStockManually(storeId, variantId, edit.value, "Edición desde el panel");
+  await db.$transaction((tx) =>
+    applyStockChange(tx, { storeId, variantId, delta: edit.delta, reason: "MANUAL", refId: "Edición desde el panel", allowNegative: true }),
+  );
 }

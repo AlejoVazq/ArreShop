@@ -13,3 +13,16 @@ describe("placeOrder", () => {
     expect(await db.order.count({ where: { storeId: s.id } })).toBe(1);
   });
 });
+
+describe("placeOrder con Mercado Pago y token ilegible", () => {
+  it("rechaza antes de crear el pedido (un reintento no duplica pedidos)", async () => {
+    const { CheckoutError } = await import("@/lib/checkout");
+    const s = await makeStore({ mpEnabled: true, mpAccessToken: "v1:basura:corrupta:x" });
+    const p = await makeProduct(s.id, { stock: 3 });
+    const go = () => placeOrder(s.slug, { ...baseCheckout, items: [{ variantId: p.variants[0].id, qty: 1 }], paymentMethod: "MERCADOPAGO", shippingOptionId: "pickup" });
+    await expect(go()).rejects.toBeInstanceOf(CheckoutError);
+    await expect(go()).rejects.toBeInstanceOf(CheckoutError);
+    expect(await db.order.count({ where: { storeId: s.id } })).toBe(0);
+    expect((await db.variant.findUniqueOrThrow({ where: { id: p.variants[0].id } })).stock).toBe(3);
+  });
+});

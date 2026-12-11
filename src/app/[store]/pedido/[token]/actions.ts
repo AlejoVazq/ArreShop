@@ -6,7 +6,7 @@ import { applyCvuCredit, getCvuProvider, simulationAllowed } from "@/lib/payment
 import { addEvent } from "@/lib/orders";
 import { createMpPreference } from "@/lib/payments/mercadopago";
 import { token } from "@/lib/token";
-import { readMaybeEncrypted } from "@/lib/crypto";
+import { safeReadSecret } from "@/lib/crypto";
 
 /** Solo en modo demostración: simula que el cliente transfirió al CVU del pedido. */
 export async function simulateCvuTransferAction(fd: FormData) {
@@ -21,8 +21,10 @@ export async function payWithMpAction(fd: FormData) {
   const t = String(fd.get("token"));
   const o = await db.order.findUnique({ where: { publicToken: t }, include: { store: true } });
   if (!o || o.paymentStatus === "APPROVED" || !o.store.mpAccessToken) return;
+  const mpToken = safeReadSecret(o.store.mpAccessToken, `mp pedido ${o.id}`);
+  if (!mpToken) return;
   const pref = await createMpPreference({
-    accessToken: readMaybeEncrypted(o.store.mpAccessToken)!, orderId: o.id, storeId: o.storeId, storeSlug: o.store.slug, publicToken: o.publicToken,
+    accessToken: mpToken, orderId: o.id, storeId: o.storeId, storeSlug: o.store.slug, publicToken: o.publicToken,
     title: `${o.store.name} · Pedido #${o.number}`, total: o.total, payerEmail: o.contactEmail,
   });
   if (pref) redirect(pref.initPoint);

@@ -78,6 +78,12 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   const method = input.paymentMethod as PaymentMethod;
   const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store.slug), CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
   if (!enabled[method]) throw new CheckoutError("Ese medio de pago no está disponible");
+  // Se descifra antes de crear el pedido: si la credencial no se puede leer, no queda un pedido a medias.
+  let mpToken: string | null = null;
+  if (method === "MERCADOPAGO") {
+    try { mpToken = readMaybeEncrypted(store.mpAccessToken); } catch (e) { console.error("[mp] token ilegible", store.id, e); }
+    if (!mpToken) throw new CheckoutError("Mercado Pago no está disponible en este momento. Elegí otro medio de pago.");
+  }
 
   const isTransfer = method === "TRANSFER" || method === "CVU";
   const totals = computeTotals({
@@ -139,9 +145,9 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
       await addEvent(order.id, "payment", "No se pudo generar el CVU; el cliente puede reintentar desde su pedido").catch(() => {});
     }
   }
-  if (method === "MERCADOPAGO" && store.mpAccessToken) {
+  if (method === "MERCADOPAGO" && mpToken) {
     const pref = await createMpPreference({
-      accessToken: readMaybeEncrypted(store.mpAccessToken)!, orderId: order.id, storeId: store.id, storeSlug: store.slug, publicToken: order.publicToken,
+      accessToken: mpToken, orderId: order.id, storeId: store.id, storeSlug: store.slug, publicToken: order.publicToken,
       title: `${store.name} · Pedido #${order.number}`, total: order.total, payerEmail: order.contactEmail,
     });
     if (pref) {

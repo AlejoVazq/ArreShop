@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { setStockManually } from "@/lib/stock";
+import { applyStockEdit } from "@/lib/stock";
+import { stockEdit } from "@/lib/domain/stock-edit";
 import { requireStore } from "@/lib/auth";
 import { uniqueProductSlug } from "@/lib/store-setup";
 import type { ActionResult } from "@/components/ui/action-form";
@@ -13,6 +14,8 @@ const variantSchema = z.object({
   optionValues: z.array(z.string()),
   price: z.number().int().nonnegative().nullable(),
   stock: z.number().int().nonnegative().nullable(),
+  /** Stock que el comercio vio al abrir el formulario (para calcular la diferencia). */
+  stockOriginal: z.number().int().nullable().optional(),
   sku: z.string().nullable(),
 });
 const schema = z.object({
@@ -78,7 +81,7 @@ export async function saveProductAction(_: ActionResult, fd: FormData): Promise<
     ]);
     // El stock de variantes existentes pasa por el libro de movimientos (queda registrado el ajuste manual).
     for (const v of p.variants)
-      if (v.id && existing.variants.some((ev) => ev.id === v.id)) await setStockManually(store.id, v.id, v.stock, "Edición desde el panel");
+      if (v.id && existing.variants.some((ev) => ev.id === v.id)) await applyStockEdit(store.id, v.id, stockEdit(v.stockOriginal, v.stock));
   } else {
     const created = await db.product.create({
       data: {

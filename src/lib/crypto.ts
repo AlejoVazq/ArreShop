@@ -40,3 +40,13 @@ export function readMaybeEncrypted(v: string | null | undefined): string | null 
   if (!v) return null;
   return v.startsWith("v1:") ? decryptSecret(v) : v;
 }
+
+/** Como readMaybeEncrypted, pero nunca tira: si no se puede leer, deja registro y devuelve null. */
+export function safeReadSecret(v: string | null | undefined, context: string): string | null {
+  try {
+    return readMaybeEncrypted(v);
+  } catch (e) {
+    console.error(`[secret] no se pudo leer la credencial (${context})`, e instanceof Error ? e.message : e);
+    return null;
+  }
+}

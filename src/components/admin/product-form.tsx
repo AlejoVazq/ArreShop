@@ -7,7 +7,7 @@ import type { ActionResult } from "@/components/ui/action-form";
 import { centsToInput, parseARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
 
-type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string };
+type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string; stockOriginal?: number | null };
 type Option = { name: string; values: string[] };
 export type ProductFormInitial = {
   id?: string;
@@ -50,7 +50,7 @@ export function ProductForm({
   const [hasVariants, setHasVariants] = useState(initial.options.length > 0);
   const [options, setOptions] = useState<Option[]>(initial.options.length ? initial.options : [{ name: "Talle", values: [] }]);
   const [variants, setVariants] = useState<Variant[]>(
-    initial.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: centsToInput(v.price), stock: v.stock === null ? "" : String(v.stock), sku: v.sku ?? "" })),
+    initial.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: centsToInput(v.price), stock: v.stock === null ? "" : String(v.stock), sku: v.sku ?? "", stockOriginal: v.stock })),
   );
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -107,6 +107,7 @@ export function ProductForm({
       optionValues: r.optionValues,
       price: parseARS(r.price),
       stock: r.stock.trim() === "" ? null : Math.max(0, parseInt(r.stock, 10) || 0),
+      stockOriginal: r.stockOriginal,
       sku: r.sku.trim() || null,
     })),
   });
