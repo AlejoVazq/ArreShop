@@ -171,20 +171,22 @@ model Store {
   orderCounter   Int      @default(1000)
   createdAt      DateTime @default(now())
 
-  subscription   Subscription?
-  categories     Category[]
-  products       Product[]
-  orders         Order[]
-  customers      Customer[]
-  coupons        Coupon[]
-  shippingZones  ShippingZone[]
-  pages          StorePage[]
-  visits         StoreVisit[]
-  stockMovements StockMovement[]
-  vertical       String? // rubro (src/lib/verticals); null = general
-  isDemo         Boolean         @default(false)
-  demoNote       String? // para qué reunión es la demo
-  carts          Cart[]
+  subscription              Subscription?
+  categories                Category[]
+  products                  Product[]
+  orders                    Order[]
+  customers                 Customer[]
+  coupons                   Coupon[]
+  shippingZones             ShippingZone[]
+  pages                     StorePage[]
+  visits                    StoreVisit[]
+  stockMovements            StockMovement[]
+  vertical                  String? // rubro (src/lib/verticals); null = general
+  isDemo                    Boolean         @default(false)
+  demoNote                  String? // para qué reunión es la demo
+  carts                     Cart[]
+  cartRecoveryEnabled       Boolean         @default(false)
+  cartRecoveryCouponPercent Int             @default(0)
 }
 
 model StoreVisit {
@@ -467,6 +469,8 @@ model Cart {
   lastActivityAt DateTime   @default(now())
   remindersSent  Int        @default(0)
   recoveryCoupon String?
+  /// Se abrió el link de recuperación (para la métrica de recuperados aunque después pase a CONVERTED)
+  recoveredAt    DateTime?
   orderId        String?    @unique
   createdAt      DateTime   @default(now())
 

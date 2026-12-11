@@ -1,9 +1,10 @@
 import "server-only";
+import { abandonedCartsJob } from "./abandoned-carts";
 
 export type Job = { name: string; run: (now: Date) => Promise<{ processed: number }> };
 
 /** Tareas periódicas. Las dispara POST /api/cron/run (cada 10 minutos en producción). Cada una tiene que ser idempotente. */
-export const JOBS: Job[] = [];
+export const JOBS: Job[] = [abandonedCartsJob];
 
 export type JobResult = { name: string; processed: number; error?: string };
 

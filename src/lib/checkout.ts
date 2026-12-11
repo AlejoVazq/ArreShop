@@ -138,7 +138,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
       if (!r.ok) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
     }
     if (input.cartToken)
-      await tx.cart.updateMany({ where: { token: input.cartToken, storeId: store.id, status: { in: ["ACTIVE", "RECOVERED"] } }, data: { status: "CONVERTED", orderId: created.id } });
+      await tx.cart.updateMany({ where: { token: input.cartToken, storeId: store.id, status: { in: ["ACTIVE", "RECOVERED"] } }, data: { status: "CONVERTED", orderId: created.id, lastActivityAt: new Date() } });
     return created;
   });
 

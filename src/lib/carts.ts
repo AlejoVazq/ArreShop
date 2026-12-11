@@ -65,5 +65,5 @@ export async function restoreCart(storeSlug: string, token: string): Promise<{ l
 
 /** Marca el carrito como recuperado (vino por el link) si sigue activo. */
 export async function markCartRecovered(storeId: string, token: string) {
-  await db.cart.updateMany({ where: { token, storeId, status: "ACTIVE" }, data: { status: "RECOVERED", lastActivityAt: new Date() } });
+  await db.cart.updateMany({ where: { token, storeId, status: "ACTIVE" }, data: { status: "RECOVERED", recoveredAt: new Date(), lastActivityAt: new Date() } });
 }
