@@ -17,7 +17,12 @@ type Ctx = {
   /** Cajón lateral del carrito: se abre al agregar y desde el ícono del header. */
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
+  /** Identifica este carrito en el servidor (borrador del checkout y link de recuperación). Cambia al confirmar un pedido. */
+  cartToken: string;
+  setCartToken: (t: string) => void;
 };
+
+const newToken = () => crypto.randomUUID().replace(/-/g, "");
 
 const CartCtx = createContext<Ctx | null>(null);
 
@@ -27,6 +32,18 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
   const [ready, setReady] = useState(false);
   const [lastAdded, setLastAdded] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const tokenKey = `mt_cart_token_${storeSlug}`;
+  const [cartToken, setCartTokenState] = useState("");
+  const setCartToken = useCallback((t: string) => {
+    setCartTokenState(t);
+    try { localStorage.setItem(tokenKey, t); } catch {}
+  }, [tokenKey]);
+  useEffect(() => {
+    let t = "";
+    try { t = localStorage.getItem(tokenKey) ?? ""; } catch {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(t)) t = newToken();
+    setCartToken(t);
+  }, [tokenKey, setCartToken]);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -49,12 +66,13 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
   }, []);
   const setQty = useCallback((id: string, q: number) => setLines((p) => p.map((l) => (l.variantId === id ? { ...l, qty: clamp(q, l.maxStock) } : l))), []);
   const remove = useCallback((id: string) => setLines((p) => p.filter((l) => l.variantId !== id)), []);
-  const clear = useCallback(() => setLines([]), []);
+  // Vaciar después de comprar: el próximo carrito es otro (el anterior quedó convertido en pedido).
+  const clear = useCallback(() => { setLines([]); setCartToken(newToken()); }, [setCartToken]);
   const replace = useCallback((l: CartLine[]) => setLines(l), []);
 
   const value = useMemo(
-    () => ({ lines, count: lines.reduce((s, l) => s + l.qty, 0), subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0), add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen, setDrawerOpen }),
-    [lines, add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen],
+    () => ({ lines, count: lines.reduce((s, l) => s + l.qty, 0), subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0), add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen, setDrawerOpen, cartToken, setCartToken }),
+    [lines, add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen, cartToken, setCartToken],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

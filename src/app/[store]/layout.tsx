@@ -7,6 +7,10 @@ import { CartProvider } from "@/components/store/cart";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
+import { StoreAgeGate } from "@/components/store/store-age-gate";
+import { adultConfirmed } from "@/lib/adult-consent-server";
+import { RefCapture } from "@/components/store/ref-capture";
+import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
 import { contrastText } from "@/lib/color";
 import { isReservedSlug } from "@/lib/domain/slug";
@@ -45,6 +49,15 @@ export default async function StoreLayout({ params, children }: P & { children: 
     );
 
   const wa = waLink(s.whatsapp, `Hola ${s.name}! Vengo de la tienda online.`);
+  const header = (
+    <Suspense fallback={<div className="h-16 border-b border-t-line" />}>
+      <StoreHeader
+        slug={s.slug} name={s.name} logoUrl={s.logoUrl}
+        categories={s.categories.map((c) => ({ name: c.name, slug: c.slug, sectionId: c.sectionId }))}
+        sections={s.sections.map((x) => ({ id: x.id, name: x.name, slug: x.slug, ageRestricted: x.ageRestricted }))}
+      />
+    </Suspense>
+  );
   const place = [s.address, s.city].filter(Boolean).join(", ");
   const contact = [
     s.whatsapp ? { label: "WhatsApp", value: s.whatsapp, href: wa } : null,
@@ -63,10 +76,16 @@ export default async function StoreLayout({ params, children }: P & { children: 
         {s.announcement ? (
           <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}
-        <Suspense fallback={<div className="h-16 border-b border-t-line" />}>
-          <StoreHeader slug={s.slug} name={s.name} logoUrl={s.logoUrl} categories={s.categories.map((c) => ({ name: c.name, slug: c.slug }))} />
-        </Suspense>
-        <main className="flex-1">{children}</main>
+        {s.adultOnly && !(await adultConfirmed(s.slug)) ? (
+          <main className="flex-1">
+            <StoreAgeGate storeSlug={s.slug} name={s.name} logoUrl={s.logoUrl} />
+          </main>
+        ) : (
+          <>
+            {header}
+            <main className="flex-1">{children}</main>
+          </>
+        )}
         <footer className="mt-20 border-t border-t-line bg-t-soft">
           <div className={cn(wrap, "grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4")}>
             <div className="lg:col-span-2">
@@ -91,6 +110,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
             ) : null}
             <FooterCol title="La tienda">
               <li><Link href={`/${s.slug}/productos`} className="hover:underline">Todos los productos</Link></li>
+              {loyaltyConfig(s.loyalty).enabled ? <li><Link href={`/${s.slug}/puntos`} className="hover:underline">Mis puntos</Link></li> : null}
               {s.pages.map((p) => (
                 <li key={p.slug}><Link href={`/${s.slug}/p/${p.slug}`} className="hover:underline">{p.title}</Link></li>
               ))}
@@ -101,6 +121,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
           </div>
         </footer>
         <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} />
+        <RefCapture slug={s.slug} />
         {wa ? <WhatsAppButton href={wa} /> : null}
       </div>
     </CartProvider>

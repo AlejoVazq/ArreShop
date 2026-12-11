@@ -171,19 +171,46 @@ model Store {
   orderCounter   Int      @default(1000)
   createdAt      DateTime @default(now())
 
-  subscription   Subscription?
-  categories     Category[]
-  products       Product[]
-  orders         Order[]
-  customers      Customer[]
-  coupons        Coupon[]
-  shippingZones  ShippingZone[]
-  pages          StorePage[]
-  visits         StoreVisit[]
-  stockMovements StockMovement[]
-  vertical       String? // rubro (src/lib/verticals); null = general
-  isDemo         Boolean         @default(false)
-  demoNote       String? // para qué reunión es la demo
+  subscription              Subscription?
+  categories                Category[]
+  products                  Product[]
+  orders                    Order[]
+  customers                 Customer[]
+  coupons                   Coupon[]
+  shippingZones             ShippingZone[]
+  pages                     StorePage[]
+  visits                    StoreVisit[]
+  stockMovements            StockMovement[]
+  vertical                  String? // rubro (src/lib/verticals); null = general
+  isDemo                    Boolean          @default(false)
+  demoNote                  String? // para qué reunión es la demo
+  carts                     Cart[]
+  cartRecoveryEnabled       Boolean          @default(false)
+  cartRecoveryCouponPercent Int              @default(0)
+  loyalty                   Json?
+  loyaltyAccounts           LoyaltyAccount[]
+  loyaltyCodes              LoyaltyCode[]
+  stockAlerts               StockAlert[]
+  reviewsEnabled            Boolean          @default(false)
+  reviewsAutoPublish        Boolean          @default(false)
+  reviews                   Review[]
+  adultOnly                 Boolean          @default(false) // pide +18 antes de mostrar cualquier página de la tienda
+  sections                  Section[]
+}
+
+/** Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene. */
+model Section {
+  id            String     @id @default(cuid())
+  storeId       String
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  description   String?
+  sortOrder     Int        @default(0)
+  ageRestricted Boolean    @default(false)
+  categories    Category[]
+
+  @@unique([storeId, slug])
 }
 
 model StoreVisit {
@@ -205,8 +232,11 @@ model Category {
   sortOrder     Int       @default(0)
   products      Product[]
   ageRestricted Boolean   @default(false)
+  sectionId     String?
+  section       Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, slug])
+  @@index([sectionId])
 }
 
 model Product {
@@ -230,6 +260,9 @@ model Product {
   orderItems    OrderItem[]
   attributes    Json            @default("{}") // ficha del rubro (luz, riego…)
   ageRestricted Boolean         @default(false)
+  reviews       Review[]
+  kind          ProductKind     @default(SIMPLE)
+  bundleItems   BundleItem[]    @relation("BundleItems")
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -265,19 +298,22 @@ model Variant {
   orderItems     OrderItem[]
   stockMovements StockMovement[]
   barcode        String?
+  stockAlerts    StockAlert[]
+  inBundles      BundleItem[]
 
   @@index([barcode])
 }
 
 model Customer {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   storeId   String
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name      String
   email     String
   phone     String?
-  createdAt DateTime @default(now())
+  createdAt DateTime        @default(now())
   orders    Order[]
+  loyalty   LoyaltyAccount?
 
   @@unique([storeId, email])
 }
@@ -359,12 +395,20 @@ model Order {
   amountReceived Int           @default(0)
   mpPreferenceId String?
 
-  notes        String? // nota interna
-  customerNote String?
-  createdAt    DateTime     @default(now())
-  paidAt       DateTime?
-  items        OrderItem[]
-  events       OrderEvent[]
+  notes             String? // nota interna
+  customerNote      String?
+  createdAt         DateTime     @default(now())
+  paidAt            DateTime?
+  items             OrderItem[]
+  events            OrderEvent[]
+  pointsRedeemed    Int          @default(0)
+  pointsDiscount    Int          @default(0)
+  referralCode      String?
+  deliveredAt       DateTime?
+  /// Link para opinar (uno por pedido) y cuándo se mandó el pedido de opinión
+  reviewToken       String?      @unique
+  reviewRequestedAt DateTime?
+  reviews           Review[]
 
   @@unique([storeId, number])
   @@index([storeId, status])
@@ -442,4 +486,149 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([storeId])
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  RECOVERED
+  EXPIRED
+}
+
+/// Carrito guardado al empezar el checkout (para recuperar carritos abandonados).
+model Cart {
+  id             String     @id @default(cuid())
+  storeId        String
+  store          Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  token          String     @unique
+  items          Json // {variantId, qty}[]
+  email          String?
+  phone          String?
+  name           String?
+  subtotal       Int        @default(0)
+  status         CartStatus @default(ACTIVE)
+  lastActivityAt DateTime   @default(now())
+  remindersSent  Int        @default(0)
+  recoveryCoupon String?
+  /// Se abrió el link de recuperación (para la métrica de recuperados aunque después pase a CONVERTED)
+  recoveredAt    DateTime?
+  orderId        String?    @unique
+  createdAt      DateTime   @default(now())
+
+  @@index([storeId, status, lastActivityAt])
+}
+
+enum LoyaltyEntryType {
+  EARN
+  REDEEM
+  EXPIRE
+  ADJUST
+  REFERRAL
+  REVERSAL
+}
+
+/// Cuenta de puntos de un cliente (uno por cliente de la tienda).
+model LoyaltyAccount {
+  id           String         @id @default(cuid())
+  storeId      String
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customerId   String         @unique
+  customer     Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  balance      Int            @default(0)
+  referralCode String         @unique
+  referredById String?
+  createdAt    DateTime       @default(now())
+  entries      LoyaltyEntry[]
+
+  @@index([storeId, balance])
+}
+
+model LoyaltyEntry {
+  id        String           @id @default(cuid())
+  accountId String
+  account   LoyaltyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  delta     Int
+  type      LoyaltyEntryType
+  orderId   String?
+  posSaleId String?
+  note      String?
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([orderId])
+}
+
+/// Código de 6 dígitos por email para consultar o usar los puntos (se guarda el hash).
+model LoyaltyCode {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([storeId, email])
+}
+
+/// "Avisame cuando haya stock": un email por variante.
+model StockAlert {
+  id         String    @id @default(cuid())
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, email])
+  @@index([storeId, notifiedAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+/// Opinión de un comprador sobre un producto de su pedido (una por producto y pedido).
+model Review {
+  id         String       @id @default(cuid())
+  storeId    String
+  store      Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rating     Int
+  text       String?
+  authorName String
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@unique([orderId, productId])
+  @@index([productId, status])
+  @@index([storeId, status, createdAt])
+}
+
+enum ProductKind {
+  SIMPLE
+  BUNDLE
+}
+
+/// Componente de un combo: una variante de otro producto y cuántas unidades lleva.
+model BundleItem {
+  id        String  @id @default(cuid())
+  bundleId  String
+  bundle    Product @relation("BundleItems", fields: [bundleId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  qty       Int
+
+  @@unique([bundleId, variantId])
+  @@index([variantId])
 }

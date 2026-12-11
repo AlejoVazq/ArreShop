@@ -14,7 +14,7 @@ const FONTS = [
 
 export function DesignFields(props: {
   name: string; color: string; font: string; logoUrl: string | null; bannerUrl: string | null;
-  announcement: string | null; bannerTitle: string | null; bannerText: string | null;
+  announcement: string | null; bannerTitle: string | null; bannerText: string | null; adultOnly: boolean;
 }) {
   const [color, setColor] = useState(props.color);
   const [font, setFont] = useState(props.font);
@@ -82,6 +82,13 @@ export function DesignFields(props: {
           <Field label="Barra de anuncios (opcional)" htmlFor="announcement" hint="Aparece arriba de todo. Ej: “Envío gratis en el centro desde $30.000”">
             <Input id="announcement" name="announcement" value={ann} onChange={(e) => setAnn(e.target.value)} />
           </Field>
+          <label className="flex cursor-pointer items-start gap-3 rounded-[6px] border border-filete p-3.5 hover:border-filete-fuerte">
+            <input type="checkbox" name="adultOnly" defaultChecked={props.adultOnly} className="mt-1 h-4 w-4 accent-[var(--color-verde)]" />
+            <span>
+              <span className="block text-[14.5px] font-semibold">Pedir +18 al entrar a la tienda</span>
+              <span className="block text-[13.5px] text-tinta-2">Antes de ver cualquier página, el cliente confirma que es mayor de edad.</span>
+            </span>
+          </label>
         </section>
       </div>
 

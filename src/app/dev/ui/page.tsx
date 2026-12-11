@@ -62,7 +62,7 @@ export default function DevUiPage() {
               </Select>
             </Field>
             <Field label="Deshabilitado" htmlFor="f5">
-              <Input id="f5" disabled defaultValue="mitienda.ar/vivero" />
+              <Input id="f5" disabled defaultValue="arreshop.ar/vivero" />
             </Field>
             <Field label="Descripción" htmlFor="f6">
               <Textarea id="f6" placeholder="Contá cómo cuidarla" />

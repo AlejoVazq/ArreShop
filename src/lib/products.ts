@@ -31,6 +31,9 @@ const schema = z.object({
   /** Ficha del rubro. "" = sacar ese dato. */
   attributes: z.record(z.string(), z.union([z.string(), z.boolean()])).default({}),
   ageRestricted: z.boolean().default(false),
+  /** Combo: se vende como un producto y descuenta el stock de sus componentes. */
+  kind: z.enum(["SIMPLE", "BUNDLE"]).default("SIMPLE"),
+  bundleItems: z.array(z.object({ variantId: z.string().min(1), qty: z.number().int().min(1, "Cada producto del combo lleva al menos 1 unidad").max(99) })).max(20).default([]),
 });
 export type ProductPayload = z.input<typeof schema>;
 export type SaveResult = { error: string } | { productId: string };
@@ -66,6 +69,17 @@ async function barcodeConflict(storeId: string, productId: string | null, codes:
   return hit ? `Ese código ya lo usa ${hit.product.name}` : null;
 }
 
+/** Componentes de un combo: variantes de productos simples de la misma tienda, sin repetir. */
+async function validBundle(storeId: string, productId: string | null, raw: { variantId: string; qty: number }[]): Promise<{ error: string } | { items: { variantId: string; qty: number }[] }> {
+  if (!raw.length) return { error: "Elegí al menos un producto para el combo" };
+  const merged = new Map<string, number>();
+  for (const i of raw) merged.set(i.variantId, Math.min(99, (merged.get(i.variantId) ?? 0) + i.qty));
+  const found = await db.variant.findMany({ where: { id: { in: [...merged.keys()] }, product: { storeId } }, select: { id: true, productId: true, product: { select: { kind: true } } } });
+  if (found.length !== merged.size) return { error: "Algún producto del combo ya no existe" };
+  if (found.some((v) => v.product.kind === "BUNDLE" || v.productId === productId)) return { error: "Un combo no puede incluir otro combo" };
+  return { items: [...merged].map(([variantId, qty]) => ({ variantId, qty })) };
+}
+
 /** Alta o edición de un producto de la tienda. La action del panel solo agrega sesión, revalidación y redirect. */
 export async function saveProduct(store: StoreRef, id: string | null, raw: unknown): Promise<SaveResult> {
   const parsed = schema.safeParse(raw);
@@ -82,6 +96,16 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
   const existing = id ? await db.product.findFirst({ where: { id, storeId: store.id }, include: { variants: true } }) : null;
   if (id && !existing) return { error: "El producto no existe" };
 
+  let bundleItems: { variantId: string; qty: number }[] = [];
+  if (p.kind === "BUNDLE") {
+    const b = await validBundle(store.id, id, p.bundleItems);
+    if ("error" in b) return b;
+    bundleItems = b.items;
+    // Un combo es una sola "variante" sin stock propio: su disponibilidad sale de los componentes.
+    p.options = [];
+    p.variants = [{ ...p.variants[0], optionValues: [], stock: null, stockOriginal: null }];
+  }
+
   const attrs = mergeAttributes(store, p.attributes, existing?.attributes);
   if ("error" in attrs) return attrs;
   const conflict = await barcodeConflict(store.id, id, p.variants.map((v) => v.barcode).filter((c): c is string => !!c));
@@ -96,10 +120,12 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
         where: { id },
         data: {
           name: p.name, description: p.description, price: p.price, comparePrice: p.comparePrice, categoryId: p.categoryId,
-          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted,
+          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted, kind: p.kind,
           slug: existing.name === p.name ? existing.slug : await uniqueProductSlug(store.id, p.name, id),
         },
       }),
+      db.bundleItem.deleteMany({ where: { bundleId: id } }),
+      db.bundleItem.createMany({ data: bundleItems.map((b) => ({ bundleId: id, ...b })) }),
       db.productImage.deleteMany({ where: { productId: id } }),
       db.productImage.createMany({ data: p.images.map((url, i) => ({ productId: id, url, sortOrder: i })) }),
       db.productOption.deleteMany({ where: { productId: id } }),
@@ -120,10 +146,22 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
     data: {
       storeId: store.id, name: p.name, slug: await uniqueProductSlug(store.id, p.name), description: p.description, price: p.price,
       comparePrice: p.comparePrice, categoryId: p.categoryId, published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted,
+      kind: p.kind, bundleItems: { create: bundleItems },
       images: { create: p.images.map((url, i) => ({ url, sortOrder: i })) },
       options: { create: p.options.map((o, i) => ({ name: o.name, values: o.values, sortOrder: i })) },
       variants: { create: p.variants.map((v) => ({ optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode ?? null })) },
     },
   });
   return { productId: created.id };
+}
+
+/** Variantes de productos simples de la tienda, para elegir los componentes de un combo. */
+export async function bundleOptionsFor(storeId: string, excludeProductId?: string) {
+  const vs = await db.variant.findMany({
+    where: { product: { storeId, kind: "SIMPLE", ...(excludeProductId ? { id: { not: excludeProductId } } : {}) } },
+    select: { id: true, title: true, price: true, stock: true, product: { select: { name: true, price: true } } },
+    orderBy: [{ product: { name: "asc" } }, { title: "asc" }],
+    take: 1000,
+  });
+  return vs.map((v) => ({ variantId: v.id, label: v.product.name + (v.title ? ` (${v.title})` : ""), price: v.price ?? v.product.price, stock: v.stock }));
 }

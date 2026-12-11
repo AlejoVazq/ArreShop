@@ -1,4 +1,4 @@
-import type { Vertical } from "./verticals";
+import type { AttributeField, Vertical } from "./verticals";
 
 export type ActiveFilter = { key: string; value: string | boolean };
 
@@ -13,4 +13,14 @@ export function activeFilters(v: Vertical, sp: Record<string, string | string[] 
     if (f.type === "boolean" && raw === "si") out.push({ key: f.key, value: true });
   }
   return out;
+}
+
+/**
+ * Filtros que tiene sentido mostrar: los que usa algún producto de la vista, más los que ya están activos
+ * (para poder sacarlos aunque no haya resultados). En "Grow" no aparecen luz, riego ni ubicación.
+ */
+export function relevantFilterFields(fields: AttributeField[], products: { attributes: unknown }[], active: ActiveFilter[]): AttributeField[] {
+  return fields.filter(
+    (f) => active.some((a) => a.key === f.key) || products.some((p) => !!p.attributes && typeof p.attributes === "object" && f.key in (p.attributes as object)),
+  );
 }

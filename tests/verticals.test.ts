@@ -4,6 +4,17 @@ import { attributesSchema, getVertical, listVerticals } from "@/lib/verticals";
 describe("registro de rubros", () => {
   for (const v of listVerticals()) {
     describe(v.id, () => {
+      it("toda category.section existe en sections y no hay slugs de sección repetidos", () => {
+        const slugs = (v.sections ?? []).map((x) => x.slug);
+        expect(new Set(slugs).size).toBe(slugs.length);
+        for (const c of v.categories) if (c.section) expect(slugs, c.name).toContain(c.section);
+      });
+      it("todo combo de ejemplo apunta a muestras y categoría válidas", () => {
+        for (const b of v.sampleBundles ?? []) {
+          expect(v.categories[b.cat], b.name).toBeDefined();
+          for (const it of b.items) expect(v.samples[it.sample], `${b.name}: ${it.sample}`).toBeDefined();
+        }
+      });
       it("todo sample.cat es un índice válido de categoría", () => {
         for (const s of v.samples) expect(v.categories[s.cat], s.name).toBeDefined();
       });
@@ -18,6 +29,41 @@ describe("registro de rubros", () => {
       });
     });
   }
+
+  it("growshop: tienda +18, ~30 productos, 2 combos y sin semillas", () => {
+    const g = getVertical("growshop");
+    expect(g.id).toBe("growshop");
+    expect(g.features.adultOnly).toBe(true);
+    expect(g.samples.length).toBeGreaterThanOrEqual(28);
+    expect(g.samples.length).toBeLessThanOrEqual(34);
+    expect(g.sampleBundles?.length).toBe(2);
+    for (const x of [...g.samples, ...(g.sampleBundles ?? [])]) expect(`${x.name} ${x.desc}`, x.name).not.toMatch(/semilla/i);
+    expect(g.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
+  });
+
+  it("vivero-growshop: lo que sirve para jardinería va en Vivero; lo propio de grow, en Grow +18", () => {
+    const v = getVertical("vivero-growshop");
+    expect(v.sections?.map((x) => x.slug)).toEqual(["vivero", "grow"]);
+    expect(v.sections?.find((x) => x.slug === "grow")?.ageRestricted).toBe(true);
+    for (const c of v.categories) expect(c.section, c.name).toBeDefined();
+    const sectionOf = (name: string) => {
+      const p = v.samples.find((x) => x.name === name);
+      expect(p, name).toBeDefined();
+      return v.categories[p!.cat].section;
+    };
+    for (const n of ["Top Crop Veg 250 ml", "Top Crop Candy 250 ml", "Fertilizante líquido para floración 1 L", "Medidor de pH digital", "Termohigrómetro digital"])
+      expect(sectionOf(n), n).toBe("vivero");
+    for (const n of ["Carpa indoor 80×80×160 cm", "Panel LED de cultivo 100 W", "Kit hidropónico para lechugas", "Timer analógico", "Extractor de aire 4\" (100 mm)", "Ventilador clip 15 cm", "Picador de aluminio 4 partes", "Librillo de papel de armar x 50", "Frasco hermético de vidrio 500 ml"])
+      expect(sectionOf(n), n).toBe("grow");
+    expect(v.categories.filter((c) => c.section === "vivero").map((c) => c.name)).toEqual(expect.arrayContaining(["Fertilizantes", "Medición"]));
+    expect(v.samples.some((x) => /esqueje de potus/i.test(x.name))).toBe(true);
+  });
+
+  it("los fertilizantes no usan fotos de plantas de cannabis (no muestran el producto y en Vivero no hay aviso +18)", () => {
+    for (const id of ["growshop", "vivero-growshop"])
+      for (const p of getVertical(id).samples.filter((x) => /top crop/i.test(x.name)))
+        expect(p.image ?? "", `${id}: ${p.name}`).not.toMatch(/grow-plantas-floracion|grow-hoja/);
+  });
 
   it("un rubro desconocido o vacío cae en general", () => {
     expect(getVertical("nope").id).toBe("general");
@@ -53,14 +99,14 @@ describe("rubro vivero y growshop", () => {
     expect(v.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
     expect(v.attributeFields.map((f) => f.key)).toEqual(["luz", "riego", "ubicacion", "mascotas", "tamano", "maceta", "contenido"]);
   });
-  it("tiene 24 muestras, al menos 2 por categoría", () => {
-    expect(v.samples).toHaveLength(24);
+  it("tiene 33 muestras, al menos 2 por categoría", () => {
+    expect(v.samples).toHaveLength(33);
     v.categories.forEach((_, i) => expect(v.samples.filter((s) => s.cat === i).length, v.categories[i].name).toBeGreaterThanOrEqual(2));
   });
   it("todos los códigos de barras son únicos, de 13 dígitos e internos (200…)", () => {
     const codes = v.samples.map((s) => s.barcode);
     codes.forEach((c) => expect(c).toMatch(/^200\d{10}$/));
-    expect(new Set(codes).size).toBe(24);
+    expect(new Set(codes).size).toBe(33);
   });
   it("una muestra tiene variantes de maceta N°12 / N°16 / N°20", () => {
     expect(v.samples.some((s) => s.options?.some((o) => o.values.join() === "N°12,N°16,N°20"))).toBe(true);

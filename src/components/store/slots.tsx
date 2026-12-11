@@ -3,11 +3,13 @@
  *  - ProductSpecs     → P2 (ficha del rubro: cuidados de la planta, talles, etc.)
  *  - ReviewsSummary   → P3 (reseñas)
  *  - StockAlertForm   → P3 (avisame cuando entre)
- *  - RelatedProducts  → P3 la reemplaza por recomendaciones; hasta entonces muestra la misma categoría.
+ *  - RelatedProducts  → recibe las recomendaciones de relatedProducts (misma categoría, comprados juntos, destacados).
  * Mientras no tengan contenido devuelven null: la ficha no reserva espacio vacío.
  */
 import { ProductCard, type CardProduct } from "./product-card";
 import { ProductSpecsView } from "./product-specs";
+import { StockAlertFormView } from "./stock-alert-form";
+import { ReviewsSummaryView } from "./reviews-summary";
 
 type ProductRef = { id: string; storeId: string };
 
@@ -15,14 +17,17 @@ export function ProductSpecs({ attributes, vertical }: { product: ProductRef; at
   return <ProductSpecsView attributes={attributes} vertical={vertical} />;
 }
 
-export function ReviewsSummary(props: { product: ProductRef }) {
-  void props;
-  return null;
+/** Estrellas junto al título: solo si la tienda tiene reseñas activas y hay alguna publicada. */
+export function ReviewsSummary({ stats }: { stats: { count: number; average: number } | null }) {
+  if (!stats?.count) return null;
+  return <ReviewsSummaryView count={stats.count} average={stats.average} />;
 }
 
-export function StockAlertForm(props: { product: ProductRef; soldOut: boolean }) {
-  void props;
-  return null;
+/** Solo para variantes agotadas (stock 0); las de stock ilimitado nunca se agotan. */
+export function StockAlertForm({ storeSlug, variants }: { storeSlug: string; variants: { id: string; title: string; stock: number | null }[] }) {
+  const out = variants.filter((v) => v.stock !== null && v.stock <= 0).map((v) => ({ id: v.id, title: v.title || "Única" }));
+  if (!out.length) return null;
+  return <StockAlertFormView storeSlug={storeSlug} variants={out} />;
 }
 
 export function RelatedProducts({ storeSlug, products, transferPct }: { storeSlug: string; products: (CardProduct & { id: string })[]; transferPct: number }) {

@@ -210,7 +210,35 @@
   font-family: var(--font-encode), system-ui, sans-serif;
 }
 
+/* Portada de la tienda: entrada del hero, manchas que flotan y bloques que aparecen al hacer scroll */
+@keyframes hero-sube { from { opacity: 0; transform: translateY(18px); } }
+.hero-entra > * { animation: hero-sube 760ms var(--ease-out-expo) both; }
+.hero-entra > *:nth-child(2) { animation-delay: 110ms; }
+.hero-entra > *:nth-child(3) { animation-delay: 220ms; }
+@keyframes hero-flota {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-28px, 18px, 0) scale(1.08); }
+}
+.hero-mancha {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--brand-contrast) 22%, transparent);
+  filter: blur(56px);
+  animation: hero-flota 11s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-mancha-2 { animation-duration: 14s; animation-direction: reverse; opacity: 0.7; }
+@keyframes aparece { from { opacity: 0; transform: translateY(28px); } }
+@supports (animation-timeline: view()) {
+  .revelar { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+}
+/* "Agregado" en el botón + de las tarjetas */
+@keyframes agregado { 0% { transform: scale(0.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.agregado { animation: agregado 380ms var(--ease-out-expo); }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-mancha, .revelar, .hero-entra > * { animation: none !important; }
   *,
   *::before,
   *::after {

@@ -9,6 +9,12 @@ const slug = () => `demo-${Date.now().toString(36)}-${n++}`;
 const superadmin = () => db.user.create({ data: { name: "Admin", email: `sa${Date.now()}${n++}@test.local`, passwordHash: "x", role: "SUPERADMIN" } });
 
 describe("demos gestionadas", () => {
+  it("createDemoStore guarda instagram y horario", async () => {
+    const s = await createDemoStore({ name: "Grow con datos", slug: slug(), vertical: "growshop", instagram: "rollupgrowshop_vivero", pickupHours: "Lunes a sábado de 9 a 13 y de 16 a 21 h" });
+    const saved = await db.store.findUniqueOrThrow({ where: { id: s.id } });
+    expect(saved.instagram).toBe("rollupgrowshop_vivero");
+    expect(saved.pickupHours).toBe("Lunes a sábado de 9 a 13 y de 16 a 21 h");
+  });
   it("createDemoStore crea una tienda isDemo con las muestras del rubro y 3 pedidos", async () => {
     const s = await createDemoStore({ name: "Vivero de muestra", slug: slug(), vertical: "vivero-growshop", note: "Reunión con Roll Up" });
     const saved = await db.store.findUniqueOrThrow({ where: { id: s.id }, include: { owner: true, _count: { select: { products: true, orders: true } } } });

@@ -40,6 +40,7 @@ export async function saveDesignAction(_: ActionResult, fd: FormData): Promise<A
       primaryColor: color,
       fontStyle: ["moderna", "clasica", "amigable"].includes(font) ? font : "moderna",
       announcement: optStr(fd, "announcement"),
+      adultOnly: bool(fd, "adultOnly"),
       bannerTitle: optStr(fd, "bannerTitle"),
       bannerText: optStr(fd, "bannerText"),
       ...(logo !== undefined ? { logoUrl: logo as string | null } : {}),

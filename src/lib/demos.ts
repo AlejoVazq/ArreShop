@@ -10,6 +10,7 @@ export const demoOwnerEmail = (slug: string) => `demo+${slug}@mitienda.local`;
 export type DemoInput = {
   name: string; slug: string; vertical: string; primaryColor?: string; logoUrl?: string | null;
   whatsapp?: string | null; address?: string | null; city?: string | null; note?: string | null;
+  instagram?: string | null; pickupHours?: string | null;
 };
 
 const SAMPLE_BUYERS = [
@@ -64,8 +65,9 @@ export async function createDemoStore(input: DemoInput): Promise<Store> {
     where: { id: store.id },
     data: {
       isDemo: true, demoNote: input.note ?? null, onboardingDone: true,
-      transferEnabled: true, transferAlias: "demo.mitienda", transferHolder: input.name, cashEnabled: true,
+      transferEnabled: true, transferAlias: "demo.arreshop", transferHolder: input.name, cashEnabled: true,
       pickupEnabled: true, pickupAddress: input.address ?? null, city: input.city ?? null, address: input.address ?? null,
+      instagram: input.instagram ?? null, pickupHours: input.pickupHours ?? null,
     },
   });
   await addSampleOrders(store.id);
@@ -92,6 +94,7 @@ export async function resetDemoStore(storeId: string): Promise<void> {
     await tx.coupon.deleteMany({ where: { storeId } });
     await tx.product.deleteMany({ where: { storeId } }); // variantes, fotos, opciones y movimientos de stock en cascada
     await tx.category.deleteMany({ where: { storeId } });
+    await tx.section.deleteMany({ where: { storeId } });
   });
   await addSampleProducts(storeId, s.vertical);
   await addSampleOrders(storeId);

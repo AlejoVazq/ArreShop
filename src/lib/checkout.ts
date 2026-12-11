@@ -3,6 +3,9 @@ import type { PaymentMethod, ShippingType } from "@prisma/client";
 import { z } from "zod";
 import { db } from "./db";
 import { computeTotals } from "./domain/cart";
+import { bundleStock } from "./domain/bundles";
+import { isAdultProduct } from "./domain/adult";
+import { adultSelect } from "./store-public";
 import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
 import { uniqueTransferAmount } from "./domain/payments";
@@ -15,6 +18,8 @@ import { appUrl } from "./utils";
 import { token } from "./token";
 import { applyStockChange } from "./stock";
 import { readMaybeEncrypted } from "./crypto";
+import { loyaltyConfig, maxRedeemablePoints, redeemValueCents } from "./domain/loyalty";
+import { LoyaltyError, redeemInTx, verifyRedeemToken } from "./loyalty";
 
 export const checkoutSchema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(99) })).min(1, "Tu carrito está vacío"),
@@ -30,6 +35,13 @@ export const checkoutSchema = z.object({
   note: z.string().trim().max(500).optional(),
   /** El comprador confirmó que es mayor de 18 (obligatorio si hay productos +18). */
   adultConfirmed: z.boolean().optional(),
+  /** Token del carrito guardado (para marcarlo convertido). */
+  cartToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/).optional(),
+  /** Token de canje (de verifyLoyaltyCode) y puntos a usar. */
+  loyaltyToken: z.string().max(600).optional(),
+  pointsToUse: z.number().int().min(0).max(100_000_000).optional(),
+  /** Código del link de referido (?ref=). */
+  referralCode: z.string().trim().toUpperCase().max(20).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
@@ -39,8 +51,18 @@ export class CheckoutError extends Error {}
 export async function priceCart(storeId: string, items: { variantId: string; qty: number }[]) {
   const variants = await db.variant.findMany({
     where: { id: { in: items.map((i) => i.variantId) }, product: { storeId, published: true } },
-    include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: { select: { ageRestricted: true } } } } },
+    include: {
+      product: {
+        include: {
+          images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: adultSelect.category,
+          bundleItems: { select: { variantId: true, qty: true, variant: { select: { stock: true, product: { select: { ageRestricted: true, category: adultSelect.category } } } } } },
+        },
+      },
+    },
   });
+  // Combos: el stock disponible sale de los componentes.
+  for (const v of variants)
+    if (v.product.kind === "BUNDLE") v.stock = bundleStock(v.product.bundleItems.map((b) => ({ qty: b.qty, stock: b.variant.stock })));
   const lines = items.flatMap((i) => {
     const v = variants.find((x) => x.id === i.variantId);
     if (!v) return [];
@@ -59,7 +81,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     if (l.variant.stock !== null && l.variant.stock < l.qty)
       throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}. Quedan ${l.variant.stock}.`);
 
-  if (input.adultConfirmed !== true && lines.some((l) => l.variant.product.ageRestricted || l.variant.product.category?.ageRestricted))
+  if (input.adultConfirmed !== true && lines.some((l) => isAdultProduct(l.variant.product, store.adultOnly)))
     throw new CheckoutError("Tenés que confirmar que sos mayor de 18 para comprar estos productos");
 
   const subtotalPre = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
@@ -90,13 +112,38 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     if (!mpToken) throw new CheckoutError("Mercado Pago no está disponible en este momento. Elegí otro medio de pago.");
   }
 
+  // Referido: descuento en la primera compra de un cliente nuevo (no se suma a un cupón, y nunca a uno mismo).
+  const loyalty = loyaltyConfig(store.loyalty);
+  let referralCode: string | null = null;
+  if (loyalty.enabled && input.referralCode && !coupon && loyalty.referredDiscountPercent > 0) {
+    const referrer = await db.loyaltyAccount.findFirst({ where: { referralCode: input.referralCode, storeId: store.id }, include: { customer: { select: { email: true } } } });
+    const prior = await db.order.count({ where: { storeId: store.id, contactEmail: input.email, status: { not: "CANCELED" } } });
+    if (referrer && referrer.customer.email !== input.email && prior === 0) referralCode = referrer.referralCode;
+  }
+
   const isTransfer = method === "TRANSFER" || method === "CVU";
   const totals = computeTotals({
     items: lines.map((l) => ({ unitPrice: l.unitPrice, qty: l.qty })),
     shippingCost: ship.price,
-    coupon,
+    coupon: coupon ?? (referralCode ? { type: "PERCENT", value: loyalty.referredDiscountPercent } : null),
     extraPercentOff: isTransfer ? store.transferDiscount : 0,
   });
+
+  // Puntos: el token prueba que el comprador confirmó su email con el código.
+  let points = 0;
+  let pointsAccountId: string | null = null;
+  if (input.pointsToUse && input.pointsToUse > 0) {
+    const email = loyalty.enabled ? verifyRedeemToken(input.loyaltyToken, store.id) : null;
+    if (!email || email !== input.email) throw new CheckoutError("Para usar tus puntos, confirmá tu email con el código otra vez");
+    const acc = await db.loyaltyAccount.findFirst({ where: { storeId: store.id, customer: { email } } });
+    const cap = Math.min(maxRedeemablePoints(acc?.balance ?? 0, totals.subtotal, loyalty), Math.floor((totals.subtotal - totals.discount) / loyalty.pointValueCents));
+    if (!acc || input.pointsToUse > cap) throw new CheckoutError(cap > 0 ? `Podés usar hasta ${cap} puntos en esta compra` : "No te alcanzan los puntos para esta compra");
+    points = input.pointsToUse;
+    pointsAccountId = acc.id;
+    const off = redeemValueCents(points, loyalty);
+    totals.discount += off;
+    totals.total -= off;
+  }
   const publicToken = token(18);
   const total = method === "TRANSFER" ? uniqueTransferAmount(totals.total, publicToken) : totals.total;
 
@@ -119,6 +166,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         shippingAddress: ship.needsAddress ? input.address : ship.type === "PICKUP" ? store.pickupAddress : null,
         shippingCity: ship.needsAddress ? input.city : null, shippingNotes: input.shippingNotes || null,
         subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
+        pointsRedeemed: points, pointsDiscount: points ? redeemValueCents(points, loyalty) : 0, referralCode,
         couponCode: coupon?.code, paymentMethod: method, paymentRef: method === "TRANSFER" ? `P${orderCounter}` : null,
         customerNote: input.note || null,
         items: {
@@ -132,9 +180,20 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     });
     // El stock se descuenta en la misma transacción: si alguno se agotó, no queda ni el pedido ni los otros descuentos.
     for (const l of lines) {
-      const r = await applyStockChange(tx, { storeId: store.id, variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER", refId: created.id });
-      if (!r.ok) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
+      const parts = l.variant.product.kind === "BUNDLE"
+        ? l.variant.product.bundleItems.map((b) => ({ variantId: b.variantId, delta: -b.qty * l.qty, reason: "BUNDLE" as const }))
+        : [{ variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER" as const }];
+      for (const part of parts) {
+        const r = await applyStockChange(tx, { storeId: store.id, ...part, refId: created.id });
+        if (!r.ok) throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}. Revisá tu carrito.`);
+      }
     }
+    if (pointsAccountId)
+      await redeemInTx(tx, pointsAccountId, points, created.id).catch((e) => {
+        throw e instanceof LoyaltyError ? new CheckoutError("No te alcanzan los puntos: puede que los hayas usado en otra compra") : e;
+      });
+    if (input.cartToken)
+      await tx.cart.updateMany({ where: { token: input.cartToken, storeId: store.id, status: { in: ["ACTIVE", "RECOVERED"] } }, data: { status: "CONVERTED", orderId: created.id, lastActivityAt: new Date() } });
     return created;
   });
 

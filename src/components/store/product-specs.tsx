@@ -1,7 +1,7 @@
-import { Droplets, Home, PawPrint, Sun, type LucideIcon } from "lucide-react";
+import { Droplets, Home, PawPrint, Ruler, Sprout, Sun, Tag, Zap, type LucideIcon } from "lucide-react";
 import { getVertical } from "@/lib/verticals";
 
-const ICONS: Record<string, LucideIcon> = { sun: Sun, droplet: Droplets, home: Home, paw: PawPrint };
+const ICONS: Record<string, LucideIcon> = { sun: Sun, droplet: Droplets, home: Home, paw: PawPrint, tag: Tag, sprout: Sprout, ruler: Ruler, zap: Zap };
 
 /** Ficha del rubro en la página de producto: los campos con ícono van en fichas, el resto en una lista.
  *  Solo muestra claves que el rubro actual conoce (las viejas quedan guardadas pero ocultas). */

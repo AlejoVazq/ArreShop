@@ -1,4 +1,4 @@
-# PRODUCT.md — MiTienda
+# PRODUCT.md — ArreShop
 
 > Inferido del pedido del dueño (2026-12-10). Pidió avanzar sin entrevista porque iba a estar ausente varias horas; los datos marcados *(inferido)* deben confirmarse.
 

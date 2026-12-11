@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 
 const DEMO_SLUG = "la-esquina";
 
-/** Rubros: cada uno enlaza a su tienda demo cuando existe (vivero-de-muestra se crea en el seed). */
+/** Rubros: cada uno enlaza a su tienda demo cuando existe (vivero-de-muestra y growshop-de-muestra se crean en el seed; en producción, growshop-de-muestra con scripts/demos-grow.ts). */
 const RUBROS: { name: string; text: string; photo?: string; demo?: string }[] = [
   { name: "Viveros", text: "Plantas, macetas y sustratos, con la ficha de cuidados de cada planta.", photo: "/fotos/vivero-plantas-en-venta.jpg", demo: "vivero-de-muestra" },
-  { name: "Growshops", text: "Luces, sustratos, fertilizantes y kits, con stock por variante.", photo: "/fotos/plantines-luz-de-cultivo.jpg", demo: "vivero-de-muestra" },
+  { name: "Growshops", text: "Luces, sustratos, fertilizantes y kits, con stock por variante.", photo: "/fotos/plantines-luz-de-cultivo.jpg", demo: "growshop-de-muestra" },
   { name: "Almacenes y dietéticas", text: "Pedidos para retirar o con envío en el día por zona.", demo: DEMO_SLUG },
   { name: "Ropa y regalería", text: "Talles, colores y fotos por variante.", photo: undefined },
 ];
@@ -107,6 +107,26 @@ export default async function Landing() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* VENDER MÁS */}
+      <section id="vender-mas" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-20 sm:px-8 sm:pb-24">
+        <h2 className="max-w-[24ch] font-display text-[34px] leading-[1.02] sm:text-[40px]">Para que el que compró, vuelva</h2>
+        <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { t: "Puntos por cada compra", d: "Tus clientes suman puntos y los usan como descuento. Con su link, invitan a otros y suman más." },
+            { t: "Carritos abandonados", d: "El que dejó la compra por la mitad recibe un recordatorio, o se lo mandás vos por WhatsApp con un toque." },
+            { t: "Reseñas de verdad", d: "A los días de la entrega le pedimos la opinión al comprador. Vos elegís qué se publica." },
+            { t: "Avisame cuando entre", d: "Si algo se agotó, el cliente deja su email y le avisamos solos cuando cargás stock." },
+            { t: "Combos", d: "Armá un pack con productos que ya tenés; el stock se descuenta de cada uno." },
+            { t: "Te puede interesar", d: "La ficha y el carrito sugieren lo que suele comprarse junto." },
+          ].map((f) => (
+            <li key={f.t} className="border-t-[1.5px] border-tinta pt-4">
+              <h3 className="text-[19px] font-bold">{f.t}</h3>
+              <p className="mt-1.5 text-[16px] leading-relaxed text-tinta-2">{f.d}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* LA CUENTA */}

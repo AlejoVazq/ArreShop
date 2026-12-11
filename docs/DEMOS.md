@@ -1,6 +1,6 @@
 # Demos para reuniones
 
-Una demo es una tienda de muestra que armás en dos minutos para mostrarle MiTienda a un comercio. Tiene productos y pedidos de ejemplo, y en la tienda aparece un aviso de que es una demostración. Los pedidos no son reales, y el pago por CVU se puede simular aunque estés en producción.
+Una demo es una tienda de muestra que armás en dos minutos para mostrarle ArreShop a un comercio. Tiene productos y pedidos de ejemplo, y en la tienda aparece un aviso de que es una demostración. Los pedidos no son reales, y el pago por CVU se puede simular aunque estés en producción.
 
 Todo se maneja desde **Superadmin → Demos** (`/superadmin/demos`).
 
@@ -33,3 +33,37 @@ Todo se maneja desde **Superadmin → Demos** (`/superadmin/demos`).
 | 8–10 | **El 0% de comisión:** abrí la landing en "La cuenta" y cargá en la calculadora lo que vende por mes. | "Pagás un abono fijo. Lo que vendés es tuyo." |
 
 Cerrá con la prueba de 14 días sin tarjeta y ofrecé ayudarlo a cargar los primeros productos.
+
+## Demos con secciones y +18
+
+Algunos rubros vienen armados para comercios que venden cosas para mayores de edad:
+
+- **Vivero y growshop** separa la tienda en dos **secciones**, *Vivero* y *Grow*, con una tarjeta grande por sección en la portada. Las dos están abiertas: fertilizantes, medición, indoor y clima se ven y se compran sin pedir la edad. Solo la categoría *Parafernalia* es +18: al entrar ahí, la tienda pide una sola vez que el cliente confirme que es mayor de 18. Hasta que confirma, esas fotos no se muestran y esos productos no aparecen en Destacados ni en "Te puede interesar".
+- **Growshop** pide +18 apenas se entra a la tienda. Después de confirmar, todo se ve normal.
+
+Cualquier comercio puede hacer lo mismo desde el panel: en **Categorías** crea secciones, marca una como +18 y elige la sección de cada categoría. En **Diseño** activa "Pedir +18 al entrar a la tienda".
+
+En el guion, después de mostrar una compra del vivero: "Mirá: el grow está a la vista, y solo la parafernalia te pide la edad, una sola vez. No hace falta armar otra tienda".
+
+### Crear las demos de grow en el servidor
+
+En producción el seed no carga demos, así que se crean con un script. Se puede correr las veces que haga falta: si una demo ya existe, no la toca.
+
+```bash
+ssh vps
+cd /srv/arreshop/web
+# demo pública /growshop-de-muestra
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts'
+# además, la tienda de Roll Up! con su logo (el archivo se copia a las imágenes subidas, nunca al repo)
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts --rollup --logo /tmp/rollup-logo.jpg'
+```
+
+### Ponerle fotos a una demo
+
+Para que una demo no tenga productos sin foto, juntá las fotos en una carpeta, cada una con el nombre del link del producto (por ejemplo `carpa-indoor-80-80-160-cm.jpg`), y corré:
+
+```bash
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/attach-images.ts --store rollup --dir /tmp/fotos'
+```
+
+Solo completa los productos que no tienen foto. Las fotos quedan como imágenes subidas de esa tienda, no en el repositorio. **Restablecer la demo las borra**, porque vuelve a las muestras del rubro.

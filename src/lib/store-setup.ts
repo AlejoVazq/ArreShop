@@ -31,7 +31,7 @@ export async function createStoreFor(opts: {
     data: {
       ownerId: opts.ownerId, name: opts.name, slug: opts.slug, vertical: vertical.id, category: vertical.name, whatsapp: opts.whatsapp,
       ...(color ? { primaryColor: color } : {}), logoUrl: opts.logoUrl ?? null,
-      bannerTitle: opts.name, bannerText: vertical.bannerText,
+      bannerTitle: opts.name, bannerText: vertical.bannerText, adultOnly: vertical.features.adultOnly ?? false,
       subscription: { create: { planId: plan.id, status: "TRIAL", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400_000) } },
       pages: {
         create: [
@@ -49,25 +49,82 @@ export async function createStoreFor(opts: {
 /** Carga las categorías y los productos de ejemplo del rubro. El código de barras va en la primera variante. */
 export async function addSampleProducts(storeId: string, verticalId: string | null) {
   const v = getVertical(verticalId);
+  const sections = new Map<string, string>();
+  for (const [i, sec] of (v.sections ?? []).entries()) {
+    const row = await db.section.upsert({
+      where: { storeId_slug: { storeId, slug: sec.slug } },
+      update: {},
+      create: { storeId, name: sec.name, slug: sec.slug, description: sec.description, sortOrder: i, ageRestricted: sec.ageRestricted ?? false },
+    });
+    sections.set(sec.slug, row.id);
+  }
   const cats = [];
   for (const [i, c] of v.categories.entries())
     cats.push(await db.category.upsert({
       where: { storeId_slug: { storeId, slug: slugify(c.name) } },
       update: {},
-      create: { storeId, name: c.name, slug: slugify(c.name), sortOrder: i, ageRestricted: c.ageRestricted ?? false },
+      create: { storeId, name: c.name, slug: slugify(c.name), sortOrder: i, ageRestricted: c.ageRestricted ?? false, sectionId: (c.section && sections.get(c.section)) || null },
     }));
+  const created: { variants: { id: string }[] }[] = [];
   for (const [i, it] of v.samples.entries()) {
     const options = it.options ?? [];
     const combos = options.length ? combinations(options.map((o) => o.values)) : [[]];
-    await db.product.create({
+    created.push(await db.product.create({
+      select: { variants: { select: { id: true }, orderBy: { id: "asc" }, take: 1 } },
       data: {
         storeId, name: it.name, slug: await uniqueProductSlug(storeId, it.name), description: it.desc, price: it.price,
-        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 4,
+        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 8,
         attributes: it.attributes ?? {}, images: it.image ? { create: [{ url: it.image }] } : undefined,
         ageRestricted: v.categories[it.cat]?.ageRestricted ?? false,
         options: { create: options.map((o, j) => ({ name: o.name, values: o.values, sortOrder: j })) },
         variants: { create: combos.map((c, j) => ({ title: c.join(" / "), optionValues: c, stock: 10, barcode: j === 0 ? (it.barcode ?? null) : null })) },
       },
-    });
+    }));
   }
+  for (const b of v.sampleBundles ?? []) await createSampleBundle(storeId, b, cats[b.cat]?.id, v.categories[b.cat]?.ageRestricted ?? false, (i) => created[i]?.variants[0]?.id);
+}
+
+type SampleBundle = NonNullable<ReturnType<typeof getVertical>["sampleBundles"]>[number];
+
+/**
+ * Crea un combo de muestra. El stock sale de los componentes, así que su variante no lleva stock propio.
+ * Sin foto propia usa la del primer componente que tenga.
+ */
+async function createSampleBundle(storeId: string, b: SampleBundle, categoryId: string | undefined, ageRestricted: boolean, variantOf: (sample: number) => string | undefined) {
+  const items = b.items.map((it) => ({ variantId: variantOf(it.sample), qty: it.qty }));
+  if (items.some((it) => !it.variantId)) return false;
+  const image = b.image ?? (await db.productImage.findFirst({
+    where: { product: { variants: { some: { id: { in: items.map((it) => it.variantId!) } } } } },
+    orderBy: { sortOrder: "asc" }, select: { url: true },
+  }))?.url;
+  await db.product.create({
+    data: {
+      storeId, name: b.name, slug: await uniqueProductSlug(storeId, b.name), description: b.desc, price: b.price, kind: "BUNDLE",
+      categoryId, ageRestricted, featured: true,
+      images: image ? { create: [{ url: image }] } : undefined,
+      variants: { create: [{ title: "", optionValues: [], stock: null }] },
+      bundleItems: { create: items.map((it) => ({ variantId: it.variantId!, qty: it.qty })) },
+    },
+  });
+  return true;
+}
+
+/**
+ * Agrega a una tienda que ya existe los combos de muestra de su rubro que todavía no tiene (por nombre),
+ * armados con sus productos de igual nombre. No toca nada más. Devuelve los nombres que creó.
+ */
+export async function addMissingSampleBundles(storeId: string, verticalId: string | null): Promise<string[]> {
+  const v = getVertical(verticalId);
+  const made: string[] = [];
+  for (const b of v.sampleBundles ?? []) {
+    if (await db.product.findFirst({ where: { storeId, name: b.name }, select: { id: true } })) continue;
+    const variants = new Map<number, string>();
+    for (const it of b.items) {
+      const p = await db.product.findFirst({ where: { storeId, name: v.samples[it.sample].name }, select: { variants: { select: { id: true }, orderBy: { id: "asc" }, take: 1 } } });
+      if (p?.variants[0]) variants.set(it.sample, p.variants[0].id);
+    }
+    const cat = await db.category.findFirst({ where: { storeId, slug: slugify(v.categories[b.cat]?.name ?? "") }, select: { id: true, ageRestricted: true } });
+    if (await createSampleBundle(storeId, b, cat?.id, cat?.ageRestricted ?? false, (i) => variants.get(i))) made.push(b.name);
+  }
+  return made;
 }

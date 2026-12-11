@@ -6,6 +6,7 @@ import { sendEmail } from "./email";
 import { formatARS } from "./domain/money";
 import { appUrl } from "./utils";
 import { ORDER_STATUS } from "./order-status";
+import { earnForOrder, reverseForOrder } from "./loyalty";
 
 export async function addEvent(orderId: string, type: string, message: string) {
   await db.orderEvent.create({ data: { orderId, type, message } });
@@ -21,6 +22,8 @@ export async function markOrderPaid(orderId: string, by: string) {
   });
   if (r.count !== 1) return;
   await addEvent(orderId, "paid", `Pago confirmado (${by})`);
+  // Los puntos nunca frenan la confirmación del pago.
+  await db.$transaction((tx) => earnForOrder(tx, orderId)).catch((e) => console.error("[puntos] earnForOrder", orderId, e));
   await sendEmail(
     o.contactEmail,
     `${o.store.name}: recibimos tu pago del pedido #${o.number}`,
@@ -33,7 +36,7 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
   const o = await db.order.findFirst({ where: { id: orderId, storeId }, include: { store: true } });
   if (!o || o.status === status) return;
   if (o.status === "CANCELED") return; // un pedido cancelado no se reabre
-  const data = { status, ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
+  const data = { status, ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}), ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
   // La transición es condicional: si dos cancelaciones llegan juntas, solo la primera repone stock y cupón.
   const changed = await db.$transaction(async (tx) => {
     const r = await tx.order.updateMany({ where: { id: orderId, storeId, status: { notIn: ["CANCELED", status] } }, data });
@@ -43,6 +46,12 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
       for (const it of items)
         if (it.variantId && (await tx.variant.findUnique({ where: { id: it.variantId }, select: { id: true } })))
           await applyStockChange(tx, { storeId, variantId: it.variantId, delta: it.quantity, reason: "ORDER_CANCELED", refId: orderId });
+      // Componentes de combos: se repone exactamente lo que se descontó al vender.
+      const bundled = await tx.stockMovement.findMany({ where: { storeId, refId: orderId, reason: "BUNDLE", delta: { lt: 0 } } });
+      for (const m of bundled)
+        if (await tx.variant.findUnique({ where: { id: m.variantId }, select: { id: true } }))
+          await applyStockChange(tx, { storeId, variantId: m.variantId, delta: -m.delta, reason: "ORDER_CANCELED", refId: orderId });
+      await reverseForOrder(tx, orderId);
       if (o.couponCode)
         await tx.coupon.updateMany({ where: { storeId, code: o.couponCode, uses: { gt: 0 } }, data: { uses: { decrement: 1 } } });
     }
