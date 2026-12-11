@@ -59,6 +59,12 @@ describe("registro de rubros", () => {
     expect(v.samples.some((x) => /esqueje de potus/i.test(x.name))).toBe(true);
   });
 
+  it("los fertilizantes no usan fotos de plantas de cannabis (no muestran el producto y en Vivero no hay aviso +18)", () => {
+    for (const id of ["growshop", "vivero-growshop"])
+      for (const p of getVertical(id).samples.filter((x) => /top crop/i.test(x.name)))
+        expect(p.image ?? "", `${id}: ${p.name}`).not.toMatch(/grow-plantas-floracion|grow-hoja/);
+  });
+
   it("un rubro desconocido o vacío cae en general", () => {
     expect(getVertical("nope").id).toBe("general");
     expect(getVertical(null).id).toBe("general");
