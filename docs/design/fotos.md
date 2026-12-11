@@ -1,0 +1,40 @@
+# Fotos libres
+
+Fotos de uso comercial **sin atribución obligatoria** (CC0 o dominio público), para la landing y la tienda demo del vivero. Están en `public/fotos/`, en JPG de hasta 1600 px de ancho, sin metadatos.
+
+**Fuente.** El dueño aprobó Unsplash/Pexels. Unsplash bloquea los accesos automáticos con un control anti-bots, y Pexels exige una clave de API. Por eso se usó [Openverse](https://openverse.org), filtrando solo licencias CC0 y PDM. La licencia es equivalente a la aprobada. Ver el *ruling* en el registro de P1.
+
+| Archivo | Licencia | Origen | Autor | Página |
+|---|---|---|---|---|
+| `albahaca-hojas.jpg` | CC0 | rawpixel | Markus Spiske | https://www.rawpixel.com/image/463169/free-photo-image-mint-thyme-potted-rosemary |
+| `aloe-maceta-blanca.jpg` | CC0 | stocksnap | Studio 7042 | https://stocksnap.io/photo/houseplant-white-OG7ZU1AGUC |
+| `aromaticas-salvia.jpg` | CC0 | stocksnap | Matt Montgomery | https://stocksnap.io/photo/green-plants-NTKJQC0VBJ |
+| `aromaticas-vasitos.jpg` | CC0 | stocksnap | CupPlante | https://stocksnap.io/photo/herbs-pot-BNOT7LSS8O |
+| `bolso-jardineria.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915638/image-background-public-domain-kids |
+| `brote-en-sustrato.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923166/photo-image-public-domain-plant-green |
+| `estante-cactus.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5922526/photo-image-background-public-domain-plants |
+| `estante-colgantes.jpg` | CC0 | stocksnap | Burst | https://stocksnap.io/photo/potted-plants-JOHHVIOMIW |
+| `herramientas-guantes.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915645/image-public-domain-wood-free |
+| `hidroponia-lechugas.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3339271/free-photo-image-agriculture-aquaponics-botanical |
+| `hidroponia-plantines.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5910969/image-background-public-domain-leaf |
+| `hoja-maranta.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5965686/maranta-houseplant-white-background |
+| `invernadero-albahaca.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3370630/free-photo-image-greenhouse-farm-plant-agriculture |
+| `jardinera-madera-lavanda.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915868/image-flower-public-domain-plant |
+| `lavanda-maceta-barro.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915907/image-flower-public-domain-plant |
+| `maceta-barro-cubresuelo.jpg` | CC0 | wordpress | Yam B Chhetri | https://wordpress.org/photos/photo/98867d8fb4/ |
+| `manguera-carretel.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6036395/garden-hose-free-public-domain-cc0-photo |
+| `pala-y-regadera.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915620/image-public-domain-leaves-plants |
+| `pistola-de-riego.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6029707/garden-hose-free-public-domain-cc0-photo |
+| `plantas-de-interior-trio.jpg` | CC0 | wordpress | Alina Kakshapati | https://wordpress.org/photos/photo/84368db7ce/ |
+| `plantin-vaso-ventana.jpg` | CC0 | stocksnap | CupPlante | https://stocksnap.io/photo/coriander-herb-HUJJSSEJKY |
+| `plantines-luz-de-cultivo.jpg` | CC0 | rawpixel | U.S. Department of Agriculture | https://www.rawpixel.com/image/8731958/photo-image-plant-public-domain-soil |
+| `regadera-verde.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6029719/photo-image-public-domain-plastic-water |
+| `suculentas-macetas-blancas.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3301782/free-photo-image-house-plant-decoration-concrete-vase-cactus |
+| `suculentas-variadas.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3283933/free-photo-image-art-blossom-cc0 |
+| `sustrato-pala.jpg` | CC0 | stocksnap | Neslihan Gunaydin | https://stocksnap.io/photo/gardening-pots-WV6Q25F8ZJ |
+| `tomillo-maceta-barro.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5915767/image-public-domain-leaf-plant |
+| `vivero-canteros.jpg` | CC0 | rawpixel | National Park Service | https://www.rawpixel.com/image/8733874/photo-image-plants-tree-public-domain |
+| `vivero-plantas-en-venta.jpg` | CC0 | wordpress | Jade | https://wordpress.org/photos/photo/976ab549f0/ |
+| `vivero-plantines-bandeja.jpg` | CC0 | rawpixel | National Park Service | https://www.rawpixel.com/image/8733765/photo-image-plant-tree-public-domain |
+
+Cada foto se descargó el 2026-12-11 desde la URL de la columna Página. Antes de usar una en publicidad paga, conviene volver a mirar esa página.
