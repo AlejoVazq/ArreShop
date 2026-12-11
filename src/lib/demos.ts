@@ -1,3 +1,4 @@
+import { transferRef } from "@/lib/domain/payments";
 import type { OrderStatus, Store } from "@prisma/client";
 import { db } from "./db";
 import bcrypt from "bcryptjs";
@@ -38,7 +39,7 @@ async function addSampleOrders(storeId: string) {
         storeId, number: orderCounter, publicToken: token(16), customerId: customer.id, status: b.status,
         contactName: b.name, contactEmail: b.email, contactPhone: b.phone,
         shippingType: "PICKUP", shippingLabel: "Retiro en el local",
-        subtotal, total: subtotal, paymentMethod: "TRANSFER", paymentRef: `P${orderCounter}`,
+        subtotal, total: subtotal, paymentMethod: "TRANSFER", paymentRef: transferRef(),
         paymentStatus: b.paid ? "APPROVED" : "PENDING", amountReceived: b.paid ? subtotal : 0,
         paidAt: b.paid ? new Date(Date.now() - (3 - i) * 3600_000) : null,
         createdAt: new Date(Date.now() - (3 - i) * 5 * 3600_000),

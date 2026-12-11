@@ -23,7 +23,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   const pending = o.paymentStatus !== "APPROVED" && o.status === "PENDING";
   const steps: readonly string[] = o.shippingType === "PICKUP" ? STEPS.filter((x) => x !== "SHIPPED") : STEPS;
   const idx = steps.indexOf(o.status);
-  const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? " Te paso el comprobante de la transferencia." : ""}`);
+  const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? ` Te paso el comprobante de la transferencia${o.paymentRef ? ` (código ${o.paymentRef})` : ""}.` : ""}`);
   const simulated = simulationAllowed(s);
 
   const stepLabel = (st: string) =>
@@ -96,16 +96,18 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
           ) : o.paymentMethod === "TRANSFER" ? (
             <>
               <h2 className="text-[19px] font-bold">Transferí para confirmar tu pedido</h2>
-              <p className="mt-1 text-[14.5px] text-t-ink-2">Transferí el monto exacto, con los centavos: así {s.name} identifica tu pago al instante.</p>
+              <p className="mt-1 text-[14.5px] text-t-ink-2">
+                {o.paymentRef ? <>Poné este código en el <b>concepto o motivo</b> de la transferencia: así {s.name} identifica tu pago al instante.</> : <>Transferí el total a esta cuenta.</>}
+              </p>
               <div className="mt-4 flex flex-col gap-2">
-                <CopyField label="Monto exacto" value={(o.total / 100).toFixed(2).replace(".", ",")} display={formatARS(o.total)} big />
+                {o.paymentRef ? <CopyField label="Código para el concepto" value={o.paymentRef} big /> : null}
+                <CopyField label="Monto" value={(o.total / 100).toFixed(2).replace(".", ",")} display={formatARS(o.total)} />
                 {s.transferAlias ? <CopyField label="Alias" value={s.transferAlias} /> : null}
                 {s.transferCbu ? <CopyField label="CBU / CVU" value={s.transferCbu} /> : null}
               </div>
               <p className="mt-3 text-[14px] text-t-ink-2">
                 {s.transferHolder ? <>Titular: <b>{s.transferHolder}</b>. </> : null}
                 {s.transferBank ? <>Cuenta en {s.transferBank}. </> : null}
-                Referencia: <b>{o.paymentRef}</b>
               </p>
             </>
           ) : o.paymentMethod === "MERCADOPAGO" ? (

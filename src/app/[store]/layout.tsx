@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -18,6 +18,9 @@ import { BRAND } from "@/lib/brand";
 import { cn, waLink } from "@/lib/utils";
 
 type P = { params: Promise<{ store: string }> };
+
+/** La barra del navegador (Safari en iPhone) toma el blanco del encabezado de la tienda. */
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { store: slug } = await params;

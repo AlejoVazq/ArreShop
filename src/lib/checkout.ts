@@ -8,7 +8,7 @@ import { isAdultProduct } from "./domain/adult";
 import { adultSelect } from "./store-public";
 import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
-import { uniqueTransferAmount } from "./domain/payments";
+import { transferRef } from "./domain/payments";
 import { formatARS } from "./domain/money";
 import { cvuAvailableFor, getCvuProvider } from "./payments/cvu";
 import { createMpPreference } from "./payments/mercadopago";
@@ -145,7 +145,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     totals.total -= off;
   }
   const publicToken = token(18);
-  const total = method === "TRANSFER" ? uniqueTransferAmount(totals.total, publicToken) : totals.total;
+  const total = totals.total;
 
   const order = await db.$transaction(async (tx) => {
     if (coupon) {
@@ -167,7 +167,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         shippingCity: ship.needsAddress ? input.city : null, shippingNotes: input.shippingNotes || null,
         subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
         pointsRedeemed: points, pointsDiscount: points ? redeemValueCents(points, loyalty) : 0, referralCode,
-        couponCode: coupon?.code, paymentMethod: method, paymentRef: method === "TRANSFER" ? `P${orderCounter}` : null,
+        couponCode: coupon?.code, paymentMethod: method, paymentRef: method === "TRANSFER" ? transferRef() : null,
         customerNote: input.note || null,
         items: {
           create: lines.map((l) => ({

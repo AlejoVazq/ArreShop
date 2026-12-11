@@ -131,13 +131,13 @@ export default async function Landing() {
           <article className="flex flex-col overflow-hidden rounded-[8px] border border-filete bg-papel md:col-span-2">
             <div className="p-6 pb-0">
               <h3 className="text-[20px] font-bold">Cobrás por transferencia</h3>
-              <p className="mt-1.5 text-[15.5px] leading-relaxed text-tinta-2">Cada pedido lleva un monto único, así sabés quién te pagó.</p>
+              <p className="mt-1.5 text-[15.5px] leading-relaxed text-tinta-2">Cada pedido lleva un código que el cliente pone en el concepto, así sabés quién te pagó.</p>
             </div>
             <div className="mt-6 flex flex-1 flex-col justify-center gap-2 border-t border-filete bg-papel-2 p-5">
               <div className="rounded-[6px] border border-filete bg-papel p-3.5">
-                <p className="text-[12px] text-tinta-2">Transferí exactamente</p>
-                <p className="tabular font-display text-[26px] leading-tight">$ 18.450,37</p>
-                <p className="text-[12px] text-tinta-2">Alias tu.local.mp · Ref. AX3F</p>
+                <p className="text-[12px] text-tinta-2">Código para el concepto</p>
+                <p className="tabular font-display text-[26px] leading-tight">K7QM-4XPA</p>
+                <p className="text-[12px] text-tinta-2">$ 18.450 · Alias tu.local.mp</p>
               </div>
               <p className="flex items-center gap-2 self-start rounded-[2px] bg-ok-soft px-2 py-1 text-[12.5px] font-bold text-ok"><Check className="h-3.5 w-3.5" strokeWidth={3} />Pago identificado</p>
             </div>
@@ -336,7 +336,7 @@ export default async function Landing() {
           {[
             ["¿De verdad no cobran comisión por venta?", "No. Pagás solo el abono mensual de tu plan. Lo que vendés por transferencia o en efectivo llega entero a tu cuenta. Si activás Mercado Pago, ellos cobran su propia comisión, pero nosotros no sumamos nada."],
             ["¿A qué cuenta me transfieren los clientes?", "A la que vos elijas: tu banco, Mercado Pago, Ualá, Brubank o cualquier billetera. Cargás tu alias o CBU y listo."],
-            ["¿Cómo sé qué transferencia corresponde a cada pedido?", "Cada pedido tiene un monto único con centavos y un número de referencia. Con la opción de CVU por pedido, el pago se confirma automáticamente."],
+            ["¿Cómo sé qué transferencia corresponde a cada pedido?", "Cada pedido tiene un código, por ejemplo K7QM-4XPA, que el cliente pone en el concepto de la transferencia. Lo ves en el pedido y en tu cuenta, y listo. Con la opción de CVU por pedido, el pago se confirma automáticamente."],
             ["¿Necesito saber de computación?", "No. Si sabés usar WhatsApp, sabés usar tu tienda. Y si querés, te ayudamos a cargar los primeros productos."],
             ["¿Puedo tener mi propio dominio?", "Sí, con el plan Pro podés usar tu propia dirección, por ejemplo www.tulocal.com.ar."],
             ["¿Qué pasa si quiero dejar de usarla?", "Das de baja cuando quieras, sin permanencia ni multas."],

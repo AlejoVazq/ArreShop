@@ -70,7 +70,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                 </p>
                 {o.paymentMethod === "TRANSFER" && o.paymentRef ? (
                   <p className="mt-1 text-[14px] text-tinta">
-                    Buscá en tu cuenta una transferencia de <b className="tabular">{formatARS(o.total)}</b> (monto exacto con centavos) o con la referencia <b>{o.paymentRef}</b>.
+                    Buscá en tu cuenta una transferencia de <b className="tabular">{formatARS(o.total)}</b> con el código <b className="tabular">{o.paymentRef}</b> en el concepto.
                   </p>
                 ) : null}
                 {o.amountReceived > 0 ? <p className="mt-1 text-[14px]">Recibido hasta ahora: <b className="tabular">{formatARS(o.amountReceived)}</b></p> : null}
@@ -187,7 +187,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <CardHeader title="Pago" />
             <div className="space-y-1 px-5 py-4 text-[14.5px]">
               <p className="font-semibold">{PAYMENT_METHOD[o.paymentMethod]}</p>
-              {o.paymentRef ? <p className="text-tinta-2">Referencia: {o.paymentRef}</p> : null}
+              {o.paymentRef ? <p className="text-tinta-2">Código de transferencia: {o.paymentRef}</p> : null}
               {o.cvu ? <p className="text-tinta-2">CVU asignado: <span className="tabular">{o.cvu}</span></p> : null}
               {o.paidAt ? <p className="text-tinta-2">Pagado el {formatDateTime(o.paidAt)}</p> : null}
             </div>

@@ -19,7 +19,7 @@ export default async function PaymentsPage() {
           <Section icon={<Landmark className="h-5 w-5" />} title="Transferencia bancaria" badge={<Badge tone="ok">Recomendado · sin costo</Badge>}>
             <p className="text-[14.5px] text-tinta-2">
               Usá la cuenta que quieras: tu banco, Mercado Pago, Ualá, Brubank, Naranja X… Recibir transferencias no tiene costo y la plata llega al instante,
-              sin retenciones. A cada pedido le sumamos unos centavos al total para que identifiques el pago con solo mirar el monto.
+              sin retenciones. Cada pedido lleva un código (por ejemplo K7QM-4XPA) que el cliente pone en el concepto de la transferencia, así identificás el pago de un vistazo.
             </p>
             <Toggle name="transferEnabled" defaultChecked={s.transferEnabled} label="Aceptar transferencias" />
             <div className="grid gap-4 sm:grid-cols-2">

@@ -4,7 +4,7 @@ import { slugify, isReservedSlug } from "@/lib/domain/slug";
 import { computeTotals } from "@/lib/domain/cart";
 import { validateCoupon } from "@/lib/domain/coupons";
 import { quoteShipping } from "@/lib/domain/shipping";
-import { reconcileCvuPayment, uniqueTransferAmount } from "@/lib/domain/payments";
+import { reconcileCvuPayment, transferRef } from "@/lib/domain/payments";
 
 describe("money", () => {
   it("formatea centavos en pesos argentinos", () => {
@@ -101,10 +101,12 @@ describe("payments", () => {
   it("ya aprobado: ignora", () => {
     expect(reconcileCvuPayment({ total: 10000, amountReceived: 10000, paymentStatus: "APPROVED" }, 10000).action).toBe("ignore");
   });
-  it("monto único de transferencia agrega entre 1 y 99 centavos", () => {
-    const a = uniqueTransferAmount(500000, "ord_abc");
-    expect(a).toBeGreaterThan(500000);
-    expect(a).toBeLessThan(500100);
-    expect(uniqueTransferAmount(500000, "ord_abc")).toBe(a);
+  it("código de transferencia: 8 caracteres legibles en dos grupos", () => {
+    expect(transferRef()).toMatch(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+    expect(transferRef(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7]))).toBe("2345-6789");
+  });
+  it("código de transferencia: no se repite entre pedidos", () => {
+    const codigos = new Set(Array.from({ length: 2000 }, () => transferRef()));
+    expect(codigos.size).toBe(2000);
   });
 });
