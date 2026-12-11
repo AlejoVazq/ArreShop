@@ -4,36 +4,47 @@
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  /* Papel madera */
-  --color-kraft: #c9a57a;
-  --color-kraft-light: #e6d2b5;
-  --color-kraft-pale: #f1e6d4;
-  --color-kraft-deep: #8a6a45;
-  --color-kraft-ink: #4a3722;
+  /* Plano del pueblo — ver DESIGN.md */
+  --color-plano: #e7eae3; /* fondo del plano: calles */
+  --color-manzana: #d6dbd1; /* manzanas */
+  --color-papel: #fafbf8; /* superficies de trabajo */
+  --color-papel-2: #eef0eb; /* fondo del panel */
+  --color-tinta: #1d2a24; /* texto */
+  --color-tinta-2: #4e5b53; /* texto secundario (5:1 sobre manzana) */
+  --color-verde: #1f6b4a; /* el local: única acción */
+  --color-verde-osc: #17543a;
+  --color-zona: #dde8e0; /* zona de envío / tinte de selección */
+  --color-calle: #2b5a86; /* enlaces y referencias informativas */
+  --color-filete: #cbd2c7; /* filetes del plano */
+  --color-filete-fuerte: #7f8a82; /* bordes de campos (3:1) */
 
-  /* Tinta de sello */
-  --color-ink: #1d3b8f;
-  --color-ink-dark: #142b6b;
-  --color-ink-soft: #e7ecf8;
-
-  /* Papel de ticket y carbonilla */
-  --color-paper: #fbf8f2;
-  --color-paper-2: #f4efe6;
-  --color-char: #1e1b16;
-  --color-muted: #6b6358;
-  --color-line: #e5ddcf;
-  --color-line-strong: #d3c7b3;
-
-  --color-ok: #1f7a4d;
-  --color-ok-soft: #e4f3ea;
-  --color-warn: #a35c08;
-  --color-warn-soft: #fbf0dd;
+  --color-ok: #2c6e2f;
+  --color-ok-soft: #e1ecdd;
+  --color-warn: #8f5300;
+  --color-warn-soft: #f5ead6;
   --color-bad: #b42318;
-  --color-bad-soft: #fbe9e7;
+  --color-bad-soft: #f8e4e1;
 
-  --radius-card: 14px;
-  --shadow-card: 0 1px 2px rgb(30 27 22 / 0.05), 0 4px 14px -6px rgb(30 27 22 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(30 27 22 / 0.06), 0 18px 40px -16px rgb(30 27 22 / 0.28);
+  /* Alias heredados (papel madera). Se eliminan en la Task 7 de P1. */
+  --color-kraft: var(--color-manzana);
+  --color-kraft-light: var(--color-plano);
+  --color-kraft-pale: var(--color-plano);
+  --color-kraft-deep: var(--color-tinta-2);
+  --color-kraft-ink: var(--color-tinta);
+  --color-ink: var(--color-verde);
+  --color-ink-dark: var(--color-verde-osc);
+  --color-ink-soft: var(--color-zona);
+  --color-paper: var(--color-papel);
+  --color-paper-2: var(--color-papel-2);
+  --color-char: var(--color-tinta);
+  --color-muted: var(--color-tinta-2);
+  --color-line: var(--color-filete);
+  --color-line-strong: var(--color-filete-fuerte);
+
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --shadow-card: none;
+  --shadow-lift: 0 14px 32px -14px rgb(29 42 36 / 0.4), 0 2px 6px rgb(29 42 36 / 0.08);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -50,13 +61,13 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--color-ink);
-    color: #fff;
+    background: var(--color-zona);
+    color: var(--color-tinta);
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-verde);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 2px;
   }
   a {
     text-underline-offset: 3px;
@@ -65,10 +76,10 @@
   select,
   textarea {
     font-size: 16px; /* evita zoom en iOS */
-    caret-color: var(--color-ink);
+    caret-color: var(--color-verde);
   }
   * {
-    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-color: var(--color-filete-fuerte) transparent;
     scrollbar-width: thin;
   }
   .tabular {
@@ -79,79 +90,112 @@
   h3 {
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty;
+  }
 }
 
-/* Display ancho de Archivo */
+/* Tipografía: Archivo con su eje de ancho */
+.font-display {
+  font-family: var(--font-display);
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+/* Rótulo de plano: nombres de calle, referencias, encabezados de tabla */
+.font-rotulo {
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+/* Alias heredados: .font-wide y .font-semiwide pasan al display del plano. Se eliminan en la Task 7. */
 .font-wide {
   font-family: var(--font-display);
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
 }
 .font-semiwide {
-  font-stretch: 112%;
-  font-variation-settings: "wdth" 112;
+  font-stretch: 92%;
+  font-variation-settings: "wdth" 92;
 }
 
-/* Sello de goma */
-.stamp {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  border: 3px double currentColor;
-  border-radius: 6px;
-  padding: 0.35em 0.8em;
-  text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
-  line-height: 1.05;
-}
-@keyframes stamp-land {
-  0% {
-    opacity: 0;
-    transform: scale(1.25) rotate(var(--stamp-rot, -8deg));
-  }
-  60% {
-    opacity: 0.95;
-    transform: scale(0.97) rotate(var(--stamp-rot, -8deg));
-  }
-  100% {
-    opacity: 0.9;
-    transform: scale(1) rotate(var(--stamp-rot, -8deg));
-  }
-}
-.stamp-land {
-  transform: rotate(var(--stamp-rot, -8deg));
-  animation: stamp-land 620ms var(--ease-out-expo) 450ms both;
-}
-
-/* Textura de papel madera: fibras sutiles hechas con gradientes del propio material */
+/* Superficie de plano: manzanas separadas por calles. Es el mapa, no una trama decorativa. */
+.plano-surface,
 .kraft-surface {
-  background-color: var(--color-kraft);
+  --cuadra: 118px;
+  --calle: 14px;
+  background-color: var(--color-plano);
   background-image:
-    radial-gradient(120% 80% at 10% 0%, rgb(255 255 255 / 0.18), transparent 60%),
-    radial-gradient(90% 70% at 100% 100%, rgb(74 55 34 / 0.18), transparent 60%);
+    linear-gradient(90deg, var(--color-plano) 0 var(--calle), transparent var(--calle)),
+    linear-gradient(var(--color-plano) 0 var(--calle), transparent var(--calle)),
+    linear-gradient(var(--color-manzana), var(--color-manzana));
+  background-size: var(--cuadra) var(--cuadra);
 }
 
-/* Etiqueta colgante */
-.tag {
-  position: relative;
-  background: var(--color-paper);
-  border-radius: 6px 6px 6px 6px;
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
-  padding-left: 22px;
+/* Recuadro de referencias: el panel con filete del plano */
+.recuadro {
+  background: var(--color-papel);
+  border: 1.5px solid var(--color-tinta);
 }
-.tag::before {
+
+/* Marcador: globo de texto con punta, como el rótulo de un local en el plano.
+   .stamp es el alias heredado y se elimina en la Task 7. */
+.marcador,
+.stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+  padding: 0.35em 0.7em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.marcador::after,
+.stamp::after {
   content: "";
   position: absolute;
-  left: 9px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin-top: -3.5px;
-  border-radius: 999px;
-  background: var(--color-kraft-deep);
+  left: 0.9em;
+  bottom: -0.5em;
+  border: 0.5em solid transparent;
+  border-top-color: var(--color-tinta);
+  border-bottom: 0;
+}
+/* El momento propio: el marcador se planta (pedido pagado, tienda abierta). */
+@keyframes marcador-planta {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.marcador-planta,
+.stamp-land {
+  animation: marcador-planta 520ms var(--ease-out-expo) 300ms both;
+}
+
+/* Zona de envío: área punteada que se dibuja */
+.zona {
+  background: rgb(31 107 74 / 0.12);
+  border: 1.5px dashed var(--color-verde);
+}
+
+/* Alias heredado: etiqueta colgante pasa a ser un recuadro chico. Se elimina en la Task 7. */
+.tag {
+  background: var(--color-papel);
+  border: 1px solid var(--color-tinta);
+  padding-left: 12px;
 }
 
 /* Tiendas: variables por comercio */

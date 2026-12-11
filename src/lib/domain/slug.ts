@@ -1,6 +1,6 @@
 export const RESERVED_SLUGS = new Set([
   "admin", "api", "login", "registro", "superadmin", "uploads", "_next", "planes", "ayuda",
-  "salir", "static", "public", "www", "app", "tienda", "tiendas", "favicon.ico", "robots.txt", "sitemap.xml",
+  "salir", "dev", "static", "public", "www", "app", "tienda", "tiendas", "favicon.ico", "robots.txt", "sitemap.xml",
 ]);
 
 export function slugify(s: string): string {

@@ -25,6 +25,7 @@ describe("slug", () => {
   it("detecta slugs reservados", () => {
     expect(isReservedSlug("admin")).toBe(true);
     expect(isReservedSlug("mi-almacen")).toBe(false);
+    expect(isReservedSlug("dev")).toBe(true);
   });
 });
 
