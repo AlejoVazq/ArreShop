@@ -1,6 +1,7 @@
 import "server-only";
 import type { OrderStatus } from "@prisma/client";
 import { db } from "./db";
+import { applyStockChange } from "./stock";
 import { sendEmail } from "./email";
 import { formatARS } from "./domain/money";
 import { appUrl } from "./utils";
@@ -8,14 +9,6 @@ import { ORDER_STATUS } from "./order-status";
 
 export async function addEvent(orderId: string, type: string, message: string) {
   await db.orderEvent.create({ data: { orderId, type, message } });
-}
-
-/** Repone el stock de un pedido (al cancelar). */
-async function restock(orderId: string) {
-  const items = await db.orderItem.findMany({ where: { orderId } });
-  for (const it of items) {
-    if (it.variantId) await db.variant.updateMany({ where: { id: it.variantId, stock: { not: null } }, data: { stock: { increment: it.quantity } } });
-  }
 }
 
 export async function markOrderPaid(orderId: string, by: string) {
@@ -40,8 +33,22 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
   const o = await db.order.findFirst({ where: { id: orderId, storeId }, include: { store: true } });
   if (!o || o.status === status) return;
   if (o.status === "CANCELED") return; // un pedido cancelado no se reabre
-  if (status === "CANCELED") await restock(orderId);
-  await db.order.update({ where: { id: orderId }, data: { status, ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) } });
+  const data = { status, ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
+  // La transición es condicional: si dos cancelaciones llegan juntas, solo la primera repone stock y cupón.
+  const changed = await db.$transaction(async (tx) => {
+    const r = await tx.order.updateMany({ where: { id: orderId, storeId, status: { notIn: ["CANCELED", status] } }, data });
+    if (r.count !== 1) return false;
+    if (status === "CANCELED") {
+      const items = await tx.orderItem.findMany({ where: { orderId } });
+      for (const it of items)
+        if (it.variantId && (await tx.variant.findUnique({ where: { id: it.variantId }, select: { id: true } })))
+          await applyStockChange(tx, { storeId, variantId: it.variantId, delta: it.quantity, reason: "ORDER_CANCELED", refId: orderId });
+      if (o.couponCode)
+        await tx.coupon.updateMany({ where: { storeId, code: o.couponCode, uses: { gt: 0 } }, data: { uses: { decrement: 1 } } });
+    }
+    return true;
+  });
+  if (!changed) return;
   await addEvent(orderId, "status", ORDER_STATUS[status].label + (extra?.trackingCode ? ` · seguimiento ${extra.trackingCode}` : ""));
   const link = appUrl(`/${o.store.slug}/pedido/${o.publicToken}`);
   const msg: Partial<Record<OrderStatus, string>> = {
