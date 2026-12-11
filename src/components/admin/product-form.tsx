@@ -148,7 +148,7 @@ export function ProductForm({
                   <div key={url} className="group relative aspect-square overflow-hidden rounded-[4px] bg-papel-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="h-full w-full object-cover" />
-                    {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-md bg-tinta/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Portada</span> : null}
+                    {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-[4px] bg-tinta/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Portada</span> : null}
                     <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                       <span className="flex gap-1">
                         <IconBtn label="Mover a la izquierda" disabled={i === 0} onClick={() => setImages((p) => swap(p, i, i - 1))}>
@@ -201,7 +201,7 @@ export function ProductForm({
             <CardHeader title="Stock y variantes" description="Dejá el stock vacío si no querés controlarlo." />
             <div className="flex flex-col gap-4 p-5">
               <label className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--color-ink)]" checked={hasVariants} onChange={(e) => setHasVariants(e.target.checked)} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--color-verde)]" checked={hasVariants} onChange={(e) => setHasVariants(e.target.checked)} />
                 <span className="font-semibold">Este producto tiene variantes (talle, color, sabor…)</span>
               </label>
 
@@ -323,7 +323,7 @@ function IconBtn({ children, label, onClick, disabled }: { children: React.React
 function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <label className="flex cursor-pointer items-start gap-3">
-      <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--color-ink)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[var(--color-verde)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         <span className="block font-semibold">{label}</span>
         {hint ? <span className="text-[13px] text-tinta-2">{hint}</span> : null}
@@ -357,7 +357,7 @@ function OptionEditor({ option, onChange, onRemove }: { option: Option; onChange
           </span>
         ))}
         <input
-          className={cn("h-8 min-w-40 flex-1 rounded-md bg-transparent px-1 text-[15px] outline-none placeholder:text-tinta-2/80")}
+          className={cn("h-8 min-w-40 flex-1 rounded-[4px] bg-transparent px-1 text-[15px] outline-none placeholder:text-tinta-2/80")}
           placeholder={option.values.length ? "Agregar otro…" : "Escribí un valor y Enter (ej: S, M, L)"}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

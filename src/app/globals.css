@@ -32,22 +32,6 @@
   --color-t-line-strong: #8b908d; /* bordes de campos, 3.2:1 */
   --color-t-soft: #f4f4f2;
 
-  /* Alias heredados (papel madera). Se eliminan en la Task 7 de P1. */
-  --color-kraft: var(--color-manzana);
-  --color-kraft-light: var(--color-plano);
-  --color-kraft-pale: var(--color-plano);
-  --color-kraft-deep: var(--color-tinta-2);
-  --color-kraft-ink: var(--color-tinta);
-  --color-ink: var(--color-verde);
-  --color-ink-dark: var(--color-verde-osc);
-  --color-ink-soft: var(--color-zona);
-  --color-paper: var(--color-papel);
-  --color-paper-2: var(--color-papel-2);
-  --color-char: var(--color-tinta);
-  --color-muted: var(--color-tinta-2);
-  --color-line: var(--color-filete);
-  --color-line-strong: var(--color-filete-fuerte);
-
   --radius-control: 4px;
   --radius-card: 6px;
   --shadow-card: none;
@@ -58,8 +42,8 @@
 
 @layer base {
   html {
-    color: var(--color-char);
-    background: var(--color-paper);
+    color: var(--color-tinta);
+    background: var(--color-papel);
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
@@ -118,20 +102,9 @@
   text-transform: uppercase;
   letter-spacing: 0.09em;
 }
-/* Alias heredados: .font-wide y .font-semiwide pasan al display del plano. Se eliminan en la Task 7. */
-.font-wide {
-  font-family: var(--font-display);
-  font-stretch: 88%;
-  font-variation-settings: "wdth" 88;
-}
-.font-semiwide {
-  font-stretch: 92%;
-  font-variation-settings: "wdth" 92;
-}
 
 /* Superficie de plano: manzanas separadas por calles. Es el mapa, no una trama decorativa. */
-.plano-surface,
-.kraft-surface {
+.plano-surface {
   --cuadra: 118px;
   --calle: 14px;
   background-color: var(--color-plano);
@@ -149,9 +122,8 @@
 }
 
 /* Marcador: globo de texto con punta, como el rótulo de un local en el plano.
-   .stamp es el alias heredado y se elimina en la Task 7. */
-.marcador,
-.stamp {
+ */
+.marcador {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -162,8 +134,7 @@
   font-weight: 700;
   line-height: 1.15;
 }
-.marcador::after,
-.stamp::after {
+.marcador::after {
   content: "";
   position: absolute;
   left: 0.9em;
@@ -187,8 +158,7 @@
     transform: translateY(0);
   }
 }
-.marcador-planta,
-.stamp-land {
+.marcador-planta {
   animation: marcador-planta 520ms var(--ease-out-expo) 300ms both;
 }
 
@@ -198,12 +168,6 @@
   border: 1.5px dashed var(--color-verde);
 }
 
-/* Alias heredado: etiqueta colgante pasa a ser un recuadro chico. Se elimina en la Task 7. */
-.tag {
-  background: var(--color-papel);
-  border: 1px solid var(--color-tinta);
-  padding-left: 12px;
-}
 
 /* Tiendas: variables por comercio */
 .store-theme {

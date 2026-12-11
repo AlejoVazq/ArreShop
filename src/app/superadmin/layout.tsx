@@ -11,7 +11,7 @@ export default async function SuperLayout({ children }: { children: React.ReactN
       <header className="border-b border-filete bg-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-8">
           <Logo />
-          <span className="rounded-md bg-tinta px-2 py-0.5 text-[12px] font-bold text-white">Superadmin</span>
+          <span className="rounded-[4px] bg-tinta px-2 py-0.5 text-[12px] font-bold text-white">Superadmin</span>
           <nav className="flex gap-4 text-[14.5px] font-semibold">
             <Link href="/superadmin" className="hover:text-verde">Tiendas</Link>
             <Link href="/superadmin/planes" className="hover:text-verde">Planes</Link>

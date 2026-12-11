@@ -16,9 +16,9 @@
 | filete / filete-fuerte | #CBD2C7 / #7F8A82 | Hairlines / field borders (3:1) |
 | ok / warn / bad (+ -soft) | #2C6E2F / #8F5300 / #B42318 | Status only, always with text |
 
-The legacy names from the kraft world (`kraft*`, `ink*`, `paper*`, `char`, `muted`, `line*`) are aliases of these tokens. They are removed in P1 Task 7, after every screen has been rewritten.
+The legacy color names from the kraft world were removed in P1 Task 7. Only the prop values `variant="kraft"` (Button: solid tinta) and `tone="kraft"` (Badge: plano) keep the old name, to avoid changing the component API.
 
-**Storefronts do not use the platform palette.** Each store sets `--brand` (merchant color) and `--brand-contrast` (from `contrastText()` in `src/lib/color.ts`) on `.store-theme`, over neutral white and #F4F2EE. The only thing a store takes from the plan is its own location: address, hours and delivery zone.
+**Storefronts do not use the platform palette.** Each store sets `--brand` (merchant color) and `--brand-contrast` (from `contrastText()` in `src/lib/color.ts`) on `.store-theme`, over neutral store tokens: `t-ink` #1A1C1B, `t-ink-2` #595E5B, `t-line` #E3E4E2, `t-line-strong` #8B908D, `t-soft` #F4F4F2. `--brand` is only a fill paired with `--brand-contrast`; text and focus rings use `t-ink`. The only thing a store takes from the plan is its own location: address, hours and delivery zone.
 
 ## Type
 Archivo (Omnibus-Type, AR), variable width.

@@ -28,7 +28,7 @@ export default async function CouponsPage() {
                 const used = c.maxUses !== null && c.uses >= c.maxUses;
                 return (
                   <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-                    <span className="rounded-md border-2 border-dashed border-kraft-deep bg-plano px-2.5 py-1 font-mono text-[14px] font-bold tracking-wide text-tinta">{c.code}</span>
+                    <span className="rounded-[4px] border-2 border-dashed border-tinta-2 bg-plano px-2.5 py-1 font-mono text-[14px] font-bold tracking-wide text-tinta">{c.code}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">
                         {c.type === "PERCENT" ? `${c.value}% off` : c.type === "FIXED" ? `${formatARS(c.value)} off` : "Envío gratis"}

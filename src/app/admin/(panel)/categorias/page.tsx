@@ -24,7 +24,7 @@ export default async function CategoriesPage() {
                   <form action={renameCategoryAction} className="flex min-w-0 flex-1 items-center gap-2">
                     <input type="hidden" name="id" value={c.id} />
                     <Input name="name" defaultValue={c.name} className="h-10 border-transparent bg-transparent font-semibold hover:border-filete focus:bg-white" aria-label="Nombre" />
-                    <button className="hidden rounded-md px-2 py-1 text-[13px] font-semibold text-verde hover:bg-zona sm:block">Guardar</button>
+                    <button className="hidden rounded-[4px] px-2 py-1 text-[13px] font-semibold text-verde hover:bg-zona sm:block">Guardar</button>
                   </form>
                   <span className="w-24 text-right text-[13px] text-tinta-2">{c._count.products} productos</span>
                   <form action={moveCategoryAction} className="flex">
