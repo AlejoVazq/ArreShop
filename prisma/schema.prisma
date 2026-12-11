@@ -181,6 +181,9 @@ model Store {
   pages          StorePage[]
   visits         StoreVisit[]
   stockMovements StockMovement[]
+  vertical       String? // rubro (src/lib/verticals); null = general
+  isDemo         Boolean         @default(false)
+  demoNote       String? // para qué reunión es la demo
 }
 
 model StoreVisit {
@@ -194,36 +197,39 @@ model StoreVisit {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  storeId   String
-  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  name      String
-  slug      String
-  sortOrder Int       @default(0)
-  products  Product[]
+  id            String    @id @default(cuid())
+  storeId       String
+  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  sortOrder     Int       @default(0)
+  products      Product[]
+  ageRestricted Boolean   @default(false)
 
   @@unique([storeId, slug])
 }
 
 model Product {
-  id           String          @id @default(cuid())
-  storeId      String
-  store        Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  categoryId   String?
-  category     Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  name         String
-  slug         String
-  description  String?
-  price        Int
-  comparePrice Int? // precio anterior (tachado)
-  published    Boolean         @default(true)
-  featured     Boolean         @default(false)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  images       ProductImage[]
-  options      ProductOption[]
-  variants     Variant[]
-  orderItems   OrderItem[]
+  id            String          @id @default(cuid())
+  storeId       String
+  store         Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name          String
+  slug          String
+  description   String?
+  price         Int
+  comparePrice  Int? // precio anterior (tachado)
+  published     Boolean         @default(true)
+  featured      Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  images        ProductImage[]
+  options       ProductOption[]
+  variants      Variant[]
+  orderItems    OrderItem[]
+  attributes    Json            @default("{}") // ficha del rubro (luz, riego…)
+  ageRestricted Boolean         @default(false)
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -258,6 +264,9 @@ model Variant {
   sku            String?
   orderItems     OrderItem[]
   stockMovements StockMovement[]
+  barcode        String?
+
+  @@index([barcode])
 }
 
 model Customer {
