@@ -39,7 +39,6 @@ export default async function ProductPage({ params }: P) {
   const { s, p } = r;
   const related = await relatedProducts(s.id, p.id, 4);
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
-  const soldOut = p.variants.every((v) => v.stock !== null && v.stock <= 0);
   const ref = { id: p.id, storeId: s.id };
   const adult = p.ageRestricted || !!p.category?.ageRestricted;
   const delivery = [
@@ -64,7 +63,7 @@ export default async function ProductPage({ params }: P) {
           options={p.options.map((o) => ({ name: o.name, values: o.values }))}
           variants={p.variants.map((v) => ({ id: v.id, title: v.title, optionValues: v.optionValues, price: v.price ?? p.price, stock: v.stock }))}
         />
-        <StockAlertForm product={ref} soldOut={soldOut} />
+        <StockAlertForm storeSlug={s.slug} variants={p.variants} />
         {delivery.length ? (
           <ul className="mt-7 divide-y divide-t-line rounded-[6px] border border-t-line">
             {delivery.map((d) => (

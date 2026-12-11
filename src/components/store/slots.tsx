@@ -8,6 +8,7 @@
  */
 import { ProductCard, type CardProduct } from "./product-card";
 import { ProductSpecsView } from "./product-specs";
+import { StockAlertFormView } from "./stock-alert-form";
 
 type ProductRef = { id: string; storeId: string };
 
@@ -20,9 +21,11 @@ export function ReviewsSummary(props: { product: ProductRef }) {
   return null;
 }
 
-export function StockAlertForm(props: { product: ProductRef; soldOut: boolean }) {
-  void props;
-  return null;
+/** Solo para variantes agotadas (stock 0); las de stock ilimitado nunca se agotan. */
+export function StockAlertForm({ storeSlug, variants }: { storeSlug: string; variants: { id: string; title: string; stock: number | null }[] }) {
+  const out = variants.filter((v) => v.stock !== null && v.stock <= 0).map((v) => ({ id: v.id, title: v.title || "Única" }));
+  if (!out.length) return null;
+  return <StockAlertFormView storeSlug={storeSlug} variants={out} />;
 }
 
 export function RelatedProducts({ storeSlug, products, transferPct }: { storeSlug: string; products: (CardProduct & { id: string })[]; transferPct: number }) {

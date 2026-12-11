@@ -190,6 +190,7 @@ model Store {
   loyalty                   Json?
   loyaltyAccounts           LoyaltyAccount[]
   loyaltyCodes              LoyaltyCode[]
+  stockAlerts               StockAlert[]
 }
 
 model StoreVisit {
@@ -271,6 +272,7 @@ model Variant {
   orderItems     OrderItem[]
   stockMovements StockMovement[]
   barcode        String?
+  stockAlerts    StockAlert[]
 
   @@index([barcode])
 }
@@ -538,4 +540,19 @@ model LoyaltyCode {
   createdAt DateTime  @default(now())
 
   @@index([storeId, email])
+}
+
+/// "Avisame cuando haya stock": un email por variante.
+model StockAlert {
+  id         String    @id @default(cuid())
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, email])
+  @@index([storeId, notifiedAt])
 }
