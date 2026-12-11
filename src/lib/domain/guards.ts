@@ -17,6 +17,14 @@ export function superadminPasswordProblem(o: { nodeEnv: string | undefined; pass
   return null;
 }
 
+/** Devuelve un mensaje si APP_SECRET (clave de cifrado de credenciales) no sirve para producción. */
+export function appSecretProblem(o: { nodeEnv: string | undefined; secret: string | undefined }): string | null {
+  if (o.nodeEnv !== "production") return null;
+  if (!o.secret) return "Definí APP_SECRET en .env (32 caracteres o más, por ejemplo: openssl rand -base64 48).";
+  if (o.secret.length < 32) return "APP_SECRET tiene que tener al menos 32 caracteres.";
+  return null;
+}
+
 /** Elige una clave propia del objeto (ignora toString, constructor, etc.). */
 export function pickKey<T extends object>(obj: T, key: string | undefined, fallback: keyof T & string): keyof T & string {
   return key && Object.hasOwn(obj, key) ? (key as keyof T & string) : fallback;

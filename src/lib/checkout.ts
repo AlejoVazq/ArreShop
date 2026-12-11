@@ -14,6 +14,7 @@ import { sendEmail } from "./email";
 import { appUrl } from "./utils";
 import { token } from "./token";
 import { applyStockChange } from "./stock";
+import { readMaybeEncrypted } from "./crypto";
 
 export const checkoutSchema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(99) })).min(1, "Tu carrito está vacío"),
@@ -140,7 +141,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   }
   if (method === "MERCADOPAGO" && store.mpAccessToken) {
     const pref = await createMpPreference({
-      accessToken: store.mpAccessToken, orderId: order.id, storeId: store.id, storeSlug: store.slug, publicToken: order.publicToken,
+      accessToken: readMaybeEncrypted(store.mpAccessToken)!, orderId: order.id, storeId: store.id, storeSlug: store.slug, publicToken: order.publicToken,
       title: `${store.name} · Pedido #${order.number}`, total: order.total, payerEmail: order.contactEmail,
     });
     if (pref) {

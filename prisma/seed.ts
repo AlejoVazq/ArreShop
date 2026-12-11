@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
-import { superadminPasswordProblem } from "../src/lib/domain/guards";
+import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
 const tok = () => randomBytes(18).toString("base64url");
@@ -11,6 +11,8 @@ const tok = () => randomBytes(18).toString("base64url");
 async function main() {
   const problem = superadminPasswordProblem({ nodeEnv: process.env.NODE_ENV, password: process.env.SUPERADMIN_PASSWORD });
   if (problem) throw new Error(problem);
+  const secretProblem = appSecretProblem({ nodeEnv: process.env.NODE_ENV, secret: process.env.APP_SECRET });
+  if (secretProblem) throw new Error(secretProblem);
   for (const p of DEFAULT_PLANS) await db.plan.upsert({ where: { code: p.code }, update: {}, create: p });
   const plan = await db.plan.findUniqueOrThrow({ where: { code: "comercio" } });
 

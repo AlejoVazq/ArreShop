@@ -24,6 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql://mitienda:${POSTGRES_PASSWORD}@db:5432/mitienda?schema=public
       UPLOAD_DIR: /app/uploads
+      APP_SECRET: ${APP_SECRET:?Definí APP_SECRET en .env (32+ caracteres)}
     volumes:
       - uploads:/app/uploads
 

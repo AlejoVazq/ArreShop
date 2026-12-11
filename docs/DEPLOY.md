@@ -25,6 +25,7 @@ Variables a completar en `.env`:
 | `APP_URL` | `http://IP-DEL-VPS` (cuando tengas dominio: `https://tudominio.com`) |
 | `DOMAIN` | `:80` hasta tener dominio; después `tudominio.com` |
 | `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` | tu usuario de superadmin (**cambialos**) |
+| `APP_SECRET` | clave para cifrar credenciales de los comercios. **Obligatoria**, 32+ caracteres: `openssl rand -base64 48`. No la cambies después (lo cifrado dejaría de leerse). |
 | `CVU_WEBHOOK_SECRET` | una clave larga inventada |
 | `SEED_DEMO` | `1` si querés la tienda demo "La Esquina" para mostrarla, `0` si no |
 | `SMTP_*` | opcional, para que salgan los emails (si no, se registran en el log) |

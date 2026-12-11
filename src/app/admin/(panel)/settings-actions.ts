@@ -6,6 +6,7 @@ import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
 import { saveUpload } from "@/lib/upload";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
+import { encryptSecret } from "@/lib/crypto";
 import type { ActionResult } from "@/components/ui/action-form";
 import { bool, optStr, str } from "@/lib/utils";
 
@@ -57,7 +58,9 @@ export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise
   if (cbu && cbu.length !== 22) return { error: "El CBU/CVU tiene que tener 22 números" };
   const disc = parseInt(str(fd, "transferDiscount") || "0", 10);
   const mpEnabled = bool(fd, "mpEnabled");
-  const mpAccessToken = optStr(fd, "mpAccessToken");
+  // El token nunca vuelve al navegador: vacío = conservar el guardado.
+  const newMpToken = optStr(fd, "mpAccessToken");
+  const mpAccessToken = newMpToken ? encryptSecret(newMpToken) : store.mpAccessToken;
   if (mpEnabled && !mpAccessToken) return { error: "Para activar Mercado Pago pegá tu Access Token" };
   const cash = bool(fd, "cashEnabled"), cvu = bool(fd, "cvuEnabled");
   if (cvu && !cvuAvailableFor(store.slug))

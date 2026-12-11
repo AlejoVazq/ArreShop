@@ -75,7 +75,7 @@ export default async function PaymentsPage() {
             <Toggle name="mpEnabled" defaultChecked={s.mpEnabled} label="Aceptar Mercado Pago" />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Access Token" htmlFor="mpAccessToken" hint={<>Lo sacás en Mercado Pago → Tu negocio → Configuración → Credenciales.</>}>
-                <Input id="mpAccessToken" name="mpAccessToken" type="password" defaultValue={s.mpAccessToken ?? ""} placeholder="APP_USR-…" autoComplete="off" />
+                <Input id="mpAccessToken" name="mpAccessToken" type="password" defaultValue="" placeholder={s.mpAccessToken ? "Guardado ✓ · pegá uno nuevo para reemplazarlo" : "APP_USR-…"} autoComplete="off" />
               </Field>
               <Field label="Public Key (opcional)" htmlFor="mpPublicKey">
                 <Input id="mpPublicKey" name="mpPublicKey" defaultValue={s.mpPublicKey ?? ""} autoComplete="off" />
