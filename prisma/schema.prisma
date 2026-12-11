@@ -184,6 +184,7 @@ model Store {
   vertical       String? // rubro (src/lib/verticals); null = general
   isDemo         Boolean         @default(false)
   demoNote       String? // para qué reunión es la demo
+  carts          Cart[]
 }
 
 model StoreVisit {
@@ -442,4 +443,32 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([storeId])
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  RECOVERED
+  EXPIRED
+}
+
+/// Carrito guardado al empezar el checkout (para recuperar carritos abandonados).
+model Cart {
+  id             String     @id @default(cuid())
+  storeId        String
+  store          Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  token          String     @unique
+  items          Json // {variantId, qty}[]
+  email          String?
+  phone          String?
+  name           String?
+  subtotal       Int        @default(0)
+  status         CartStatus @default(ACTIVE)
+  lastActivityAt DateTime   @default(now())
+  remindersSent  Int        @default(0)
+  recoveryCoupon String?
+  orderId        String?    @unique
+  createdAt      DateTime   @default(now())
+
+  @@index([storeId, status, lastActivityAt])
 }

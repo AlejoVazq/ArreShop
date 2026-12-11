@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { CheckoutError, checkoutSchema, placeOrder, priceCart } from "@/lib/checkout";
+import { saveCartDraft } from "@/lib/carts";
 import { quoteShipping } from "@/lib/domain/shipping";
 import { validateCoupon } from "@/lib/domain/coupons";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
@@ -51,6 +52,15 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     shipping: quoteShipping(store, store.shippingZones, subtotal).map(({ id, label, detail, price, needsAddress }) => ({ id, label, detail, price, needsAddress })),
     payments, transferDiscount: store.transferDiscount, coupon, couponError,
   };
+}
+
+/** Borrador del carrito desde el checkout (para recuperar carritos abandonados). Nunca falla hacia el comprador. */
+export async function saveCartDraftAction(storeSlug: string, token: string, data: { items: { variantId: string; qty: number }[]; email?: string; phone?: string; name?: string }) {
+  try {
+    await saveCartDraft(storeSlug, token, data);
+  } catch (e) {
+    console.error("saveCartDraft", e);
+  }
 }
 
 export async function placeOrderAction(storeSlug: string, raw: unknown): Promise<{ error: string } | { url: string; external: boolean }> {

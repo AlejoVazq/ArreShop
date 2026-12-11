@@ -30,6 +30,8 @@ export const checkoutSchema = z.object({
   note: z.string().trim().max(500).optional(),
   /** El comprador confirmó que es mayor de 18 (obligatorio si hay productos +18). */
   adultConfirmed: z.boolean().optional(),
+  /** Token del carrito guardado (para marcarlo convertido). */
+  cartToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
@@ -135,6 +137,8 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
       const r = await applyStockChange(tx, { storeId: store.id, variantId: l.variant.id, delta: -l.qty, reason: "ONLINE_ORDER", refId: created.id });
       if (!r.ok) throw new CheckoutError(`Justo se agotó ${l.variant.product.name}. Revisá tu carrito.`);
     }
+    if (input.cartToken)
+      await tx.cart.updateMany({ where: { token: input.cartToken, storeId: store.id, status: { in: ["ACTIVE", "RECOVERED"] } }, data: { status: "CONVERTED", orderId: created.id } });
     return created;
   });
 

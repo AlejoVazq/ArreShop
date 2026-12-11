@@ -7,7 +7,7 @@ import { useCart } from "./cart";
 import { formatARS } from "@/lib/domain/money";
 import { computeTotals } from "@/lib/domain/cart";
 import { ProductThumb } from "@/components/product-thumb";
-import { placeOrderAction, quoteCartAction, type Quote } from "@/app/[store]/checkout-actions";
+import { placeOrderAction, quoteCartAction, saveCartDraftAction, type Quote } from "@/app/[store]/checkout-actions";
 import { cn } from "@/lib/utils";
 import { brandBtn, wrap } from "./styles";
 
@@ -15,7 +15,7 @@ const input = "h-12 w-full rounded-[6px] border border-t-line-strong bg-white px
 const lbl = "mb-1.5 block text-[14px] font-semibold";
 
 export function CheckoutView({ storeSlug }: { storeSlug: string }) {
-  const { lines, ready, clear, replace } = useCart();
+  const { lines, ready, clear, replace, cartToken } = useCart();
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,10 +32,28 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const items = useMemo(() => lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), [lines]);
   const key = JSON.stringify(items);
 
+  // Cupón del link de recuperación de carrito
+  useEffect(() => {
+    try {
+      const c = sessionStorage.getItem(`mt_coupon_${storeSlug}`);
+      if (c) { setCouponInput(c); setCoupon(c); }
+    } catch {}
+  }, [storeSlug]);
+
   useEffect(() => {
     const saved = localStorage.getItem("mt_buyer");
     if (saved) try { setForm((f) => ({ ...f, ...JSON.parse(saved) })); } catch {}
   }, []);
+
+  // Guarda el borrador (con debounce) al cambiar el contacto o los productos con el checkout abierto.
+  useEffect(() => {
+    if (!ready || !cartToken || !items.length) return;
+    const t = setTimeout(() => {
+      saveCartDraftAction(storeSlug, cartToken, { items, email: form.email || undefined, phone: form.phone || undefined, name: form.name || undefined });
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, cartToken, key, form.email, form.phone, form.name, storeSlug]);
 
   useEffect(() => {
     if (!ready) return;
@@ -82,7 +100,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     setError(null);
     localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
     start(async () => {
-      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined });
+      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined });
       if ("error" in r) {
         setError(r.error);
         window.scrollTo({ top: 0, behavior: "smooth" });
