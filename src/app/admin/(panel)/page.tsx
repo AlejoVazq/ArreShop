@@ -3,6 +3,7 @@ import { ArrowRight, Check, PackagePlus, Palette, ShoppingBag, TicketPercent, Wa
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
+import { ART_TZ, salesWindows } from "@/lib/domain/dates";
 import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { CopyLink } from "@/components/admin/copy-link";
@@ -12,22 +13,11 @@ import { dismissOnboardingAction } from "./settings-actions";
 
 export const metadata = { title: "Inicio" };
 
-function startOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ bienvenida?: string }> }) {
   const { store } = await requireStore();
   const sp = await searchParams;
   const now = new Date();
-  const today = startOfDay(now);
-  const from30 = new Date(today.getTime() - 29 * 86400_000);
-  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-  const prevMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-  // Mismo tramo del mes anterior (del 1 al día de hoy), para comparar parejo.
-  const prevMonthSameDay = new Date(prevMonthStart.getFullYear(), prevMonthStart.getMonth(), Math.min(today.getDate(), new Date(today.getFullYear(), today.getMonth(), 0).getDate()) + 1);
+  const { today, from30, monthStart, prevMonthStart, prevMonthSameDay } = salesWindows(now);
   const since = prevMonthStart < from30 ? prevMonthStart : from30;
 
   const [paid, toPrepare, awaitingPayment, recent, productCount, visits30] = await Promise.all([
@@ -54,7 +44,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const d = new Date(from30.getTime() + i * 86400_000);
     const next = new Date(d.getTime() + 86400_000);
     const os = last30.filter((o) => o.createdAt >= d && o.createdAt < next);
-    return { day: d.toISOString(), label: new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short" }).format(d), total: sum(os), orders: os.length };
+    return { day: d.toISOString(), label: new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", timeZone: ART_TZ }).format(d), total: sum(os), orders: os.length };
   });
 
   const checklist = [
@@ -67,7 +57,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const doneSteps = checklist.filter((c) => c.done).length;
   const showChecklist = !store.onboardingDone;
   const link = appUrl(`/${store.slug}`);
-  const monthName = new Intl.DateTimeFormat("es-AR", { month: "long" }).format(today);
+  const monthName = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: ART_TZ }).format(today);
   const monthSales = sum(monthOrders), prevSales = sum(prevMonthOrders);
   const monthDiff = prevSales > 0 ? Math.round(((monthSales - prevSales) / prevSales) * 100) : null;
 
@@ -77,7 +67,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="min-w-0">
           <h1 className="font-display text-[28px] leading-tight sm:text-[32px]">{sp.bienvenida ? "¡Tu tienda ya está online!" : store.name}</h1>
           <p className="mt-1 text-[15px] text-tinta-2">
-            {sp.bienvenida ? "Compartí el link con tus clientes y empezá a vender." : `Hoy, ${new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(now)}`}
+            {sp.bienvenida ? "Compartí el link con tus clientes y empezá a vender." : `Hoy, ${new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: ART_TZ }).format(now)}`}
           </p>
         </div>
         <CopyLink url={link} />

@@ -12,19 +12,25 @@ export function ActionForm({
   children,
   className,
   resetOnSuccess,
+  onResult,
 }: {
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
+  /** Se llama con cada respuesta del servidor (p. ej. para volver al paso con el error). */
+  onResult?: (state: NonNullable<ActionResult>) => void;
 }) {
   const [state, formAction] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
   const note = useRef<HTMLDivElement>(null);
+  const onResultRef = useRef(onResult);
+  onResultRef.current = onResult;
   useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
     // El aviso aparece arriba del formulario: lo traemos a la vista aunque el botón esté abajo.
-    if (state && (state.error || state.message)) note.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (state && (state.error || state.message)) note.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    if (state) onResultRef.current?.(state);
   }, [state, resetOnSuccess]);
   return (
     <form ref={ref} action={formAction} className={className}>
@@ -52,18 +58,20 @@ export function SubmitButton({
   pendingText = "Guardando…",
   name,
   value,
+  disabled,
 }: {
   children: ReactNode;
   variant?: "primary" | "secondary" | "ghost" | "danger" | "kraft";
   size?: "sm" | "md" | "lg";
   className?: string;
+  disabled?: boolean;
   pendingText?: string;
   name?: string;
   value?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" name={name} value={value} disabled={pending} className={cn(buttonClass(variant, size), className)}>
+    <button type="submit" name={name} value={value} disabled={pending || disabled} className={cn(buttonClass(variant, size), className)}>
       {pending ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" /> {pendingText}

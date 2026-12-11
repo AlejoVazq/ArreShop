@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus } from "lucide-react";
 import { ActionForm, SubmitButton, type ActionResult } from "@/components/ui/action-form";
 import { Button, Field, Input, Toggle } from "@/components/ui";
@@ -22,11 +22,38 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
   const [category, setCategory] = useState("");
   const [color, setColor] = useState(PRESETS[0]);
   const [logo, setLogo] = useState<string | null>(null);
+  const [whatsapp, setWhatsapp] = useState("");
+  const [samples, setSamples] = useState(true);
+  const [armed, setArmed] = useState(false); // el botón Crear aparece donde estaba Siguiente: evita el doble clic
+  const logoFile = useRef<File | null>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    stepRefs.current[step]?.focus();
+    if (step !== 2) return setArmed(false);
+    const t = setTimeout(() => setArmed(true), 450);
+    return () => clearTimeout(t);
+  }, [step]);
+  useEffect(() => () => { if (logo) URL.revokeObjectURL(logo); }, [logo]);
+
+  // React vacía el input de archivo al terminar el envío: si hubo error, le volvemos a poner el logo elegido.
+  function onResult(r: NonNullable<ActionResult>) {
+    if (!r.error) return;
+    if (logoFile.current && logoInput.current) {
+      const dt = new DataTransfer();
+      dt.items.add(logoFile.current);
+      logoInput.current.files = dt.files;
+    }
+    if (/nombre|direcci/i.test(r.error)) setStep(0);
+  }
   const canNext = step === 0 ? name.trim().length >= 2 : step === 1 ? !!category : true;
   const fg = contrastText(color);
 
   return (
-    <ActionForm action={action} className="mt-8">
+    <ActionForm action={action} onResult={onResult} className="mt-8">
       {/* Enter en los pasos 1 y 2 avanza en vez de enviar el formulario a medias */}
       <div
         onKeyDown={(e) => {
@@ -46,14 +73,14 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
         ))}
       </ol>
 
-      <div className={cn("flex flex-col gap-5", step !== 0 && "hidden")}>
+      <div ref={(el) => { stepRefs.current[0] = el; }} tabIndex={-1} aria-label={STEPS[0]} className={cn("flex flex-col gap-5 outline-none", step !== 0 && "hidden")}>
         <SlugPreview onName={setName} prefix={prefix} initialName={initialName} />
         <Field label="WhatsApp del local (opcional)" htmlFor="whatsapp" hint="Con código de área, sin 0 ni 15. Ej: 2478 55 1234. Tus clientes te van a poder escribir directo.">
-          <Input id="whatsapp" name="whatsapp" inputMode="tel" placeholder="2478 55 1234" />
+          <Input id="whatsapp" name="whatsapp" inputMode="tel" placeholder="2478 55 1234" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </Field>
       </div>
 
-      <div className={cn("flex flex-col gap-5", step !== 1 && "hidden")}>
+      <div ref={(el) => { stepRefs.current[1] = el; }} tabIndex={-1} aria-label={STEPS[1]} className={cn("flex flex-col gap-5 outline-none", step !== 1 && "hidden")}>
         <fieldset>
           <legend className="mb-3 text-[15px] font-semibold">¿Qué vende {name.trim() || "tu local"}?</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -66,11 +93,11 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
           </div>
         </fieldset>
         <div className="rounded-[4px] border border-filete bg-papel px-4 py-3">
-          <Toggle name="samples" defaultChecked label="Cargar productos de ejemplo de tu rubro" hint="Así ves cómo queda tu tienda desde el primer minuto. Los borrás cuando quieras." />
+          <Toggle name="samples" checked={samples} onChange={setSamples} label="Cargar productos de ejemplo de tu rubro" hint="Así ves cómo queda tu tienda desde el primer minuto. Los borrás cuando quieras." />
         </div>
       </div>
 
-      <div className={cn("grid gap-6 sm:grid-cols-[1fr_220px]", step !== 2 && "hidden")}>
+      <div ref={(el) => { stepRefs.current[2] = el; }} tabIndex={-1} aria-label={STEPS[2]} className={cn("grid gap-6 outline-none sm:grid-cols-[1fr_220px]", step !== 2 && "hidden")}>
         <div className="flex flex-col gap-5">
           <fieldset>
             <legend className="mb-3 text-[15px] font-semibold">Color de tu marca</legend>
@@ -94,7 +121,7 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
               ) : (
                 <span className="flex items-center gap-2 text-[14px] font-semibold text-tinta-2"><ImagePlus className="h-5 w-5" /> Subir logo</span>
               )}
-              <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; setLogo(f ? URL.createObjectURL(f) : null); }} />
+              <input ref={logoInput} type="file" name="logo" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0] ?? null; logoFile.current = f; setLogo(f ? URL.createObjectURL(f) : null); }} />
             </label>
             <p className="mt-1.5 text-[13px] text-tinta-2">PNG con fondo transparente queda mejor. Lo podés subir después.</p>
           </div>
@@ -125,7 +152,7 @@ export function CreateStoreWizard({ action, categories, prefix, initialName = ""
         {step < 2 ? (
           <Button type="button" disabled={!canNext} onClick={() => setStep(step + 1)}>Siguiente <ArrowRight className="h-4 w-4" /></Button>
         ) : (
-          <SubmitButton size="lg" pendingText="Armando tu tienda…">Crear mi tienda</SubmitButton>
+          <SubmitButton size="lg" disabled={!armed} pendingText="Armando tu tienda…">Crear mi tienda</SubmitButton>
         )}
       </div>
       </div>

@@ -20,4 +20,10 @@ describe("crear tienda (onboarding en 3 pasos)", () => {
     const s = await createStoreFor({ ownerId: u.id, name: "Almacén", slug: `almacen-${Date.now()}`, category: null, whatsapp: null, withSamples: false });
     expect((await db.store.findUniqueOrThrow({ where: { id: s.id } })).primaryColor).toBe("#1F6F5C");
   });
+
+  it("un color mal formado (inyectado en el form) cae al color por defecto", async () => {
+    const u = await owner();
+    const s = await createStoreFor({ ownerId: u.id, name: "Ferretería", slug: `ferre-${Date.now()}`, category: null, whatsapp: null, withSamples: false, primaryColor: "red;background:url(x)" });
+    expect((await db.store.findUniqueOrThrow({ where: { id: s.id } })).primaryColor).toBe("#1F6F5C");
+  });
 });

@@ -10,7 +10,7 @@ export function SortSelect({ value, hrefs }: { value: string; hrefs: Record<stri
       <select
         value={value}
         onChange={(e) => router.push(hrefs[e.target.value], { scroll: false })}
-        className="h-11 rounded-[6px] border border-t-line-strong bg-white px-2.5 text-[14.5px] font-semibold text-t-ink"
+        className="h-11 rounded-[6px] border border-t-line-strong bg-white px-2.5 text-[16px] font-semibold text-t-ink"
       >
         <option value="nuevos">Más nuevos</option>
         <option value="menor-precio">Menor precio</option>

@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { trapTab } from "@/lib/focus-trap";
 
-/** Cajón lateral con velo. Cierra con Escape, con el velo y con la X; bloquea el scroll del fondo. */
+/** Cajón lateral con velo, montado al final de la tienda (#store-root, fuera del header sticky: así ningún sticky/fixed le pasa por encima).
+ *  Cierra con Escape, con el velo y con la X; atrapa el foco y bloquea el scroll del fondo. */
 export function Drawer({ open, onClose, side = "right", title, children, footer }: {
   open: boolean;
   onClose: () => void;
@@ -19,7 +22,7 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => (e.key === "Escape" ? onClose() : trapTab(e, panel.current));
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = overflow;
@@ -28,7 +31,7 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50">
       <div className="velo absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
       <div
@@ -51,6 +54,7 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
         {footer ? <div className="shrink-0 border-t border-t-line p-5">{footer}</div> : null}
       </div>
-    </div>
+    </div>,
+    document.getElementById("store-root") ?? document.body,
   );
 }

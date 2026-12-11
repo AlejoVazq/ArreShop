@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trapTab } from "@/lib/focus-trap";
 import {
   Home, ShoppingBag, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
   type LucideIcon,
@@ -48,11 +49,20 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!more) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    const prev = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    sheet.current?.focus();
+    const onKey = (e: KeyboardEvent) => (e.key === "Escape" ? setMore(false) : trapTab(e, sheet.current));
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      prev?.focus?.();
+    };
   }, [more]);
 
   const badge = (active: boolean) =>
@@ -148,7 +158,7 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
       {more ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="velo absolute inset-0 bg-tinta/40" onClick={() => setMore(false)} aria-hidden />
-          <div role="dialog" aria-modal="true" aria-label="Menú" className="cajon-izq absolute inset-y-0 left-0 flex w-[min(300px,86vw)] flex-col border-r border-filete bg-papel">
+          <div ref={sheet} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Menú" className="cajon-izq outline-none absolute inset-y-0 left-0 flex w-[min(300px,86vw)] flex-col border-r border-filete bg-papel">
             <div className="flex h-14 items-center justify-between border-b border-filete px-4">
               <Logo />
               <button onClick={() => setMore(false)} className="grid h-11 w-11 place-items-center rounded-[4px] hover:bg-papel-2" aria-label="Cerrar menú">

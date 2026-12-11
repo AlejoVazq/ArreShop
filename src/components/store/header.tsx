@@ -74,7 +74,7 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
       ) : null}
       {search ? <SearchBox slug={slug} autoFocus className="px-4 pb-3 md:hidden" /> : null}
       <Drawer open={menu} onClose={closeMenu} side="left" title={name}>
-        <nav className="flex flex-col p-2" aria-label="Categorías">
+        <nav className="flex flex-col p-2" aria-label="Categorías" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) closeMenu(); }}>
           <Link href={`/${slug}`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Inicio</Link>
           <Link href={`/${slug}/productos`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Todos los productos</Link>
           {categories.length ? <p className="mt-3 border-t border-t-line px-3 pb-1 pt-4 text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Categorías</p> : null}
@@ -125,7 +125,7 @@ function SearchBox({ slug, className, autoFocus }: { slug: string; className?: s
         autoFocus={autoFocus}
         placeholder="Buscar productos"
         aria-label="Buscar productos"
-        className="h-11 w-full rounded-[6px] border border-t-line-strong bg-white pl-10 pr-3 text-[15px] outline-none focus:border-t-ink"
+        className="h-11 w-full rounded-[6px] border border-t-line-strong bg-white pl-10 pr-3 text-[16px] outline-none focus:border-t-ink"
       />
     </form>
   );

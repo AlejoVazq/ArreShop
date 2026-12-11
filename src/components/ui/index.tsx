@@ -67,11 +67,11 @@ export function MoneyInput({ className, ...p }: ComponentProps<"input">) {
   );
 }
 
-export function Toggle({ name, defaultChecked, label, hint }: { name: string; defaultChecked?: boolean; label: string; hint?: ReactNode }) {
+export function Toggle({ name, defaultChecked, checked, onChange, label, hint }: { name: string; defaultChecked?: boolean; checked?: boolean; onChange?: (checked: boolean) => void; label: string; hint?: ReactNode }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 py-1">
       <span className="relative mt-0.5 inline-flex shrink-0">
-        <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
+        <input type="checkbox" name={name} {...(checked === undefined ? { defaultChecked } : { checked, onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChange?.(e.target.checked) })} className="peer sr-only" />
         <span className="h-6 w-10 rounded-full bg-filete-fuerte transition-colors peer-checked:bg-verde peer-focus-visible:ring-2 peer-focus-visible:ring-verde peer-focus-visible:ring-offset-2" />
         <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgb(29_42_36/0.3)] transition-transform duration-200 ease-out peer-checked:translate-x-4" />
       </span>
