@@ -42,6 +42,17 @@ const EXTERNOS: LocalMapa[] = [
     href: "https://ensushi.ar",
     color: "#CC1222",
   },
+  {
+    id: "krubarber",
+    name: "KruBarber",
+    rubro: "Barbería",
+    address: "Gral. Hornos 842, Arrecifes",
+    lng: -60.1002, // punto aproximado sobre Gral. Hornos (geocodificado por calle)
+    lat: -34.0674,
+    kind: "real",
+    href: "https://agenda2.tech/n/krubarber", // turnos en Agenda2
+    color: "#1E3A8A",
+  },
 ];
 
 export async function localesDelMapa(): Promise<LocalMapa[]> {
