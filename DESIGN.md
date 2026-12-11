@@ -1,4 +1,4 @@
-# DESIGN.md — MiTienda
+# DESIGN.md — ArreShop
 
 **World: Plano del pueblo.** The platform drawn on the town plan: city blocks, street names, the merchant's lot marked in green, a dashed delivery zone, a legend box with a hairline frame. The argument is locality: your shop, your zone, every neighbour who can buy from you. The chosen direction is in `docs/design/direccion.md`. Tokens live in `src/app/globals.css` (`@theme`). The catalogue of every base component in every state is `/dev/ui`, which only exists outside production.
 
@@ -52,7 +52,7 @@ Archivo (Omnibus-Type, AR), variable width.
 - **EmptyState:** a dashed zone square holding the icon. The copy says what will appear here and how to make it happen.
 - **Marker (`.marcador`):** tinta label with a pointer, naming a place or a state ("Vivero Las Rosas · abierto").
 - **Zone (`.zona`):** dashed verde area at 12% tint.
-- **Logo:** a 2×2 city block with the bottom-right lot in verde, plus "MiTienda" in display. Tones: ink and light.
+- **Logo:** a 2×2 city block with the bottom-right lot in verde, plus "ArreShop" in display. Tones: ink and light.
 - Confirmations stay inline in two taps (`ConfirmButton`), never browser dialogs.
 
 ## Motion

@@ -1,6 +1,6 @@
 # Demos para reuniones
 
-Una demo es una tienda de muestra que armás en dos minutos para mostrarle MiTienda a un comercio. Tiene productos y pedidos de ejemplo, y en la tienda aparece un aviso de que es una demostración. Los pedidos no son reales, y el pago por CVU se puede simular aunque estés en producción.
+Una demo es una tienda de muestra que armás en dos minutos para mostrarle ArreShop a un comercio. Tiene productos y pedidos de ejemplo, y en la tienda aparece un aviso de que es una demostración. Los pedidos no son reales, y el pago por CVU se puede simular aunque estés en producción.
 
 Todo se maneja desde **Superadmin → Demos** (`/superadmin/demos`).
 

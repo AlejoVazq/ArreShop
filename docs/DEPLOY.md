@@ -1,4 +1,4 @@
-# Publicar MiTienda en tu VPS
+# Publicar ArreShop en tu VPS
 
 Probado con Ubuntu 22.04 o 24.04. Necesitás acceso SSH y los puertos 80 y 443 abiertos.
 

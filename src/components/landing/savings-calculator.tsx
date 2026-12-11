@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { formatARS } from "@/lib/domain/money";
+import { BRAND } from "@/lib/brand";
 
 /**
  * Comparación honesta: ventas por mes × comisión de otra plataforma + su abono,
@@ -49,7 +50,7 @@ export function SavingsCalculator({ ourMonthly }: { ourMonthly: number }) {
       </div>
       <dl className="tabular flex flex-col justify-center gap-3 p-6 text-[16px] sm:p-8" aria-live="polite">
         <div className="flex justify-between gap-4"><dt className="text-tinta-2">Con comisión pagás por mes</dt><dd className="font-semibold">{formatARS(theirs)}</dd></div>
-        <div className="flex justify-between gap-4"><dt className="text-tinta-2">Con MiTienda (plan más chico)</dt><dd className="font-semibold">{formatARS(ourMonthly)}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-tinta-2">Con {BRAND.name} (plan más chico)</dt><dd className="font-semibold">{formatARS(ourMonthly)}</dd></div>
         <div className="mt-2 border-t-[1.5px] border-tinta pt-4">
           <dt className="text-[15px] font-semibold">{diff >= 0 ? "Te ahorrás por mes" : "Con tus números, hoy te conviene la otra"}</dt>
           <dd className={diff >= 0 ? "font-display text-[44px] leading-none text-verde" : "font-display text-[32px] leading-none"}>{formatARS(Math.abs(diff))}</dd>
