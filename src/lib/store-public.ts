@@ -14,7 +14,7 @@ export const getPublicStore = cache(async (slug: string) => {
   });
 });
 
-const adultCategory = { select: { ageRestricted: true, section: { select: { ageRestricted: true } } } };
+const adultCategory = { select: { ageRestricted: true, sectionId: true, section: { select: { ageRestricted: true } } } };
 
 /** Lo que `isAdultProduct` necesita de un producto: el propio, su categoría y sección, y lo mismo de cada ítem si es combo. */
 export const adultSelect = {
@@ -25,7 +25,7 @@ export const adultSelect = {
 
 export const productCardInclude = {
   images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
-  variants: { select: { stock: true, price: true } },
+  variants: { select: { id: true, title: true, stock: true, price: true } },
   category: adultCategory,
   bundleItems: adultSelect.bundleItems,
 };
@@ -56,6 +56,12 @@ export function homeCategories(storeId: string, adultOnly: boolean) {
     },
   });
 }
+
+/** Combos de la portada: además de lo de la tarjeta, qué incluye cada uno y a qué precio sueltos. */
+export const comboInclude = {
+  ...productCardInclude,
+  bundleItems: { select: { qty: true, variant: { select: { price: true, product: { select: { name: true, price: true, ageRestricted: true, category: adultCategory } } } } } },
+};
 
 export type HomeSection = { id: string; name: string; slug: string; description: string | null; ageRestricted: boolean; image: string | null; count: number };
 

@@ -50,7 +50,7 @@ export const viveroGrowshop: Vertical = {
   ],
   samples: [
     // Plantas de interior (0)
-    { cat: 0, name: "Monstera deliciosa", price: 2890000, desc: "La costilla de Adán: hojas grandes y caladas. Crece rápido con buena luz indirecta.", image: F + "plantas-de-interior-trio.jpg", barcode: "2000000000001",
+    { cat: 0, name: "Monstera deliciosa", price: 2890000, compare: 3390000, desc: "La costilla de Adán: hojas grandes y caladas. Crece rápido con buena luz indirecta.", image: F + "plantas-de-interior-trio.jpg", barcode: "2000000000001",
       attributes: { luz: "Media sombra", riego: "Moderado", ubicacion: "Interior", mascotas: false, tamano: "60 cm", maceta: "N°20 plástica" } },
     { cat: 0, name: "Maranta tricolor", price: 1590000, desc: "Hojas pintadas que se cierran de noche. Le gusta la humedad.", image: F + "hoja-maranta.jpg", barcode: "2000000000002",
       attributes: { luz: "Sombra", riego: "Frecuente", ubicacion: "Interior", mascotas: true, tamano: "25 cm", maceta: "N°14" } },
@@ -80,10 +80,10 @@ export const viveroGrowshop: Vertical = {
       options: [{ name: "Tamaño", values: ["N°12", "N°16", "N°20"] }], attributes: { maceta: "Barro cocido" } },
     { cat: 4, name: "Jardinera de madera", price: 2450000, desc: "Pino tratado, 60 cm de largo. Ideal para balcones.", image: F + "jardinera-madera-lavanda.jpg", barcode: "2000000000013",
       attributes: { tamano: "60 × 20 × 18 cm", maceta: "Pino tratado" } },
-    { cat: 4, name: "Maceta autorregable N°16", price: 890000, desc: "Con reserva de agua: regás la mitad de veces.", barcode: "2000000000014",
+    { cat: 4, name: "Maceta autorregable N°16", price: 890000, compare: 1050000, desc: "Con reserva de agua: regás la mitad de veces.", barcode: "2000000000014",
       attributes: { maceta: "Plástico reciclado" } },
     // Sustratos (5)
-    { cat: 5, name: "Sustrato universal 50 L", price: 1150000, desc: "Turba, perlita y compost. Para macetas y canteros.", image: F + "sustrato-pala.jpg", barcode: "2000000000015",
+    { cat: 5, name: "Sustrato universal 50 L", price: 1150000, compare: 1390000, desc: "Turba, perlita y compost. Para macetas y canteros.", image: F + "sustrato-pala.jpg", barcode: "2000000000015",
       attributes: { contenido: "50 L" } },
     { cat: 5, name: "Sustrato para cactus y suculentas 5 L", price: 390000, desc: "Con arena y perlita para que drene rápido.", image: F + "brote-en-sustrato.jpg", barcode: "2000000000016",
       attributes: { contenido: "5 L" } },
@@ -121,6 +121,26 @@ export const viveroGrowshop: Vertical = {
     ]),
   ],
 };
+
+/** Combo de muestra: los ítems van por nombre y el precio sale de la suma con un descuento (redondeado a $100). */
+function combo(name: string, desc: string, cat: number, off: number, items: [sample: string, qty: number][], image?: string) {
+  const parts = items.map(([n, qty]) => {
+    const sample = viveroGrowshop.samples.findIndex((x) => x.name === n);
+    if (sample < 0) throw new Error(`Falta la muestra "${n}" para el combo "${name}"`);
+    return { sample, qty };
+  });
+  const sum = parts.reduce((t, it) => t + viveroGrowshop.samples[it.sample].price * it.qty, 0);
+  return { name, desc, cat, image, price: Math.round((sum * (1 - off)) / 10000) * 10000, items: parts };
+}
+
+viveroGrowshop.sampleBundles = [
+  combo("Kit indoor inicial", "Todo para arrancar tu primer indoor: carpa, luz, extracción y timer, listo para armar.", 9, 0.12,
+    [["Carpa indoor 80×80×160 cm", 1], ["Panel LED de cultivo 100 W", 1], ['Extractor de aire 4" (100 mm)', 1], ["Timer analógico", 1]]),
+  combo("Combo nutrición Top Crop", "Crecimiento y floración de la misma línea, más el medidor para controlar el pH del riego.", 7, 0.1,
+    [["Top Crop Veg 250 ml", 1], ["Top Crop Candy 250 ml", 1], ["Medidor de pH digital", 1]]),
+  combo("Kit huerta en casa", "Aromáticas, maceta, sustrato y regadera: tu huerta en el balcón en una sola compra.", 1, 0.1,
+    [["Kit de aromáticas x 3", 1], ["Maceta de barro", 1], ["Sustrato universal 50 L", 1], ["Regadera metálica 5 L", 1]], F + "aromaticas-vasitos.jpg"),
+];
 
 /** Toma muestras del rubro Growshop por nombre, con la categoría de este rubro y solo los atributos que este rubro define. */
 function fromGrow(picks: [name: string, cat: number][]): SampleProduct[] {

@@ -73,7 +73,7 @@ export async function addSampleProducts(storeId: string, verticalId: string | nu
       select: { variants: { select: { id: true }, orderBy: { id: "asc" }, take: 1 } },
       data: {
         storeId, name: it.name, slug: await uniqueProductSlug(storeId, it.name), description: it.desc, price: it.price,
-        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 4,
+        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 8,
         attributes: it.attributes ?? {}, images: it.image ? { create: [{ url: it.image }] } : undefined,
         ageRestricted: v.categories[it.cat]?.ageRestricted ?? false,
         options: { create: options.map((o, j) => ({ name: o.name, values: o.values, sortOrder: j })) },
@@ -81,16 +81,50 @@ export async function addSampleProducts(storeId: string, verticalId: string | nu
       },
     }));
   }
-  // Combos de ejemplo: el stock sale de los componentes, así que su variante no lleva stock propio.
+  for (const b of v.sampleBundles ?? []) await createSampleBundle(storeId, b, cats[b.cat]?.id, v.categories[b.cat]?.ageRestricted ?? false, (i) => created[i]?.variants[0]?.id);
+}
+
+type SampleBundle = NonNullable<ReturnType<typeof getVertical>["sampleBundles"]>[number];
+
+/**
+ * Crea un combo de muestra. El stock sale de los componentes, así que su variante no lleva stock propio.
+ * Sin foto propia usa la del primer componente que tenga.
+ */
+async function createSampleBundle(storeId: string, b: SampleBundle, categoryId: string | undefined, ageRestricted: boolean, variantOf: (sample: number) => string | undefined) {
+  const items = b.items.map((it) => ({ variantId: variantOf(it.sample), qty: it.qty }));
+  if (items.some((it) => !it.variantId)) return false;
+  const image = b.image ?? (await db.productImage.findFirst({
+    where: { product: { variants: { some: { id: { in: items.map((it) => it.variantId!) } } } } },
+    orderBy: { sortOrder: "asc" }, select: { url: true },
+  }))?.url;
+  await db.product.create({
+    data: {
+      storeId, name: b.name, slug: await uniqueProductSlug(storeId, b.name), description: b.desc, price: b.price, kind: "BUNDLE",
+      categoryId, ageRestricted, featured: true,
+      images: image ? { create: [{ url: image }] } : undefined,
+      variants: { create: [{ title: "", optionValues: [], stock: null }] },
+      bundleItems: { create: items.map((it) => ({ variantId: it.variantId!, qty: it.qty })) },
+    },
+  });
+  return true;
+}
+
+/**
+ * Agrega a una tienda que ya existe los combos de muestra de su rubro que todavía no tiene (por nombre),
+ * armados con sus productos de igual nombre. No toca nada más. Devuelve los nombres que creó.
+ */
+export async function addMissingSampleBundles(storeId: string, verticalId: string | null): Promise<string[]> {
+  const v = getVertical(verticalId);
+  const made: string[] = [];
   for (const b of v.sampleBundles ?? []) {
-    await db.product.create({
-      data: {
-        storeId, name: b.name, slug: await uniqueProductSlug(storeId, b.name), description: b.desc, price: b.price, kind: "BUNDLE",
-        categoryId: cats[b.cat]?.id, ageRestricted: v.categories[b.cat]?.ageRestricted ?? false,
-        images: b.image ? { create: [{ url: b.image }] } : undefined,
-        variants: { create: [{ title: "", optionValues: [], stock: null }] },
-        bundleItems: { create: b.items.map((it) => ({ variantId: created[it.sample].variants[0].id, qty: it.qty })) },
-      },
-    });
+    if (await db.product.findFirst({ where: { storeId, name: b.name }, select: { id: true } })) continue;
+    const variants = new Map<number, string>();
+    for (const it of b.items) {
+      const p = await db.product.findFirst({ where: { storeId, name: v.samples[it.sample].name }, select: { variants: { select: { id: true }, orderBy: { id: "asc" }, take: 1 } } });
+      if (p?.variants[0]) variants.set(it.sample, p.variants[0].id);
+    }
+    const cat = await db.category.findFirst({ where: { storeId, slug: slugify(v.categories[b.cat]?.name ?? "") }, select: { id: true, ageRestricted: true } });
+    if (await createSampleBundle(storeId, b, cat?.id, cat?.ageRestricted ?? false, (i) => variants.get(i))) made.push(b.name);
   }
+  return made;
 }
