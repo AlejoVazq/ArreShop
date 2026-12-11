@@ -223,7 +223,8 @@
   position: absolute;
   z-index: -1;
   border-radius: 9999px;
-  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--brand-contrast) 30%, transparent), transparent 68%);
+  background: color-mix(in srgb, var(--brand-contrast) 22%, transparent);
+  filter: blur(56px);
   animation: hero-flota 11s ease-in-out infinite;
   pointer-events: none;
 }
