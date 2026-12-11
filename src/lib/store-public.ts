@@ -16,6 +16,7 @@ export const getPublicStore = cache(async (slug: string) => {
 export const productCardInclude = {
   images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
   variants: { select: { stock: true, price: true } },
+  category: { select: { ageRestricted: true } },
 };
 
 export async function trackVisit(storeId: string) {

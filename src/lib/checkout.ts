@@ -28,6 +28,8 @@ export const checkoutSchema = z.object({
   paymentMethod: z.enum(["TRANSFER", "CVU", "CASH", "MERCADOPAGO"], { message: "Elegí cómo pagar" }),
   coupon: z.string().trim().toUpperCase().optional(),
   note: z.string().trim().max(500).optional(),
+  /** El comprador confirmó que es mayor de 18 (obligatorio si hay productos +18). */
+  adultConfirmed: z.boolean().optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
@@ -37,7 +39,7 @@ export class CheckoutError extends Error {}
 export async function priceCart(storeId: string, items: { variantId: string; qty: number }[]) {
   const variants = await db.variant.findMany({
     where: { id: { in: items.map((i) => i.variantId) }, product: { storeId, published: true } },
-    include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } } } },
+    include: { product: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: { select: { ageRestricted: true } } } } },
   });
   const lines = items.flatMap((i) => {
     const v = variants.find((x) => x.id === i.variantId);
@@ -56,6 +58,9 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   for (const l of lines)
     if (l.variant.stock !== null && l.variant.stock < l.qty)
       throw new CheckoutError(`No hay stock suficiente de ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}. Quedan ${l.variant.stock}.`);
+
+  if (input.adultConfirmed !== true && lines.some((l) => l.variant.product.ageRestricted || l.variant.product.category?.ageRestricted))
+    throw new CheckoutError("Tenés que confirmar que sos mayor de 18 para comprar estos productos");
 
   const subtotalPre = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
 

@@ -7,12 +7,12 @@
  * Mientras no tengan contenido devuelven null: la ficha no reserva espacio vacío.
  */
 import { ProductCard, type CardProduct } from "./product-card";
+import { ProductSpecsView } from "./product-specs";
 
 type ProductRef = { id: string; storeId: string };
 
-export function ProductSpecs(props: { product: ProductRef }) {
-  void props;
-  return null;
+export function ProductSpecs({ attributes, vertical }: { product: ProductRef; attributes: unknown; vertical: string | null }) {
+  return <ProductSpecsView attributes={attributes} vertical={vertical} />;
 }
 
 export function ReviewsSummary(props: { product: ProductRef }) {

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
+import { AdultBlur } from "./age-gate";
 
 export type CardProduct = {
   slug: string; name: string; price: number; comparePrice: number | null;
   images: { url: string }[]; variants: { stock: number | null; price: number | null }[];
+  ageRestricted?: boolean; category?: { ageRestricted: boolean } | null;
 };
 
 /** Precio con el % de transferencia aplicado (mismo redondeo que la ficha). */
@@ -16,12 +18,19 @@ export function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug: stri
   const soldOut = p.variants.length > 0 && p.variants.every((v) => v.stock !== null && v.stock <= 0);
   const prices = p.variants.map((v) => v.price ?? p.price);
   const min = Math.min(p.price, ...prices), max = Math.max(p.price, ...prices);
+  const adult = !!(p.ageRestricted || p.category?.ageRestricted);
   const off = p.comparePrice && p.comparePrice > p.price ? Math.round((1 - p.price / p.comparePrice) * 100) : 0;
   return (
     <Link href={`/${storeSlug}/productos/${p.slug}`} className="group flex min-w-0 flex-col">
       <div className="relative overflow-hidden rounded-[6px]">
-        <ProductThumb url={p.images[0]?.url} name={p.name} className={soldOut ? "opacity-60" : "transition-transform duration-500 ease-out group-hover:scale-[1.03]"} />
-        {p.images[1] && !soldOut ? (
+        {adult ? (
+          <AdultBlur storeSlug={storeSlug}>
+            <ProductThumb url={p.images[0]?.url} name={p.name} className={soldOut ? "opacity-60" : undefined} />
+          </AdultBlur>
+        ) : (
+          <ProductThumb url={p.images[0]?.url} name={p.name} className={soldOut ? "opacity-60" : "transition-transform duration-500 ease-out group-hover:scale-[1.03]"} />
+        )}
+        {p.images[1] && !soldOut && !adult ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.images[1].url} alt="" className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:block" loading="lazy" />
         ) : null}

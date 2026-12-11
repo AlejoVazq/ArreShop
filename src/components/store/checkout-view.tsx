@@ -19,6 +19,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
+  const [adultOk, setAdultOk] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", shippingNotes: "", note: "" });
   const [ship, setShip] = useState("");
   const [pay, setPay] = useState<Quote["payments"][number]["id"] | "">("");
@@ -74,12 +75,14 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const needsAdult = quote.lines.some((l) => l.adult);
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
     start(async () => {
-      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined });
+      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined });
       if ("error" in r) {
         setError(r.error);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -93,7 +96,13 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
 
   const confirm = (
     <>
-      <button disabled={pending || !ship || !pay} className={cn(brandBtn, "h-13 w-full text-[16px]")}>
+      {needsAdult ? (
+        <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-[6px] border border-t-line px-3.5 py-3 text-[14.5px]">
+          <input type="checkbox" required checked={adultOk} onChange={(e) => setAdultOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-t-ink)]" />
+          <span><b>Soy mayor de 18 años.</b> Tu pedido tiene productos solo para mayores de edad.</span>
+        </label>
+      ) : null}
+      <button disabled={pending || !ship || !pay || (needsAdult && !adultOk)} className={cn(brandBtn, "h-13 w-full text-[16px]")}>
         {pending ? <><Loader2 className="h-5 w-5 animate-spin" /> Confirmando…</> : <><Lock className="h-4 w-4" /> Confirmar pedido · <span className="tabular">{formatARS(totals.total)}</span></>}
       </button>
       <p className="mt-3 text-center text-[12.5px] text-t-ink-2">Al confirmar te mostramos cómo pagar.</p>

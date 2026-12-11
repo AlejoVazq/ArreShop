@@ -7,7 +7,7 @@ import { validateCoupon } from "@/lib/domain/coupons";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
 
 export type Quote = {
-  lines: { variantId: string; productId: string; slug: string; name: string; variantTitle: string; price: number; image: string | null; qty: number; maxStock: number | null }[];
+  lines: { variantId: string; productId: string; slug: string; name: string; variantTitle: string; price: number; image: string | null; qty: number; maxStock: number | null; adult: boolean }[];
   removed: number;
   subtotal: number;
   shipping: { id: string; label: string; detail: string | null; price: number; needsAddress: boolean }[];
@@ -27,6 +27,7 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     .map((l) => ({
       variantId: l.variant.id, productId: l.variant.productId, slug: l.variant.product.slug, name: l.variant.product.name, variantTitle: l.variant.title,
       price: l.unitPrice, image: l.variant.product.images[0]?.url ?? null, qty: Math.min(l.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
+      adult: l.variant.product.ageRestricted || !!l.variant.product.category?.ageRestricted,
     }));
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   let coupon: Quote["coupon"] = null, couponError: string | null = null;
