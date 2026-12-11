@@ -80,7 +80,7 @@ El dueño (Alejo) vende ArreShop a comercios. Tiene dos usos para esto:
   - slug `rollup`, nombre "Roll Up! Vivero & Grow", rubro "Vivero y growshop".
   - Logo: el archivo de `Inspo/` se sube por el panel/uploads del servidor; **nunca** se commitea. `Inspo/` se agrega a `.gitignore`.
   - Color: el verde del logo (≈ `#1E7A2E`, a medir sobre el archivo).
-  - WhatsApp `5492478462554`; dirección "Blas Parera 1071 y Av. Edison Hortal", ciudad "Arrecifes"; horario "Lunes a sábado desde las 9 h" (el resto del horario no se ve en Instagram: el dueño lo completa); Instagram `rollupgrowshop_vivero`.
+  - WhatsApp `5492478462554`; dirección "Blas Parera 1071 y Av. Edison Hortal", ciudad "Arrecifes"; horario "Lunes a sábado de 9 a 13 y de 16 a 21 h"; Instagram `rollupgrowshop_vivero`.
   - Nota de demo: "Reunión Roll Up!".
   - Sin enlace en la landing; se accede solo con el link.
 - `docs/DEMOS.md`: agregar cómo crear demos con secciones y el guion con el paso "+18 al entrar a Grow".
