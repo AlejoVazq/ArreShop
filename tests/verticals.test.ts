@@ -4,6 +4,17 @@ import { attributesSchema, getVertical, listVerticals } from "@/lib/verticals";
 describe("registro de rubros", () => {
   for (const v of listVerticals()) {
     describe(v.id, () => {
+      it("toda category.section existe en sections y no hay slugs de sección repetidos", () => {
+        const slugs = (v.sections ?? []).map((x) => x.slug);
+        expect(new Set(slugs).size).toBe(slugs.length);
+        for (const c of v.categories) if (c.section) expect(slugs, c.name).toContain(c.section);
+      });
+      it("todo combo de ejemplo apunta a muestras y categoría válidas", () => {
+        for (const b of v.sampleBundles ?? []) {
+          expect(v.categories[b.cat], b.name).toBeDefined();
+          for (const it of b.items) expect(v.samples[it.sample], `${b.name}: ${it.sample}`).toBeDefined();
+        }
+      });
       it("todo sample.cat es un índice válido de categoría", () => {
         for (const s of v.samples) expect(v.categories[s.cat], s.name).toBeDefined();
       });

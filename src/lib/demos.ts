@@ -92,6 +92,7 @@ export async function resetDemoStore(storeId: string): Promise<void> {
     await tx.coupon.deleteMany({ where: { storeId } });
     await tx.product.deleteMany({ where: { storeId } }); // variantes, fotos, opciones y movimientos de stock en cascada
     await tx.category.deleteMany({ where: { storeId } });
+    await tx.section.deleteMany({ where: { storeId } });
   });
   await addSampleProducts(storeId, s.vertical);
   await addSampleOrders(storeId);
