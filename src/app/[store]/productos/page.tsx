@@ -4,16 +4,20 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getPublicStore, productCardInclude } from "@/lib/store-public";
 import { ProductCard } from "@/components/store/product-card";
+import { SortSelect } from "@/components/store/sort-select";
+import { outlineBtn, wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
 import { pickKey } from "@/lib/domain/guards";
 
 const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" }, "mayor-precio": { price: "desc" }, az: { name: "asc" } } as const;
+const PAGE = 24;
+const MAX_SHOWN = 480;
 
 export async function generateMetadata() {
   return { title: "Productos" };
 }
 
-export default async function Catalog({ params, searchParams }: { params: Promise<{ store: string }>; searchParams: Promise<{ q?: string; cat?: string; orden?: string }> }) {
+export default async function Catalog({ params, searchParams }: { params: Promise<{ store: string }>; searchParams: Promise<{ q?: string; cat?: string; orden?: string; n?: string }> }) {
   const { store: slug } = await params;
   const sp = await searchParams;
   const s = await getPublicStore(slug);
@@ -21,12 +25,16 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   const cat = s.categories.find((c) => c.slug === sp.cat);
   const q = sp.q?.trim();
   const sortKey = pickKey(SORTS, sp.orden, "nuevos");
+  const shown = Math.min(MAX_SHOWN, Math.max(PAGE, Math.ceil((Number(sp.n) || PAGE) / PAGE) * PAGE));
   const where: Prisma.ProductWhereInput = {
     storeId: s.id, published: true,
     ...(cat ? { categoryId: cat.id } : {}),
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}),
   };
-  const products = await db.product.findMany({ where, include: productCardInclude, orderBy: SORTS[sortKey] as Prisma.ProductOrderByWithRelationInput });
+  const [products, total] = await Promise.all([
+    db.product.findMany({ where, include: productCardInclude, orderBy: [SORTS[sortKey] as Prisma.ProductOrderByWithRelationInput, { id: "asc" }], take: shown }),
+    db.product.count({ where }),
+  ]);
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const m = { q, cat: sp.cat, orden: sp.orden, ...o };
@@ -34,43 +42,55 @@ export default async function Catalog({ params, searchParams }: { params: Promis
     const str = u.toString();
     return `/${s.slug}/productos${str ? `?${str}` : ""}`;
   };
+  const transferPct = s.transferEnabled ? s.transferDiscount : 0;
+  const chip = (on: boolean) =>
+    cn("inline-flex h-10 items-center whitespace-nowrap rounded-[6px] border px-3.5 text-[14px] font-semibold transition-colors",
+      on ? "border-transparent bg-[var(--brand)] text-[var(--brand-contrast)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" : "border-t-line hover:border-t-ink");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-[30px] font-bold tracking-[-0.02em]">{q ? `Resultados para “${q}”` : cat ? cat.name : "Todos los productos"}</h1>
-      <p className="mt-1 text-black/55">{products.length} {products.length === 1 ? "producto" : "productos"}</p>
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <div className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          <Link href={qs({ cat: undefined })} className={cn("whitespace-nowrap rounded-full border px-4 py-2 text-[14px] font-semibold", !cat ? "border-transparent bg-[var(--brand)] text-[var(--brand-contrast)]" : "border-black/12 hover:border-black/30")}>
-            Todo
-          </Link>
-          {s.categories.map((c) => (
-            <Link key={c.id} href={qs({ cat: c.slug })} className={cn("whitespace-nowrap rounded-full border px-4 py-2 text-[14px] font-semibold", cat?.id === c.id ? "border-transparent bg-[var(--brand)] text-[var(--brand-contrast)]" : "border-black/12 hover:border-black/30")}>
-              {c.name}
-            </Link>
-          ))}
+    <div className={cn(wrap, "py-8 sm:py-10")}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-t-line pb-4">
+        <div className="min-w-0">
+          <h1 className="break-words text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-[34px]">
+            {q ? `Resultados para “${q}”` : cat ? cat.name : "Todos los productos"}
+          </h1>
+          <p className="tabular mt-1 text-[14.5px] text-t-ink-2">{total} {total === 1 ? "producto" : "productos"}</p>
         </div>
-        <form className="flex items-center gap-2">
-          {q ? <input type="hidden" name="q" value={q} /> : null}
-          {sp.cat ? <input type="hidden" name="cat" value={sp.cat} /> : null}
-          <label htmlFor="orden" className="text-[14px] text-black/55">Ordenar</label>
-          <select id="orden" name="orden" defaultValue={sortKey} className="h-10 rounded-lg border border-black/15 bg-white px-2 text-[14px]">
-            <option value="nuevos">Más nuevos</option>
-            <option value="menor-precio">Menor precio</option>
-            <option value="mayor-precio">Mayor precio</option>
-            <option value="az">A–Z</option>
-          </select>
-          <button className="h-10 rounded-lg bg-black/5 px-3 text-[14px] font-semibold hover:bg-black/10">Aplicar</button>
-        </form>
+        <SortSelect value={sortKey} hrefs={Object.fromEntries(Object.keys(SORTS).map((k) => [k, qs({ orden: k === "nuevos" ? undefined : k, n: undefined })]))} />
       </div>
+
+      {s.categories.length ? (
+        <nav aria-label="Filtrar por categoría" className="sin-barra -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          <Link href={qs({ cat: undefined, n: undefined })} className={chip(!cat)} aria-current={!cat ? "page" : undefined}>Todo</Link>
+          {s.categories.map((c) => (
+            <Link key={c.id} href={qs({ cat: c.slug, n: undefined })} className={chip(cat?.id === c.id)} aria-current={cat?.id === c.id ? "page" : undefined}>{c.name}</Link>
+          ))}
+        </nav>
+      ) : null}
+
+      {q ? (
+        <p className="mt-4 text-[14.5px]">
+          <Link href={qs({ q: undefined, n: undefined })} className="font-semibold underline underline-offset-4">Borrar búsqueda</Link>
+        </p>
+      ) : null}
+
       {products.length ? (
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} />)}
-        </div>
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+            {products.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} transferPct={transferPct} />)}
+          </div>
+          <div className="mt-10 flex flex-col items-center gap-3">
+            <p className="tabular text-[14px] text-t-ink-2">Viendo {products.length} de {total}</p>
+            {products.length < total && shown < MAX_SHOWN ? (
+              <Link href={qs({ n: String(shown + PAGE) })} scroll={false} className={cn(outlineBtn, "min-w-56")}>Cargar más</Link>
+            ) : null}
+          </div>
+        </>
       ) : (
-        <div className="mt-10 rounded-2xl bg-[#f4f2ee] p-10 text-center">
-          <p className="text-[17px] font-semibold">No encontramos productos</p>
-          <Link href={`/${s.slug}/productos`} className="mt-2 inline-block font-semibold underline">Ver todos</Link>
+        <div className="mt-8 rounded-[6px] border border-dashed border-t-line-strong px-6 py-14 text-center">
+          <p className="text-[17px] font-bold">{q ? `No encontramos “${q}”` : "Todavía no hay productos acá"}</p>
+          <p className="mt-1 text-t-ink-2">{q ? "Probá con otra palabra o mirá todo el catálogo." : "Mirá el resto del catálogo."}</p>
+          <Link href={`/${s.slug}/productos`} className={cn(outlineBtn, "mt-5")}>Ver todos los productos</Link>
         </div>
       )}
     </div>

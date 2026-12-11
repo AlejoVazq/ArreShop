@@ -1,19 +1,29 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "./cart";
+import { Drawer } from "./drawer";
 import { cn } from "@/lib/utils";
 
-export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string; name: string; logoUrl: string | null; categories: { name: string; slug: string }[] }) {
-  const { count, lastAdded } = useCart();
-  const [open, setOpen] = useState(false);
+type Cat = { name: string; slug: string };
+
+export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string; name: string; logoUrl: string | null; categories: Cat[] }) {
+  const { count: cartCount, lastAdded, setDrawerOpen } = useCart();
+  // El header hidrata dentro de un Suspense, cuando el carrito ya se leyó de localStorage:
+  // el contador recién se muestra después de montar para no diferir del HTML del servidor.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const count = mounted ? cartCount : 0;
+  const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [bump, setBump] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
-  useEffect(() => { setOpen(false); setSearch(false); }, [pathname]);
+  const params = useSearchParams();
+  const activeCat = pathname === `/${slug}/productos` ? params.get("cat") : null;
+  const closeMenu = useCallback(() => setMenu(false), []);
+  useEffect(() => { setMenu(false); setSearch(false); }, [pathname, params]);
   useEffect(() => {
     if (!lastAdded) return;
     setBump(true);
@@ -22,63 +32,101 @@ export function StoreHeader({ slug, name, logoUrl, categories }: { slug: string;
   }, [lastAdded]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-black/[0.07] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <button className="-ml-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5 md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menú">
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+    <header className="sticky top-0 z-30 border-b border-t-line bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
+        <button className="-ml-2 grid h-11 w-11 place-items-center rounded-[6px] hover:bg-t-soft md:hidden" onClick={() => setMenu(true)} aria-label="Abrir menú">
+          <Menu className="h-5 w-5" />
         </button>
         <Link href={`/${slug}`} className="flex min-w-0 items-center">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={name} className="h-9 max-w-40 object-contain" />
+            <img src={logoUrl} alt={name} className="h-9 max-w-36 object-contain sm:max-w-44" />
           ) : (
             <span className="truncate text-[19px] font-bold tracking-[-0.01em]">{name}</span>
           )}
         </Link>
-        <nav className="ml-6 hidden items-center gap-1 md:flex">
-          <Link href={`/${slug}/productos`} className="rounded-lg px-3 py-2 text-[15px] font-medium hover:bg-black/5">Productos</Link>
-          {categories.slice(0, 5).map((c) => (
-            <Link key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} className="rounded-lg px-3 py-2 text-[15px] font-medium text-black/70 hover:bg-black/5 hover:text-black">
-              {c.name}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <button className="grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5" onClick={() => setSearch((v) => !v)} aria-label="Buscar">
-            <Search className="h-5 w-5" />
+        <SearchBox slug={slug} className="mx-6 hidden max-w-sm flex-1 md:flex" />
+        <div className="ml-auto flex items-center">
+          <button className="grid h-11 w-11 place-items-center rounded-[6px] hover:bg-t-soft md:hidden" onClick={() => setSearch((v) => !v)} aria-label="Buscar" aria-expanded={search}>
+            {search ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
-          <Link href={`/${slug}/carrito`} className={cn("relative grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5 transition-transform", bump && "scale-110")} aria-label={`Carrito, ${count} productos`}>
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className={cn("relative grid h-11 w-11 place-items-center rounded-[6px] transition-transform hover:bg-t-soft", bump && "scale-110")}
+            aria-label={`Carrito, ${count} ${count === 1 ? "producto" : "productos"}`}
+          >
             <ShoppingBag className="h-5 w-5" />
             {count > 0 ? (
-              <span className="tabular absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold" style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}>
-                {count}
+              <span className="tabular absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[11px] font-bold text-[var(--brand-contrast)] ring-2 ring-white">
+                {count > 99 ? "99+" : count}
               </span>
             ) : null}
-          </Link>
+          </button>
         </div>
       </div>
-      {search ? (
-        <form
-          className="mx-auto max-w-6xl px-4 pb-3 sm:px-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = new FormData(e.currentTarget).get("q");
-            router.push(`/${slug}/productos?q=${encodeURIComponent(String(q || ""))}`);
-          }}
-        >
-          <input name="q" autoFocus placeholder="¿Qué estás buscando?" className="h-11 w-full rounded-xl border border-black/15 bg-white px-4 outline-none focus:border-[var(--brand)]" />
-        </form>
-      ) : null}
-      {open ? (
-        <nav className="border-t border-black/[0.07] px-2 py-2 md:hidden">
-          <Link href={`/${slug}/productos`} className="block rounded-lg px-3 py-3 text-[16px] font-semibold hover:bg-black/5">Todos los productos</Link>
+      {categories.length ? (
+        <nav className="sin-barra mx-auto hidden max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6 md:flex" aria-label="Categorías">
+          <NavLink href={`/${slug}/productos`} active={pathname === `/${slug}/productos` && !activeCat}>Todo</NavLink>
           {categories.map((c) => (
-            <Link key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} className="block rounded-lg px-3 py-3 text-[16px] hover:bg-black/5">
+            <NavLink key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} active={activeCat === c.slug}>{c.name}</NavLink>
+          ))}
+        </nav>
+      ) : null}
+      {search ? <SearchBox slug={slug} autoFocus className="px-4 pb-3 md:hidden" /> : null}
+      <Drawer open={menu} onClose={closeMenu} side="left" title={name}>
+        <nav className="flex flex-col p-2" aria-label="Categorías">
+          <Link href={`/${slug}`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Inicio</Link>
+          <Link href={`/${slug}/productos`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Todos los productos</Link>
+          {categories.length ? <p className="mt-3 border-t border-t-line px-3 pb-1 pt-4 text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Categorías</p> : null}
+          {categories.map((c) => (
+            <Link key={c.slug} href={`/${slug}/productos?cat=${c.slug}`} className={cn("rounded-[6px] px-3 py-3 text-[16px] hover:bg-t-soft", activeCat === c.slug && "font-bold")}>
               {c.name}
             </Link>
           ))}
         </nav>
-      ) : null}
+      </Drawer>
     </header>
+  );
+}
+
+function NavLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative whitespace-nowrap px-3 pb-3 pt-1 text-[14.5px] font-medium text-t-ink-2 hover:text-t-ink",
+        active && "font-bold text-t-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-[var(--brand)]",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function SearchBox({ slug, className, autoFocus }: { slug: string; className?: string; autoFocus?: boolean }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  return (
+    <form
+      role="search"
+      className={cn("relative", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = String(new FormData(e.currentTarget).get("q") || "").trim();
+        router.push(`/${slug}/productos${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+      }}
+    >
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-t-ink-2" />
+      <input
+        name="q"
+        type="search"
+        defaultValue={params.get("q") ?? ""}
+        autoFocus={autoFocus}
+        placeholder="Buscar productos"
+        aria-label="Buscar productos"
+        className="h-11 w-full rounded-[6px] border border-t-line-strong bg-white pl-10 pr-3 text-[15px] outline-none focus:border-t-ink"
+      />
+    </form>
   );
 }

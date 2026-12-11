@@ -7,33 +7,40 @@ export type CardProduct = {
   images: { url: string }[]; variants: { stock: number | null; price: number | null }[];
 };
 
-export function ProductCard({ storeSlug, p }: { storeSlug: string; p: CardProduct }) {
+/** Precio con el % de transferencia aplicado (mismo redondeo que la ficha). */
+export function withTransfer(price: number, pct: number) {
+  return Math.round(price * (1 - pct / 100));
+}
+
+export function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug: string; p: CardProduct; transferPct?: number }) {
   const soldOut = p.variants.length > 0 && p.variants.every((v) => v.stock !== null && v.stock <= 0);
   const prices = p.variants.map((v) => v.price ?? p.price);
   const min = Math.min(p.price, ...prices), max = Math.max(p.price, ...prices);
   const off = p.comparePrice && p.comparePrice > p.price ? Math.round((1 - p.price / p.comparePrice) * 100) : 0;
   return (
-    <Link href={`/${storeSlug}/productos/${p.slug}`} className="group block">
-      <div className="relative overflow-hidden rounded-2xl bg-[#f4f2ee]">
-        <ProductThumb url={p.images[0]?.url} name={p.name} rounded="rounded-2xl" className="transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
-        {p.images[1] ? (
+    <Link href={`/${storeSlug}/productos/${p.slug}`} className="group flex min-w-0 flex-col">
+      <div className="relative overflow-hidden rounded-[6px]">
+        <ProductThumb url={p.images[0]?.url} name={p.name} className={soldOut ? "opacity-60" : "transition-transform duration-500 ease-out group-hover:scale-[1.03]"} />
+        {p.images[1] && !soldOut ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.images[1].url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" loading="lazy" />
+          <img src={p.images[1].url} alt="" className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:block" loading="lazy" />
         ) : null}
-        <div className="absolute left-2.5 top-2.5 flex flex-col gap-1">
-          {soldOut ? <span className="rounded-full bg-black/75 px-2.5 py-1 text-[12px] font-bold text-white">Sin stock</span> : null}
-          {off && !soldOut ? (
-            <span className="rounded-full px-2.5 py-1 text-[12px] font-bold" style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}>
-              {off}% OFF
-            </span>
-          ) : null}
-        </div>
+        {soldOut ? (
+          <span className="absolute left-2 top-2 rounded-[3px] bg-white px-2 py-1 text-[12px] font-bold text-t-ink">Sin stock</span>
+        ) : off ? (
+          <span className="tabular absolute left-2 top-2 rounded-[3px] bg-[var(--brand)] px-2 py-1 text-[12px] font-bold text-[var(--brand-contrast)]">−{off}%</span>
+        ) : null}
       </div>
-      <p className="mt-3 line-clamp-2 text-[15px] leading-snug">{p.name}</p>
-      <p className="mt-1 flex items-baseline gap-2">
-        <span className="tabular text-[17px] font-bold">{min !== max ? `Desde ${formatARS(min)}` : formatARS(p.price)}</span>
-        {off ? <span className="tabular text-[14px] text-black/45 line-through">{formatARS(p.comparePrice!)}</span> : null}
+      <p className="mt-3 line-clamp-2 break-words text-[14.5px] leading-snug sm:text-[15px]">{p.name}</p>
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+        <span className="tabular text-[16.5px] font-bold">{min !== max ? `Desde ${formatARS(min)}` : formatARS(p.price)}</span>
+        {off ? <span className="tabular text-[13.5px] text-t-ink-2 line-through">{formatARS(p.comparePrice!)}</span> : null}
       </p>
+      {transferPct > 0 && !soldOut ? (
+        <p className="tabular mt-0.5 text-[13px] text-t-ink-2">
+          <b className="font-semibold text-t-ink">{formatARS(withTransfer(min, transferPct))}</b> con transferencia
+        </p>
+      ) : null}
     </Link>
   );
 }

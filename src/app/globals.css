@@ -25,6 +25,13 @@
   --color-bad: #b42318;
   --color-bad-soft: #f8e4e1;
 
+  /* Tienda pública: neutros sin tinte, el color lo pone --brand de cada comercio */
+  --color-t-ink: #1a1c1b;
+  --color-t-ink-2: #595e5b; /* 6.5:1 sobre blanco */
+  --color-t-line: #e3e4e2;
+  --color-t-line-strong: #8b908d; /* bordes de campos, 3.2:1 */
+  --color-t-soft: #f4f4f2;
+
   /* Alias heredados (papel madera). Se eliminan en la Task 7 de P1. */
   --color-kraft: var(--color-manzana);
   --color-kraft-light: var(--color-plano);
@@ -208,8 +215,22 @@
   color: var(--brand-contrast);
 }
 .store-theme :focus-visible {
-  outline-color: var(--brand);
+  /* tinta y no --brand: con marcas muy claras el foco desaparecería */
+  outline-color: var(--color-t-ink);
 }
+.store-theme ::placeholder {
+  color: var(--color-t-ink-2);
+  opacity: 0.8;
+}
+/* Cajones laterales de la tienda */
+@keyframes cajon-izq { from { transform: translateX(-100%); } }
+@keyframes cajon-der { from { transform: translateX(100%); } }
+@keyframes velo { from { opacity: 0; } }
+.cajon-izq { animation: cajon-izq 260ms var(--ease-out-expo); }
+.cajon-der { animation: cajon-der 260ms var(--ease-out-expo); }
+.velo { animation: velo 200ms ease-out; }
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
 .font-store-moderna {
   font-family: var(--font-archivo), system-ui, sans-serif;
 }

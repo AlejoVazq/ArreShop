@@ -1,25 +1,28 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus } from "lucide-react";
 import { useCart } from "./cart";
+import { QtyStepper } from "./controls";
+import { brandBtn, outlineBtn } from "./styles";
 import { formatARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
 
 type V = { id: string; title: string; optionValues: string[]; price: number; stock: number | null };
 
-export function ProductBuy({ storeSlug, product, options, variants }: {
+export function ProductBuy({ storeSlug, product, options, variants, transferPct = 0 }: {
   storeSlug: string;
   product: { id: string; slug: string; name: string; price: number; comparePrice: number | null; image: string | null };
   options: { name: string; values: string[] }[];
   variants: V[];
+  transferPct?: number;
 }) {
-  const { add } = useCart();
+  const { add, setDrawerOpen } = useCart();
   const router = useRouter();
   const firstAvailable = variants.find((v) => v.stock === null || v.stock > 0) ?? variants[0];
   const [sel, setSel] = useState<string[]>(options.length ? firstAvailable.optionValues : []);
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const mainBtn = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
 
   const variant = useMemo(() => variants.find((v) => v.optionValues.join("|") === sel.join("|")) ?? (options.length ? null : variants[0]), [variants, sel, options.length]);
   const available = (optIdx: number, value: string) =>
@@ -29,33 +32,54 @@ export function ProductBuy({ storeSlug, product, options, variants }: {
   const soldOut = !variant || (variant.stock !== null && variant.stock <= 0);
   const max = variant?.stock ?? 99;
   const off = product.comparePrice && product.comparePrice > price ? Math.round((1 - price / product.comparePrice) * 100) : 0;
+  const transfer = transferPct > 0 ? Math.round(price * (1 - transferPct / 100)) : null;
+
+  // Barra fija en celular: aparece cuando los botones principales salen de la pantalla.
+  useEffect(() => {
+    const el = mainBtn.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const root = document.documentElement;
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    root.style.setProperty("--buybar", showBar && mobile ? "76px" : "0px");
+    return () => { root.style.removeProperty("--buybar"); };
+  }, [showBar]);
 
   function addToCart(go: boolean) {
     if (!variant || soldOut) return;
     add({ variantId: variant.id, productId: product.id, slug: product.slug, name: product.name, variantTitle: variant.title, price, image: product.image, maxStock: variant.stock }, qty);
     if (go) router.push(`/${storeSlug}/carrito`);
-    else {
-      setAdded(true);
-      setTimeout(() => setAdded(false), 1800);
-    }
+    else setDrawerOpen(true);
   }
 
+  const label = soldOut ? (variant ? "Sin stock" : "Elegí una opción") : "Agregar al carrito";
+
   return (
-    <div className="mt-3">
-      <p className="flex flex-wrap items-baseline gap-3">
-        <span className="tabular text-[28px] font-bold">{formatARS(price)}</span>
+    <div className="mt-4">
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="tabular text-[30px] font-bold leading-none tracking-[-0.02em]">{formatARS(price)}</span>
         {off ? (
           <>
-            <span className="tabular text-[17px] text-black/45 line-through">{formatARS(product.comparePrice!)}</span>
-            <span className="rounded-full px-2.5 py-0.5 text-[13px] font-bold" style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}>{off}% OFF</span>
+            <span className="tabular text-[17px] text-t-ink-2 line-through">{formatARS(product.comparePrice!)}</span>
+            <span className="tabular rounded-[3px] bg-[var(--brand)] px-2 py-0.5 text-[13px] font-bold text-[var(--brand-contrast)]">−{off}%</span>
           </>
         ) : null}
       </p>
+      {transfer ? (
+        <p className="tabular mt-2 text-[15px]">
+          <b>{formatARS(transfer)}</b> <span className="text-t-ink-2">pagando con transferencia ({transferPct}% off)</span>
+        </p>
+      ) : null}
 
       {options.map((o, i) => (
         <fieldset key={o.name} className="mt-6">
-          <legend className="mb-2 text-[14.5px] font-semibold">
-            {o.name}: <span className="font-normal text-black/60">{sel[i]}</span>
+          <legend className="mb-2.5 text-[14.5px]">
+            <span className="font-bold">{o.name}</span>
+            {sel[i] ? <span className="text-t-ink-2"> · {sel[i]}</span> : null}
           </legend>
           <div className="flex flex-wrap gap-2">
             {o.values.map((val) => {
@@ -66,8 +90,14 @@ export function ProductBuy({ storeSlug, product, options, variants }: {
                   key={val}
                   type="button"
                   onClick={() => setSel((p) => p.map((x, j) => (j === i ? val : x)))}
-                  className={cn("min-w-12 rounded-xl border-2 px-4 py-2.5 text-[15px] font-semibold transition-colors", on ? "border-[var(--brand)]" : "border-black/12 hover:border-black/30", !ok && "text-black/35 line-through decoration-black/30")}
+                  className={cn(
+                    "h-11 min-w-12 rounded-[6px] border px-4 text-[15px] font-semibold transition-colors",
+                    on ? "border-t-ink bg-t-ink text-white" : "border-t-line-strong hover:border-t-ink",
+                    !ok && !on && "border-dashed text-t-ink-2 line-through decoration-1",
+                    !ok && on && "line-through decoration-1",
+                  )}
                   aria-pressed={on}
+                  aria-label={ok ? val : `${val} (sin stock)`}
                 >
                   {val}
                 </button>
@@ -78,38 +108,32 @@ export function ProductBuy({ storeSlug, product, options, variants }: {
       ))}
 
       {variant && variant.stock !== null && variant.stock > 0 && variant.stock <= 5 ? (
-        <p className="mt-4 text-[14px] font-semibold text-[#a35c08]">¡Quedan solo {variant.stock}!</p>
+        <p className="mt-4 text-[14.5px] font-semibold text-warn">{variant.stock === 1 ? "Queda la última unidad" : `Quedan ${variant.stock} unidades`}</p>
       ) : null}
 
-      <div className="mt-6 flex gap-3">
-        <div className="flex h-13 items-center rounded-full border-2 border-black/12">
-          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-12 w-11 place-items-center" aria-label="Restar">
-            <Minus className="h-4 w-4" />
-          </button>
-          <span className="tabular w-6 text-center font-bold" aria-live="polite">{qty}</span>
-          <button type="button" onClick={() => setQty((q) => Math.min(max, q + 1))} className="grid h-12 w-11 place-items-center" aria-label="Sumar">
-            <Plus className="h-4 w-4" />
-          </button>
+      <div ref={mainBtn} className="mt-6 flex flex-col gap-2.5">
+        <div className="flex gap-2.5">
+          <QtyStepper qty={qty} max={max} onChange={setQty} />
+          <button type="button" disabled={soldOut} onClick={() => addToCart(false)} className={cn(brandBtn, "flex-1 px-4")}>{label}</button>
         </div>
-        <button
-          type="button"
-          disabled={soldOut}
-          onClick={() => addToCart(false)}
-          className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full border-2 px-6 text-[16px] font-bold transition-colors disabled:opacity-40"
-          style={{ borderColor: "var(--brand)", color: "var(--brand)" }}
-        >
-          {added ? <><Check className="h-5 w-5" /> Agregado</> : soldOut ? "Sin stock" : "Agregar al carrito"}
+        <button type="button" disabled={soldOut} onClick={() => addToCart(true)} className={cn(outlineBtn, "w-full")}>Comprar ahora</button>
+      </div>
+
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-t-line bg-white px-4 py-3 transition-transform duration-200 md:hidden",
+          showBar ? "translate-y-0" : "translate-y-full",
+        )}
+        aria-hidden={!showBar}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] text-t-ink-2">{variant?.title || product.name}</p>
+          <p className="tabular text-[17px] font-bold leading-tight">{formatARS(price)}</p>
+        </div>
+        <button type="button" tabIndex={showBar ? 0 : -1} disabled={soldOut} onClick={() => addToCart(false)} className={cn(brandBtn, "px-5")}>
+          {soldOut ? label : "Agregar"}
         </button>
       </div>
-      <button
-        type="button"
-        disabled={soldOut}
-        onClick={() => addToCart(true)}
-        className="mt-3 flex h-13 w-full items-center justify-center rounded-full text-[16px] font-bold transition-[filter] hover:brightness-110 disabled:opacity-40"
-        style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}
-      >
-        Comprar ahora
-      </button>
     </div>
   );
 }

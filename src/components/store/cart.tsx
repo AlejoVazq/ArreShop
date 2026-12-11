@@ -14,6 +14,9 @@ type Ctx = {
   replace: (lines: CartLine[]) => void;
   ready: boolean;
   lastAdded: number;
+  /** Cajón lateral del carrito: se abre al agregar y desde el ícono del header. */
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
 };
 
 const CartCtx = createContext<Ctx | null>(null);
@@ -23,6 +26,7 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const [lastAdded, setLastAdded] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -49,8 +53,8 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
   const replace = useCallback((l: CartLine[]) => setLines(l), []);
 
   const value = useMemo(
-    () => ({ lines, count: lines.reduce((s, l) => s + l.qty, 0), subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0), add, setQty, remove, clear, replace, ready, lastAdded }),
-    [lines, add, setQty, remove, clear, replace, ready, lastAdded],
+    () => ({ lines, count: lines.reduce((s, l) => s + l.qty, 0), subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0), add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen, setDrawerOpen }),
+    [lines, add, setQty, remove, clear, replace, ready, lastAdded, drawerOpen],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

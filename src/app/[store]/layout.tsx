@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { AtSign as Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { getPublicStore } from "@/lib/store-public";
 import { CartProvider } from "@/components/store/cart";
+import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
+import { wrap } from "@/components/store/styles";
 import { contrastText } from "@/lib/color";
 import { isReservedSlug } from "@/lib/domain/slug";
 import { BRAND } from "@/lib/brand";
@@ -30,62 +32,83 @@ export default async function StoreLayout({ params, children }: P & { children: 
   const s = await getPublicStore(slug);
   if (!s) notFound();
   const style = { "--brand": s.primaryColor, "--brand-contrast": contrastText(s.primaryColor) } as React.CSSProperties;
+  const font = `font-store-${s.fontStyle}`;
 
   if (s.status === "SUSPENDED")
     return (
-      <div className="store-theme grid min-h-dvh place-items-center bg-white p-6 text-center" style={style}>
+      <div className={cn("store-theme grid min-h-dvh place-items-center bg-white p-6 text-center text-t-ink", font)} style={style}>
         <div>
           <p className="text-[22px] font-bold">{s.name}</p>
-          <p className="mt-2 text-black/60">La tienda no está disponible en este momento. Volvé a intentar más tarde.</p>
+          <p className="mt-2 text-t-ink-2">La tienda no está disponible en este momento. Volvé a intentar más tarde.</p>
         </div>
       </div>
     );
 
   const wa = waLink(s.whatsapp, `Hola ${s.name}! Vengo de la tienda online.`);
+  const place = [s.address, s.city].filter(Boolean).join(", ");
+  const contact = [
+    s.whatsapp ? { label: "WhatsApp", value: s.whatsapp, href: wa } : null,
+    s.phone ? { label: "Teléfono", value: s.phone, href: `tel:${s.phone.replace(/[^\d+]/g, "")}` } : null,
+    s.email ? { label: "Email", value: s.email, href: `mailto:${s.email}` } : null,
+    s.instagram ? { label: "Instagram", value: `@${s.instagram.replace(/^@/, "")}`, href: `https://instagram.com/${s.instagram.replace(/^@/, "")}` } : null,
+    s.facebook ? { label: "Facebook", value: s.facebook, href: s.facebook.startsWith("http") ? s.facebook : `https://facebook.com/${s.facebook}` } : null,
+  ].filter((x): x is { label: string; value: string; href: string | null } => !!x);
+
   return (
     <CartProvider storeSlug={s.slug}>
-      <div className={cn("store-theme flex min-h-dvh flex-col bg-white text-[#16140f]", `font-store-${s.fontStyle}`)} style={style}>
+      <div className={cn("store-theme flex min-h-dvh flex-col bg-white text-t-ink", font)} style={style}>
         {s.announcement ? (
-          <div className="px-4 py-2 text-center text-[13.5px] font-semibold" style={{ background: "var(--brand)", color: "var(--brand-contrast)" }}>
-            {s.announcement}
-          </div>
+          <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}
-        <StoreHeader slug={s.slug} name={s.name} logoUrl={s.logoUrl} categories={s.categories.map((c) => ({ name: c.name, slug: c.slug }))} />
-        <div className="flex-1">{children}</div>
-        <footer className="mt-16 border-t border-black/[0.08] bg-[#faf9f7]">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
-            <div>
-              <p className="text-[17px] font-bold">{s.name}</p>
-              {s.description ? <p className="mt-2 max-w-[40ch] text-[14.5px] text-black/60">{s.description}</p> : null}
+        <Suspense fallback={<div className="h-16 border-b border-t-line" />}>
+          <StoreHeader slug={s.slug} name={s.name} logoUrl={s.logoUrl} categories={s.categories.map((c) => ({ name: c.name, slug: c.slug }))} />
+        </Suspense>
+        <main className="flex-1">{children}</main>
+        <footer className="mt-20 border-t border-t-line bg-t-soft">
+          <div className={cn(wrap, "grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4")}>
+            <div className="lg:col-span-2">
+              <p className="text-[19px] font-bold">{s.name}</p>
+              {s.description ? <p className="mt-2 max-w-[44ch] text-[14.5px] leading-relaxed text-t-ink-2">{s.description}</p> : null}
+              {place ? (
+                <p className="mt-4 text-[14.5px]">
+                  {place}
+                  {s.pickupHours ? <span className="block text-t-ink-2">{s.pickupHours}</span> : null}
+                </p>
+              ) : null}
             </div>
-            <div>
-              <p className="text-[14px] font-bold">Información</p>
-              <ul className="mt-3 space-y-2 text-[14.5px] text-black/70">
-                {s.pages.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/${s.slug}/p/${p.slug}`} className="hover:text-black hover:underline">
-                      {p.title}
-                    </Link>
+            {contact.length ? (
+              <FooterCol title="Contacto">
+                {contact.map((c) => (
+                  <li key={c.label}>
+                    <span className="block text-[12.5px] text-t-ink-2">{c.label}</span>
+                    {c.href ? <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="break-words hover:underline">{c.value}</a> : c.value}
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-[14px] font-bold">Contacto</p>
-              <ul className="mt-3 space-y-2 text-[14.5px] text-black/70">
-                {s.address ? <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{s.address}{s.city ? `, ${s.city}` : ""}</li> : null}
-                {s.phone ? <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0" />{s.phone}</li> : null}
-                {s.email ? <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0" /><a href={`mailto:${s.email}`} className="hover:underline">{s.email}</a></li> : null}
-                {s.instagram ? <li className="flex gap-2"><Instagram className="mt-0.5 h-4 w-4 shrink-0" /><a href={`https://instagram.com/${s.instagram}`} target="_blank" className="hover:underline">@{s.instagram}</a></li> : null}
-              </ul>
-            </div>
+              </FooterCol>
+            ) : null}
+            <FooterCol title="La tienda">
+              <li><Link href={`/${s.slug}/productos`} className="hover:underline">Todos los productos</Link></li>
+              {s.pages.map((p) => (
+                <li key={p.slug}><Link href={`/${s.slug}/p/${p.slug}`} className="hover:underline">{p.title}</Link></li>
+              ))}
+            </FooterCol>
           </div>
-          <div className="border-t border-black/[0.06] py-4 text-center text-[12.5px] text-black/45">
-            Tienda creada con <Link href="/" className="font-semibold hover:underline">{BRAND.name}</Link>
+          <div className="border-t border-t-line py-5 text-center text-[12.5px] text-t-ink-2">
+            Tienda hecha con <Link href="/" className="font-semibold underline-offset-4 hover:underline">{BRAND.name}</Link>
           </div>
         </footer>
+        <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} />
         {wa ? <WhatsAppButton href={wa} /> : null}
       </div>
     </CartProvider>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{title}</p>
+      <ul className="mt-3 space-y-3 text-[14.5px]">{children}</ul>
+    </div>
   );
 }

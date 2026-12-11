@@ -8,6 +8,7 @@ export const getPublicStore = cache(async (slug: string) => {
     include: {
       categories: { orderBy: { sortOrder: "asc" } },
       pages: { where: { published: true }, orderBy: { title: "asc" }, select: { title: true, slug: true } },
+      _count: { select: { shippingZones: { where: { active: true } } } },
     },
   });
 });

@@ -1,0 +1,73 @@
+"use client";
+import Link from "next/link";
+import { useCallback } from "react";
+import { ShoppingBag } from "lucide-react";
+import { useCart } from "./cart";
+import { Drawer } from "./drawer";
+import { QtyStepper } from "./controls";
+import { brandBtn } from "./styles";
+import { formatARS } from "@/lib/domain/money";
+import { ProductThumb } from "@/components/product-thumb";
+import { cn } from "@/lib/utils";
+
+export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string; freeShippingFrom: number | null }) {
+  const { lines, subtotal, setQty, remove, drawerOpen, setDrawerOpen } = useCart();
+  const close = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
+  const missing = freeShippingFrom ? freeShippingFrom - subtotal : 0;
+
+  return (
+    <Drawer
+      open={drawerOpen}
+      onClose={close}
+      title="Tu carrito"
+      footer={
+        lines.length ? (
+          <>
+            {freeShippingFrom ? (
+              <p className="mb-3 text-[13.5px] text-t-ink-2">
+                {missing > 0 ? <>Te faltan <b className="tabular text-t-ink">{formatARS(missing)}</b> para el envío gratis.</> : <b className="text-t-ink">Tenés envío gratis.</b>}
+              </p>
+            ) : null}
+            <div className="flex items-baseline justify-between">
+              <span className="text-[15px]">Subtotal</span>
+              <span className="tabular text-[19px] font-bold">{formatARS(subtotal)}</span>
+            </div>
+            <Link href={`/${storeSlug}/checkout`} onClick={close} className={cn(brandBtn, "mt-4 w-full")}>Iniciar compra</Link>
+            <Link href={`/${storeSlug}/carrito`} onClick={close} className="mt-2 flex h-11 items-center justify-center text-[14.5px] font-semibold underline underline-offset-4">
+              Ver carrito completo
+            </Link>
+          </>
+        ) : null
+      }
+    >
+      {lines.length ? (
+        <ul className="divide-y divide-t-line px-5">
+          {lines.map((l) => (
+            <li key={l.variantId} className="flex gap-3 py-4">
+              <Link href={`/${storeSlug}/productos/${l.slug}`} onClick={close} className="w-18 shrink-0">
+                <ProductThumb url={l.image} name={l.name} rounded="rounded-[4px]" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3">
+                  <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug">{l.name}</p>
+                  <p className="tabular shrink-0 text-[14.5px] font-bold">{formatARS(l.price * l.qty)}</p>
+                </div>
+                {l.variantTitle ? <p className="text-[13px] text-t-ink-2">{l.variantTitle}</p> : null}
+                <div className="mt-2 flex items-center justify-between">
+                  <QtyStepper size="sm" qty={l.qty} max={l.maxStock} onChange={(q) => setQty(l.variantId, q)} />
+                  <button onClick={() => remove(l.variantId)} className="h-10 px-1 text-[13.5px] text-t-ink-2 underline underline-offset-4 hover:text-t-ink">Quitar</button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="px-6 py-16 text-center">
+          <ShoppingBag className="mx-auto h-10 w-10 text-t-ink-2/50" strokeWidth={1.5} />
+          <p className="mt-3 text-[16px] font-bold">Todavía no agregaste nada</p>
+          <Link href={`/${storeSlug}/productos`} onClick={close} className="mt-2 inline-block text-[14.5px] font-semibold underline underline-offset-4">Ver productos</Link>
+        </div>
+      )}
+    </Drawer>
+  );
+}
