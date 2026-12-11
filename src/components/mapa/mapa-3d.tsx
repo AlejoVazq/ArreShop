@@ -120,6 +120,19 @@ export function Mapa3D({ locales, modo = "completo" }: { locales: LocalMapa[]; m
             paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-height": ["get", "alto"], "fill-extrusion-opacity": 0.97, "fill-extrusion-vertical-gradient": true },
           });
 
+          // Encuadre inicial: todos los locales a la vista, dejando lugar al panel.
+          if (locales.length > 1) {
+            const lngs = locales.map((l) => l.lng);
+            const lats = locales.map((l) => l.lat);
+            const chico = window.innerWidth < 640;
+            const padding = vitrina
+              ? 60
+              : chico
+                ? { top: 60, right: 60, bottom: Math.round(window.innerHeight * 0.45), left: 30 }
+                : { top: 90, right: 110, bottom: 90, left: 390 };
+            m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing, maxZoom: 16.2, duration: 0 });
+          }
+
           const t0 = performance.now();
           const tick = (ahora: number) => {
             dibujar(ahora, t0);
