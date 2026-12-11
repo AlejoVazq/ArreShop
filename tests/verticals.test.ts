@@ -30,6 +30,17 @@ describe("registro de rubros", () => {
     });
   }
 
+  it("growshop: tienda +18, ~30 productos, 2 combos y sin semillas", () => {
+    const g = getVertical("growshop");
+    expect(g.id).toBe("growshop");
+    expect(g.features.adultOnly).toBe(true);
+    expect(g.samples.length).toBeGreaterThanOrEqual(28);
+    expect(g.samples.length).toBeLessThanOrEqual(34);
+    expect(g.sampleBundles?.length).toBe(2);
+    for (const x of [...g.samples, ...(g.sampleBundles ?? [])]) expect(`${x.name} ${x.desc}`, x.name).not.toMatch(/semilla/i);
+    expect(g.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
+  });
+
   it("un rubro desconocido o vacío cae en general", () => {
     expect(getVertical("nope").id).toBe("general");
     expect(getVertical(null).id).toBe("general");
