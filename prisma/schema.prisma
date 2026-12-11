@@ -431,3 +431,15 @@ model StockMovement {
   @@index([storeId, createdAt])
   @@index([variantId])
 }
+
+/// Registro de acciones sensibles del superadmin (por ejemplo, entrar al panel de una demo).
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String // "demo.impersonate", "demo.reset", "demo.delete"
+  storeId   String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([storeId])
+}

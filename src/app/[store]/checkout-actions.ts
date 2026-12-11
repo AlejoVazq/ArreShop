@@ -41,7 +41,7 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     }
   }
   const payments: Quote["payments"] = [];
-  if (store.cvuEnabled && cvuAvailableFor(store.slug)) payments.push({ id: "CVU", label: "Transferencia", detail: "Te damos un CVU para este pedido y el pago se confirma solo." + (store.transferDiscount ? ` ${store.transferDiscount}% off.` : "") });
+  if (store.cvuEnabled && cvuAvailableFor(store)) payments.push({ id: "CVU", label: "Transferencia", detail: "Te damos un CVU para este pedido y el pago se confirma solo." + (store.transferDiscount ? ` ${store.transferDiscount}% off.` : "") });
   if (store.transferEnabled && (store.transferAlias || store.transferCbu))
     payments.push({ id: "TRANSFER", label: store.cvuEnabled ? "Transferencia al alias del local" : "Transferencia", detail: `Transferí desde cualquier banco o billetera.${store.transferDiscount ? ` ${store.transferDiscount}% off.` : ""}` });
   if (store.mpEnabled && store.mpAccessToken) payments.push({ id: "MERCADOPAGO", label: "Mercado Pago", detail: "Tarjeta de crédito, débito o dinero en cuenta." });

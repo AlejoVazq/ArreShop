@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
+import { createDemoStore } from "../src/lib/demos";
 import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
@@ -26,6 +27,11 @@ async function main() {
   if (process.env.SEED_DEMO === "0") {
     console.log("Planes y superadmin listos (sin datos de demo).");
     return;
+  }
+  // Demo gestionada del rubro vivero (se resetea desde /superadmin/demos)
+  if (!(await db.store.findUnique({ where: { slug: "vivero-de-muestra" } }))) {
+    await createDemoStore({ name: "Vivero de muestra", slug: "vivero-de-muestra", vertical: "vivero-growshop", primaryColor: "#2F5D3A", whatsapp: "5493415551234", city: "Rosario", note: "Demo de rubro vivero y growshop" });
+    console.log("Demo /vivero-de-muestra creada.");
   }
   if (await db.store.findUnique({ where: { slug: "la-esquina" } })) {
     console.log("Datos de demo ya cargados.");

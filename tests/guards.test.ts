@@ -4,16 +4,22 @@ import { pickKey } from "@/lib/domain/guards";
 
 describe("canSimulateCvu", () => {
   it("permite simular en desarrollo", () => {
-    expect(canSimulateCvu({ nodeEnv: "development", demoSlugs: "", storeSlug: "cualquiera", providerSimulated: true })).toBe(true);
+    expect(canSimulateCvu({ nodeEnv: "development", demoSlugs: "", storeSlug: "cualquiera", isDemo: false, providerSimulated: true })).toBe(true);
   });
   it("en producción NO permite simular en una tienda real", () => {
-    expect(canSimulateCvu({ nodeEnv: "production", demoSlugs: "la-esquina", storeSlug: "almacen-pepe", providerSimulated: true })).toBe(false);
+    expect(canSimulateCvu({ nodeEnv: "production", demoSlugs: "la-esquina", storeSlug: "almacen-pepe", isDemo: false, providerSimulated: true })).toBe(false);
   });
   it("en producción permite simular solo en tiendas demo", () => {
-    expect(canSimulateCvu({ nodeEnv: "production", demoSlugs: "la-esquina, otra", storeSlug: "otra", providerSimulated: true })).toBe(true);
+    expect(canSimulateCvu({ nodeEnv: "production", demoSlugs: "la-esquina, otra", storeSlug: "otra", isDemo: false, providerSimulated: true })).toBe(true);
   });
   it("con proveedor real nunca se simula", () => {
-    expect(canSimulateCvu({ nodeEnv: "development", demoSlugs: "", storeSlug: "x", providerSimulated: false })).toBe(false);
+    expect(canSimulateCvu({ nodeEnv: "development", demoSlugs: "", storeSlug: "x", isDemo: true, providerSimulated: false })).toBe(false);
+  });
+});
+
+describe("canSimulateCvu con demos gestionadas", () => {
+  it("en producción permite simular en una tienda marcada isDemo aunque no esté en DEMO_STORE_SLUGS", () => {
+    expect(canSimulateCvu({ nodeEnv: "production", demoSlugs: "", storeSlug: "vivero-de-muestra", isDemo: true, providerSimulated: true })).toBe(true);
   });
 });
 

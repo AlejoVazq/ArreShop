@@ -36,11 +36,12 @@ export function getCvuProvider(): CvuProvider {
   return PROVIDERS[process.env.CVU_PROVIDER || "simulated"] ?? simulated;
 }
 /** ¿Se puede ofrecer CVU en esta tienda? Con proveedor simulado, solo en desarrollo o tiendas demo. */
-export function simulationAllowed(storeSlug: string) {
-  return canSimulateCvu({ nodeEnv: process.env.NODE_ENV, demoSlugs: process.env.DEMO_STORE_SLUGS ?? "la-esquina", storeSlug, providerSimulated: getCvuProvider().simulated });
+type StoreDemoRef = { slug: string; isDemo: boolean };
+export function simulationAllowed(store: StoreDemoRef) {
+  return canSimulateCvu({ nodeEnv: process.env.NODE_ENV, demoSlugs: process.env.DEMO_STORE_SLUGS ?? "la-esquina", storeSlug: store.slug, isDemo: store.isDemo, providerSimulated: getCvuProvider().simulated });
 }
-export function cvuAvailableFor(storeSlug: string) {
-  return !getCvuProvider().simulated || simulationAllowed(storeSlug);
+export function cvuAvailableFor(store: StoreDemoRef) {
+  return !getCvuProvider().simulated || simulationAllowed(store);
 }
 
 export function cvuProviderInfo() {

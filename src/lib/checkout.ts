@@ -81,7 +81,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
 
   // Medio de pago habilitado
   const method = input.paymentMethod as PaymentMethod;
-  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store.slug), CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
+  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store), CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
   if (!enabled[method]) throw new CheckoutError("Ese medio de pago no está disponible");
   // Se descifra antes de crear el pedido: si la credencial no se puede leer, no queda un pedido a medias.
   let mpToken: string | null = null;

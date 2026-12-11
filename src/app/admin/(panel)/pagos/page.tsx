@@ -10,7 +10,7 @@ export const metadata = { title: "Medios de pago" };
 export default async function PaymentsPage() {
   const { store: s } = await requireStore();
   const cvu = cvuProviderInfo();
-  const cvuOk = cvuAvailableFor(s.slug);
+  const cvuOk = cvuAvailableFor(s);
   return (
     <>
       <PageHeader title="Medios de pago" description="Elegí cómo te pagan tus clientes. Nosotros no cobramos comisión por ninguna venta." />

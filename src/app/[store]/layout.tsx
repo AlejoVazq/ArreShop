@@ -57,6 +57,9 @@ export default async function StoreLayout({ params, children }: P & { children: 
   return (
     <CartProvider storeSlug={s.slug}>
       <div id="store-root" className={cn("store-theme flex min-h-dvh flex-col bg-white text-t-ink", font)} style={style}>
+        {s.isDemo ? (
+          <div className="border-b border-t-line bg-t-soft px-4 py-1.5 text-center text-[12.5px] text-t-ink-2">Tienda de demostración · los pedidos no son reales</div>
+        ) : null}
         {s.announcement ? (
           <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}

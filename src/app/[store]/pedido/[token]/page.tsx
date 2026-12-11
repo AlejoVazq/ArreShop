@@ -24,7 +24,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   const steps: readonly string[] = o.shippingType === "PICKUP" ? STEPS.filter((x) => x !== "SHIPPED") : STEPS;
   const idx = steps.indexOf(o.status);
   const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? " Te paso el comprobante de la transferencia." : ""}`);
-  const simulated = simulationAllowed(s.slug);
+  const simulated = simulationAllowed(s);
 
   const stepLabel = (st: string) =>
     st === "PENDING" ? "Pedido recibido" : st === "PAID" ? "Pago confirmado, en preparación" : st === "PACKED" ? (o.shippingType === "PICKUP" ? "Listo para retirar" : "Listo para enviar") : st === "SHIPPED" ? "En camino" : "Entregado";

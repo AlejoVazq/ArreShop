@@ -12,7 +12,7 @@ import { safeReadSecret } from "@/lib/crypto";
 export async function simulateCvuTransferAction(fd: FormData) {
   const t = String(fd.get("token"));
   const o = await db.order.findUnique({ where: { publicToken: t }, include: { store: true } });
-  if (!o?.cvu || o.paymentStatus === "APPROVED" || !simulationAllowed(o.store.slug)) return;
+  if (!o?.cvu || o.paymentStatus === "APPROVED" || !simulationAllowed(o.store)) return;
   await applyCvuCredit("simulated", { creditId: `simcredit_${token(8)}`, cvu: o.cvu, amount: o.total - o.amountReceived });
   revalidatePath(`/${o.store.slug}/pedido/${t}`);
 }

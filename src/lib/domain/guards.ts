@@ -1,7 +1,7 @@
 /** Simular acreditaciones de CVU solo en desarrollo o en tiendas de demostración. Nunca con un proveedor real. */
-export function canSimulateCvu(o: { nodeEnv: string | undefined; demoSlugs: string | undefined; storeSlug: string; providerSimulated: boolean }): boolean {
+export function canSimulateCvu(o: { nodeEnv: string | undefined; demoSlugs: string | undefined; storeSlug: string; isDemo: boolean; providerSimulated: boolean }): boolean {
   if (!o.providerSimulated) return false;
-  if (o.nodeEnv !== "production") return true;
+  if (o.nodeEnv !== "production" || o.isDemo) return true;
   const demos = (o.demoSlugs ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return demos.includes(o.storeSlug);
 }

@@ -63,7 +63,7 @@ export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise
   const mpAccessToken = newMpToken ? encryptSecret(newMpToken) : store.mpAccessToken;
   if (mpEnabled && !mpAccessToken) return { error: "Para activar Mercado Pago pegá tu Access Token" };
   const cash = bool(fd, "cashEnabled"), cvu = bool(fd, "cvuEnabled");
-  if (cvu && !cvuAvailableFor(store.slug))
+  if (cvu && !cvuAvailableFor(store))
     return { error: "El CVU por pedido todavía no está disponible: la plataforma tiene que conectar un proveedor de CVU." };
   if (!transferEnabled && !cash && !mpEnabled && !cvu) return { error: "Dejá activo al menos un medio de pago" };
   await db.store.update({

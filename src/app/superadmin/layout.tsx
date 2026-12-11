@@ -15,6 +15,7 @@ export default async function SuperLayout({ children }: { children: React.ReactN
           <nav className="flex gap-4 text-[14.5px] font-semibold">
             <Link href="/superadmin" className="hover:text-verde">Tiendas</Link>
             <Link href="/superadmin/planes" className="hover:text-verde">Planes</Link>
+            <Link href="/superadmin/demos" className="hover:text-verde">Demos</Link>
           </nav>
           <form action="/salir" method="post" className="ml-auto">
             <button className="text-[14px] font-semibold text-tinta-2 hover:text-tinta">Salir</button>
