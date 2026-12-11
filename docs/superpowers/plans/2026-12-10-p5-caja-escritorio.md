@@ -84,7 +84,7 @@ export async function requirePosDevice(req: Request): Promise<{ device: PosDevic
 
 **Interfaces (contract.ts):**
 - `GET /catalog?cursor=` → `{ cursor: string, full: boolean, categories: [], products: [{ id, name, categoryId, ageRestricted, imageUrl, variants: [{ id, title, price, stock, sku, barcode }] }], deleted: { entity, id }[] }`. Sin cursor, o con uno de más de 30 días → `full: true`. El cursor es un timestamp del **servidor** codificado.
-- `POST /sales` body `{ sales: PosSaleInput[] }` (hasta 50) → `{ results: { clientId, status: "created" | "duplicate", saleId, number, stock: { variantId, stock }[] }[] }`. Usa `applyStockChange(..., { reason: "POS_SALE", allowNegative: true })`. Si se usaron puntos, hace `redeemInTx` (P3). Si hay cliente, hace `earnForPosSale`.
+- `POST /sales` body `{ sales: PosSaleInput[] }` (hasta 50) → `{ results: { clientId, status: "created" | "duplicate", saleId, number, stock: { variantId, stock }[] }[] }`. Usa `applyStockChange(..., { reason: "POS_SALE", allowNegative: true })`. Si se usaron puntos, hace `redeemInTx` (P3). Si hay cliente, hace `earnForPosSale(tx, saleId)`: es una función nueva en `src/lib/loyalty.ts`, con la misma regla que `earnForOrder` y su test de integración en esta tarea.
 - `POST /sales/:clientId/void` → anula y repone stock con `reason: "POS_VOID"`.
 - `POST /cash` body `{ sessions: CashSessionInput[], movements: CashMovementInput[] }`, idempotente por `clientId`.
 - `GET /orders?cursor=` → pedidos online nuevos o cambiados, con `OrderForTicket`.
