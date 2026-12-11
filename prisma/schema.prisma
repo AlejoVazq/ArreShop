@@ -194,6 +194,23 @@ model Store {
   reviewsEnabled            Boolean          @default(false)
   reviewsAutoPublish        Boolean          @default(false)
   reviews                   Review[]
+  adultOnly                 Boolean          @default(false) // pide +18 antes de mostrar cualquier página de la tienda
+  sections                  Section[]
+}
+
+/** Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene. */
+model Section {
+  id            String     @id @default(cuid())
+  storeId       String
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  description   String?
+  sortOrder     Int        @default(0)
+  ageRestricted Boolean    @default(false)
+  categories    Category[]
+
+  @@unique([storeId, slug])
 }
 
 model StoreVisit {
@@ -215,6 +232,8 @@ model Category {
   sortOrder     Int       @default(0)
   products      Product[]
   ageRestricted Boolean   @default(false)
+  sectionId     String?
+  section       Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, slug])
 }
