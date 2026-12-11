@@ -5,7 +5,7 @@ import { requireStore } from "@/lib/auth";
 import { slugify } from "@/lib/domain/slug";
 import type { ActionResult } from "@/components/ui/action-form";
 import { str } from "@/lib/utils";
-import { setCategorySection, uniqueSectionSlug } from "@/lib/sections";
+import { createSection, moveSection, renameSection, setCategorySection } from "@/lib/sections";
 
 function refresh(slug: string) {
   revalidatePath("/admin/categorias");
@@ -16,8 +16,7 @@ export async function createSectionAction(_: ActionResult, fd: FormData): Promis
   const { store } = await requireStore();
   const name = str(fd, "name");
   if (!name) return { error: "Escribí el nombre de la sección" };
-  const count = await db.section.count({ where: { storeId: store.id } });
-  await db.section.create({ data: { storeId: store.id, name, slug: await uniqueSectionSlug(store.id, name), sortOrder: count } });
+  await createSection(store.id, name);
   refresh(store.slug);
   return { ok: true, message: `Sección "${name}" creada` };
 }
@@ -26,8 +25,13 @@ export async function renameSectionAction(fd: FormData) {
   const { store } = await requireStore();
   const id = str(fd, "id"), name = str(fd, "name");
   if (!name) return;
-  const s = await db.section.findFirst({ where: { id, storeId: store.id } });
-  if (s) await db.section.update({ where: { id }, data: { name, slug: await uniqueSectionSlug(store.id, name, id), description: str(fd, "description") || null } });
+  await renameSection(store.id, id, name, str(fd, "description") || null);
+  refresh(store.slug);
+}
+
+export async function moveSectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  await moveSection(store.id, str(fd, "id"), str(fd, "dir") === "up" ? "up" : "down");
   refresh(store.slug);
 }
 

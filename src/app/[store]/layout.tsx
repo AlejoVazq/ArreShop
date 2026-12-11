@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
 import { StoreAgeGate } from "@/components/store/store-age-gate";
+import { adultConfirmed } from "@/lib/adult-consent-server";
 import { RefCapture } from "@/components/store/ref-capture";
 import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
@@ -75,11 +76,10 @@ export default async function StoreLayout({ params, children }: P & { children: 
         {s.announcement ? (
           <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}
-        {s.adultOnly ? (
-          <StoreAgeGate storeSlug={s.slug} name={s.name} logoUrl={s.logoUrl}>
-            {header}
-            <main className="flex-1">{children}</main>
-          </StoreAgeGate>
+        {s.adultOnly && !(await adultConfirmed(s.slug)) ? (
+          <main className="flex-1">
+            <StoreAgeGate storeSlug={s.slug} name={s.name} logoUrl={s.logoUrl} />
+          </main>
         ) : (
           <>
             {header}

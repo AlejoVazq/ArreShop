@@ -5,6 +5,7 @@ import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
 import { createDemoStore } from "../src/lib/demos";
 import { ensureDemo, GROWSHOP_DEMO } from "../scripts/demos-grow";
+import { db as appDb } from "../src/lib/db";
 import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
@@ -152,4 +153,5 @@ async function main() {
   console.log(`Demo lista: tienda /la-esquina · demo@mitienda.local / demo1234 · superadmin ${adminEmail}`);
 }
 
-main().finally(() => db.$disconnect());
+// Las demos usan la conexión de la app: se cierran las dos.
+main().finally(() => Promise.all([db.$disconnect(), appDb.$disconnect()]));

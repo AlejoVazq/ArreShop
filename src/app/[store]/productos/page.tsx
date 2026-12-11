@@ -9,8 +9,10 @@ import { outlineBtn, wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
 import { pickKey } from "@/lib/domain/guards";
 import { getVertical } from "@/lib/verticals";
-import { activeFilters, relevantFilterFields } from "@/lib/catalog-filters";
-import { AgeGate } from "@/components/store/age-gate";
+import { activeFilters } from "@/lib/catalog-filters";
+import { filterFieldsFor } from "@/lib/catalog-view";
+import { AdultGate } from "@/components/store/adult";
+import { storeLocked } from "@/lib/adult-consent-server";
 
 const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" }, "mayor-precio": { price: "desc" }, az: { name: "asc" } } as const;
 const PAGE = 24;
@@ -25,6 +27,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   const sp = await searchParams;
   const s = await getPublicStore(slug);
   if (!s || s.status !== "ACTIVE") notFound();
+  if (await storeLocked(s)) return null; // el layout muestra el aviso +18
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const cat = s.categories.find((c) => c.slug === one("cat"));
   const sec = cat ? undefined : s.sections.find((x) => x.slug === one("seccion"));
@@ -39,17 +42,20 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   const vertical = getVertical(s.vertical);
   const filters = activeFilters(vertical, sp);
   const allFilterFields = vertical.attributeFields.filter((f) => f.type !== "text" && f.filterable);
-  const where: Prisma.ProductWhereInput = {
+  const viewWhere: Prisma.ProductWhereInput = {
     storeId: s.id, published: true,
     ...(cat ? { categoryId: cat.id } : sec ? { category: { sectionId: sec.id } } : {}),
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}),
+  };
+  const where: Prisma.ProductWhereInput = {
+    ...viewWhere,
     ...(filters.length ? { AND: filters.map((f) => ({ attributes: { path: [f.key], equals: f.value } })) } : {}),
   };
-  const [products, total] = await Promise.all([
+  const [products, total, filterFields] = await Promise.all([
     db.product.findMany({ where, include: productCardInclude, orderBy: [SORTS[sortKey] as Prisma.ProductOrderByWithRelationInput, { id: "asc" }], take: shown }),
     db.product.count({ where }),
+    filterFieldsFor(allFilterFields, viewWhere, filters),
   ]);
-  const filterFields = relevantFilterFields(allFilterFields, products, filters);
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const m: Record<string, string | undefined> = { q, cat: one("cat"), seccion: sec ? sec.slug : undefined, orden: one("orden"), ...Object.fromEntries(filters.map((f) => [f.key, f.value === true ? "si" : String(f.value)])), ...o };
@@ -117,7 +123,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
       {products.length ? (
         <>
           {gated ? (
-            <AgeGate storeSlug={s.slug} backHref={`/${s.slug}/productos`}>{grid}</AgeGate>
+            <AdultGate storeSlug={s.slug} backHref={`/${s.slug}/productos`}>{grid}</AdultGate>
           ) : grid}
           <div className="mt-10 flex flex-col items-center gap-3">
             <p className="tabular text-[14px] text-t-ink-2">Viendo {products.length} de {total}</p>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
-import { AdultBlur } from "./age-gate";
+import { AdultBlur } from "./adult";
 import { isAdultProduct, type AdultInfo } from "@/lib/domain/adult";
 
 export type CardProduct = {
@@ -24,7 +24,7 @@ export function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug: stri
     <Link href={`/${storeSlug}/productos/${p.slug}`} className="group flex min-w-0 flex-col">
       <div className="relative overflow-hidden rounded-[6px]">
         {adult ? (
-          <AdultBlur storeSlug={storeSlug}>
+          <AdultBlur storeSlug={storeSlug} className="rounded-[6px]">
             <ProductThumb url={p.images[0]?.url} name={p.name} className={soldOut ? "opacity-60" : undefined} />
           </AdultBlur>
         ) : (

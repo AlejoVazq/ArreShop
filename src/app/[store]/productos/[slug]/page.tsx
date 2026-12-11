@@ -8,7 +8,9 @@ import { isAdultProduct } from "@/lib/domain/adult";
 import { formatARS } from "@/lib/domain/money";
 import { ProductBuy } from "@/components/store/product-buy";
 import { Gallery } from "@/components/store/gallery";
-import { AgeGate } from "@/components/store/age-gate";
+import { AgeGatePrompt } from "@/components/store/age-gate";
+import { adultConfirmed, storeLocked } from "@/lib/adult-consent-server";
+import { productMetadata } from "@/lib/domain/product-meta";
 import { relatedProducts } from "@/lib/related";
 import { reviewStats } from "@/lib/reviews";
 import { ReviewsListView } from "@/components/store/reviews-summary";
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { store, slug } = await params;
   const r = await load(store, slug);
   if (!r) return {};
-  return { title: r.p.name, description: r.p.description?.slice(0, 160), openGraph: { images: r.p.images[0] ? [r.p.images[0].url] : undefined } };
+  return productMetadata(r.p, isAdultProduct(r.p, r.s.adultOnly), r.s.name);
 }
 
 export default async function ProductPage({ params }: P) {
@@ -47,6 +49,7 @@ export default async function ProductPage({ params }: P) {
   const r = await load(store, slug);
   if (!r) notFound();
   const { s, p } = r;
+  if (await storeLocked(s)) return null; // el layout muestra el aviso +18
   const [related, stats, reviews] = await Promise.all([
     relatedProducts(s.id, p.id, 4),
     s.reviewsEnabled ? reviewStats(p.id) : null,
@@ -55,6 +58,8 @@ export default async function ProductPage({ params }: P) {
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
   const ref = { id: p.id, storeId: s.id };
   const adult = isAdultProduct(p);
+  // Sin confirmar la edad, de un producto +18 no se manda nada más que el aviso (ni fotos, ni opiniones).
+  const visible = !adult || (await adultConfirmed(s.slug));
   const delivery = [
     s.pickupEnabled ? { icon: Store, title: "Retiro sin cargo", text: [s.pickupAddress || "En el local", s.pickupHours].filter(Boolean).join(" · ") } : null,
     s.carrierEnabled || s._count.shippingZones > 0 || s.freeShippingFrom
@@ -131,8 +136,8 @@ export default async function ProductPage({ params }: P) {
           </>
         ) : null}
       </nav>
-      {adult ? <AgeGate storeSlug={s.slug} backHref={`/${s.slug}/productos`}>{content}</AgeGate> : content}
-      {stats?.count ? <ReviewsListView count={stats.count} average={stats.average} reviews={reviews} /> : null}
+      {visible ? content : <AgeGatePrompt storeSlug={s.slug} backHref={`/${s.slug}/productos`} />}
+      {visible && stats?.count ? <ReviewsListView count={stats.count} average={stats.average} reviews={reviews} /> : null}
       {!adult ? (
         <script
           type="application/ld+json"

@@ -236,6 +236,7 @@ model Category {
   section       Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, slug])
+  @@index([sectionId])
 }
 
 model Product {

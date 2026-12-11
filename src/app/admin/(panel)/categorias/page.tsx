@@ -3,7 +3,7 @@ import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Card, EmptyState, Field, Input, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
-import { createCategoryAction, createSectionAction, deleteCategoryAction, deleteSectionAction, moveCategoryAction, renameCategoryAction, renameSectionAction, toggleAdultCategoryAction, toggleAdultSectionAction } from "./actions";
+import { createCategoryAction, createSectionAction, deleteCategoryAction, deleteSectionAction, moveCategoryAction, moveSectionAction, renameCategoryAction, renameSectionAction, toggleAdultCategoryAction, toggleAdultSectionAction } from "./actions";
 import { SectionSelect } from "./section-select";
 
 export const metadata = { title: "Categorías" };
@@ -77,7 +77,7 @@ export default async function CategoriesPage() {
           <p className="mt-1 text-[13.5px] text-tinta-2">Agrupan categorías, por ejemplo “Vivero” y “Grow”. Si marcás una sección +18, la tienda pide la edad al entrar a ella.</p>
           {sections.length ? (
             <ul className="mt-4 divide-y divide-filete rounded-[6px] border border-filete">
-              {sections.map((x) => (
+              {sections.map((x, i) => (
                 <li key={x.id} className="flex flex-col gap-2 p-3">
                   <form action={renameSectionAction} className="flex flex-col gap-2">
                     <input type="hidden" name="id" value={x.id} />
@@ -91,7 +91,16 @@ export default async function CategoriesPage() {
                       <button aria-pressed={x.ageRestricted} title={x.ageRestricted ? "Solo mayores de 18: tocá para quitar" : "Marcar la sección como solo para mayores de 18"} className={adultBtn(x.ageRestricted)}>+18</button>
                     </form>
                     <span className="text-[13px] text-tinta-2">{x._count.categories} {x._count.categories === 1 ? "categoría" : "categorías"}</span>
-                    <form action={deleteSectionAction} className="ml-auto">
+                    <form action={moveSectionAction} className="ml-auto flex">
+                      <input type="hidden" name="id" value={x.id} />
+                      <button name="dir" value="up" disabled={i === 0} className="grid h-9 w-8 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label={`Subir sección ${x.name}`}>
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+                      <button name="dir" value="down" disabled={i === sections.length - 1} className="grid h-9 w-8 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label={`Bajar sección ${x.name}`}>
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                    </form>
+                    <form action={deleteSectionAction}>
                       <input type="hidden" name="id" value={x.id} />
                       <button className="grid h-9 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar sección ${x.name}`} title="Borrar (las categorías quedan sin sección)">
                         <Trash2 className="h-4 w-4" />

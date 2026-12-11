@@ -10,10 +10,8 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { db } from "../src/lib/db";
 import { createDemoStore, type DemoInput } from "../src/lib/demos";
-
-const db = new PrismaClient();
 
 export const GROWSHOP_DEMO: DemoInput = {
   name: "Raíz Grow", slug: "growshop-de-muestra", vertical: "growshop", primaryColor: "#1F3D2B",
@@ -37,10 +35,10 @@ async function storeLogo(file: string): Promise<string> {
   return `/uploads/logos/${name}`;
 }
 
-/** Crea la demo si no existe. Devuelve true si la creó. */
-export async function ensureDemo(input: DemoInput): Promise<boolean> {
+/** Crea la demo si no existe (el logo se copia solo en ese caso, así no quedan copias sueltas). Devuelve true si la creó. */
+export async function ensureDemo(input: DemoInput, logoFile?: string): Promise<boolean> {
   if (await db.store.findUnique({ where: { slug: input.slug }, select: { id: true } })) return false;
-  await createDemoStore(input);
+  await createDemoStore({ ...input, logoUrl: logoFile ? await storeLogo(logoFile) : input.logoUrl });
   return true;
 }
 
@@ -51,12 +49,12 @@ async function main() {
   if (args.includes("--rollup")) {
     const i = args.indexOf("--logo");
     const logo = i >= 0 ? args[i + 1] : undefined;
-    const created = await ensureDemo({ ...ROLLUP_DEMO, logoUrl: logo ? await storeLogo(logo) : null });
+    const created = await ensureDemo(ROLLUP_DEMO, logo);
     console.log(`${created ? "Creada" : "Ya existía (no se tocó)"}: ${base}/${ROLLUP_DEMO.slug}`);
   }
 }
 
-// Solo corre al ejecutarlo directo (el seed importa las constantes).
+// Solo corre al ejecutarlo directo (el seed importa las constantes). Usa la misma conexión que el resto de la app.
 if (process.argv[1] && path.basename(process.argv[1]).startsWith("demos-grow")) {
   main()
     .catch((e) => {

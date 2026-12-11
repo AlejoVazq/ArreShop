@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Banknote, MapPin, Store as StoreIcon, Truck } from "lucide-react";
 import { db } from "@/lib/db";
-import { getPublicStore, homeSections, productCardInclude, trackVisit, type HomeSection } from "@/lib/store-public";
+import { getPublicStore, homeCategories, homeSections, productCardInclude, trackVisit, type HomeSection } from "@/lib/store-public";
 import { isAdultProduct } from "@/lib/domain/adult";
-import { AdultBlur } from "@/components/store/age-gate";
+import { AdultBlur } from "@/components/store/adult";
+import { storeLocked } from "@/lib/adult-consent-server";
 import { formatARS } from "@/lib/domain/money";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductThumb } from "@/components/product-thumb";
@@ -15,20 +16,13 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
   const { store: slug } = await params;
   const s = await getPublicStore(slug);
   if (!s || s.status !== "ACTIVE") notFound();
+  if (await storeLocked(s)) return null; // el layout muestra el aviso +18
   await trackVisit(s.id);
   const [featuredAll, latestAll, cats, secs] = await Promise.all([
     db.product.findMany({ where: { storeId: s.id, published: true, featured: true }, include: productCardInclude, orderBy: { updatedAt: "desc" }, take: 24 }),
     db.product.findMany({ where: { storeId: s.id, published: true }, include: productCardInclude, orderBy: { createdAt: "desc" }, take: 24 }),
-    db.category.findMany({
-      where: { storeId: s.id },
-      orderBy: { sortOrder: "asc" },
-      select: {
-        id: true, name: true, slug: true, ageRestricted: true, sectionId: true,
-        _count: { select: { products: { where: { published: true } } } },
-        products: { where: { published: true }, orderBy: { featured: "desc" }, take: 1, select: { name: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } } },
-      },
-    }),
-    homeSections(s.id),
+    homeCategories(s.id, s.adultOnly),
+    homeSections(s.id, s.adultOnly),
   ]);
   // En la portada no se muestran productos +18 (se ven al entrar a su sección y confirmar la edad).
   // En una tienda +18 al entrar todo está detrás del aviso, así que no hace falta filtrar.
@@ -117,7 +111,7 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
             {(secs.length ? g.items : g.items.slice(0, 8)).map((c) => (
               <Link key={c.id} href={`/${s.slug}/productos?cat=${c.slug}`} className="group flex items-center gap-3 rounded-[6px] border border-t-line p-2.5 pr-3 transition-colors hover:border-t-ink">
                 {blurCat(c) ? (
-                  <AdultBlur storeSlug={s.slug}>
+                  <AdultBlur storeSlug={s.slug} className="w-14 shrink-0 rounded-[4px] sm:w-16">
                     <ProductThumb url={c.products[0]?.images[0]?.url} name={c.name} className="w-14 shrink-0 sm:w-16" rounded="rounded-[4px]" />
                   </AdultBlur>
                 ) : (
@@ -182,7 +176,7 @@ function SectionCard({ storeSlug, sec, blur }: { storeSlug: string; sec: HomeSec
   );
   return (
     <Link href={`/${storeSlug}/productos?seccion=${sec.slug}`} className="group relative block overflow-hidden rounded-[6px] border border-t-line">
-      {blur ? <AdultBlur storeSlug={storeSlug}>{photo}</AdultBlur> : photo}
+      {blur ? <AdultBlur storeSlug={storeSlug} className="aspect-[16/9] from-[var(--brand)] via-[color-mix(in_srgb,var(--brand)_55%,black)] to-black sm:aspect-[4/3]">{photo}</AdultBlur> : photo}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent p-5 pt-16 text-white">
         <p className="flex items-center gap-2 text-[26px] font-bold leading-none tracking-[-0.02em] sm:text-[30px]">
           {sec.name}
