@@ -28,6 +28,20 @@ services:
     volumes:
       - uploads:/app/uploads
 
+  # Tareas periódicas (carritos abandonados, avisos de stock, reseñas, vencimiento de puntos): cada 10 minutos
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?Definí CRON_SECRET en .env (32+ caracteres)}
+    command: >
+      sh -c "apk add --no-cache curl >/dev/null &&
+             while true; do
+               sleep 600;
+               curl -fsS -X POST -H \"Authorization: Bearer $$CRON_SECRET\" http://app:3000/api/cron/run || true;
+             done"
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
