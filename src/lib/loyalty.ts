@@ -77,13 +77,14 @@ export async function verifyLoyaltyCode(storeSlug: string, rawEmail: string, cod
   const store = await db.store.findUnique({ where: { slug: storeSlug }, select: { id: true, loyalty: true } });
   if (!store || !loyaltyConfig(store.loyalty).enabled) throw new LoyaltyError("Esta tienda no tiene programa de puntos");
   const row = await db.loyaltyCode.findFirst({ where: { storeId: store.id, email, usedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
-  if (!row || row.attempts >= MAX_ATTEMPTS) throw new LoyaltyError("El código venció o ya se usó. Pedí uno nuevo.");
+  if (!row) throw new LoyaltyError("El código venció o ya se usó. Pedí uno nuevo.");
+  // Se reserva el intento antes de comparar, en un solo UPDATE condicional: así varios pedidos
+  // simultáneos no pueden leer el mismo contador y comparar más de MAX_ATTEMPTS veces.
+  const slot = await db.loyaltyCode.updateMany({ where: { id: row.id, usedAt: null, attempts: { lt: MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
+  if (slot.count !== 1) throw new LoyaltyError("El código venció o ya se usó. Pedí uno nuevo.");
   const want = Buffer.from(row.codeHash);
   const got = Buffer.from(codeHash(store.id, email, code.trim()));
-  if (want.length !== got.length || !timingSafeEqual(want, got)) {
-    await db.loyaltyCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
-    throw new LoyaltyError("El código no es correcto");
-  }
+  if (want.length !== got.length || !timingSafeEqual(want, got)) throw new LoyaltyError("El código no es correcto");
   const used = await db.loyaltyCode.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (used.count !== 1) throw new LoyaltyError("El código venció o ya se usó. Pedí uno nuevo.");
   const customer = await db.customer.findUniqueOrThrow({ where: { storeId_email: { storeId: store.id, email } } });
