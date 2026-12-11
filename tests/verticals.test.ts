@@ -43,3 +43,29 @@ describe("registro de rubros", () => {
     expect(sch.safeParse({ mascotas: "sí" }).success).toBe(false);
   });
 });
+
+describe("rubro vivero y growshop", () => {
+  const v = getVertical("vivero-growshop");
+  it("existe con su ficha de cuidados y aviso +18", () => {
+    expect(v.id).toBe("vivero-growshop");
+    expect(v.specsTitle).toBe("Ficha de cuidados");
+    expect(v.features.ageGate).toBe(true);
+    expect(v.categories.find((c) => c.name === "Parafernalia")?.ageRestricted).toBe(true);
+    expect(v.attributeFields.map((f) => f.key)).toEqual(["luz", "riego", "ubicacion", "mascotas", "tamano", "maceta", "contenido"]);
+  });
+  it("tiene 24 muestras, al menos 2 por categoría", () => {
+    expect(v.samples).toHaveLength(24);
+    v.categories.forEach((_, i) => expect(v.samples.filter((s) => s.cat === i).length, v.categories[i].name).toBeGreaterThanOrEqual(2));
+  });
+  it("todos los códigos de barras son únicos, de 13 dígitos e internos (200…)", () => {
+    const codes = v.samples.map((s) => s.barcode);
+    codes.forEach((c) => expect(c).toMatch(/^200\d{10}$/));
+    expect(new Set(codes).size).toBe(24);
+  });
+  it("una muestra tiene variantes de maceta N°12 / N°16 / N°20", () => {
+    expect(v.samples.some((s) => s.options?.some((o) => o.values.join() === "N°12,N°16,N°20"))).toBe(true);
+  });
+  it("trae la página de cuidados al recibir la planta", () => {
+    expect(v.pages?.some((p) => p.title === "Cuidados al recibir tu planta")).toBe(true);
+  });
+});
