@@ -184,3 +184,16 @@ Son los nombres que varias partes usan. Un plan que los cambia, lo anota como "R
   - 1 punto = $1
   - puntos que vencen a los 12 meses
 - Cómo mostrar cada estado vacío, de error y de carga.
+
+## 9. Ideas a futuro (fuera de P0–P6)
+
+### P7 (idea) — Mapa de la ciudad
+Idea del dueño, 2026-12-11, surgida de la dirección visual "Plano del pueblo": que la portada de MiTienda sea un plano animado de la ciudad con todos los locales adheridos, y que tocando cada uno se entre a su tienda.
+
+- **Qué cambia:** MiTienda pasa de ser solo una herramienta para cada comercio a tener también una vidriera común para los vecinos (un directorio de la ciudad).
+- **Qué necesita:**
+  - Coordenadas de cada local. Conviene empezar a pedirlas (opcionales) cuando se dibujen las zonas de envío.
+  - Que cada comercio elija si aparece en el mapa.
+  - Un mapa base con licencia que permita uso comercial. Por ejemplo, datos de OpenStreetMap con atribución, o un plano propio dibujado.
+- **Base que ya deja P1:** el lenguaje visual del plano (manzanas, calles, locales marcados, zonas punteadas) es el mismo, así que el mapa no requiere otra estética.
+- **Pendiente:** se planifica cuando haya varios comercios activos en una misma ciudad.
