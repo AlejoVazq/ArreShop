@@ -363,8 +363,7 @@ export function Mapa3D({
         window.clearTimeout(espera);
       };
       m.on("mousedown", cortar);
-      m.on("touchstart", cortar);
-      m.on("wheel", cortar);
+      m.on("touchstart", cortar); // la rueda no: en la vitrina solo hace bajar la página
       if (recorrido) espera = window.setTimeout(siguiente, (fin + 0.3) * 1000);
 
       const localDe = (id: unknown) => locales.find((l) => l.id === id);
