@@ -45,7 +45,7 @@ export const PALETAS: Record<Fase, Paleta> = {
   noche: {
     manzana: "#1F2A33", calle: "#2C3944", avenida: "#3A4855", filete: "#16202A", tinta: "#E6EBEF", tinta2: "#A7B3BD",
     verdePlaza: "#22352E", agua: "#1B3140", edificio: "#26333D",
-    luz: { color: "#9DB4FF", intensidad: 0.28 }, resplandor: 0.55, sombra: 0.35, auto: "#10171D", faro: "#FFD98A", nubes: false,
+    luz: { color: "#9DB4FF", intensidad: 0.28 }, resplandor: 0.55, sombra: 0.35, auto: "#5D6E7C", faro: "#FFD98A", nubes: false,
   },
 };
 

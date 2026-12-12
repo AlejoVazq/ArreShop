@@ -229,14 +229,14 @@ export function Mapa3D({
           source: "autos",
           filter: ["==", ["geometry-type"], "LineString"],
           layout: { "line-cap": "round" },
-          paint: { "line-color": paleta0.auto, "line-width": metrosAPixeles(2.6, lat) },
+          paint: { "line-color": paleta0.auto, "line-width": metrosAPixeles(5, lat) },
         });
         m.addLayer({
           id: "faros",
           type: "circle",
           source: "autos",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: { "circle-radius": 2, "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
+          paint: { "circle-radius": metrosAPixeles(2.6, lat), "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
         });
         m.addSource("nubes", { type: "geojson", data: nubes(0, CENTRO) });
         m.addLayer({
@@ -252,7 +252,7 @@ export function Mapa3D({
       let rutas: Ruta[] = [];
       const cargarRutas = () => {
         if (quieto || rutas.length) return;
-        rutas = rutasDesde(m.querySourceFeatures("osm", { sourceLayer: "transportation", filter: LINEAS_PRINCIPALES }) as GeoJSON.Feature[]);
+        rutas = rutasDesde(m.querySourceFeatures("osm", { sourceLayer: "transportation", filter: LINEAS_PRINCIPALES }) as GeoJSON.Feature[], 12, { centro: CENTRO, radio: 2300 });
       };
       cargarRutas();
       m.once("idle", cargarRutas);

@@ -17,8 +17,32 @@ const mover = ([lng, lat]: LngLat, x: number, y: number): LngLat => [lng + x / m
 const delta = (a: LngLat, b: LngLat) => ({ x: (b[0] - a[0]) * mLng(a[1]), y: (b[1] - a[1]) * M_LAT });
 const dist = (a: LngLat, b: LngLat) => Math.hypot(delta(a, b).x, delta(a, b).y);
 
-/** Recorridos para los autos, a partir de las calles de las teselas. */
-export function rutasDesde(lineas: GeoJSON.Feature[], max = 12): Ruta[] {
+export type Zona = { centro: LngLat; radio: number /* metros */ };
+
+/** Parte una línea en los tramos que caen dentro de la zona (la densifica cada 20 m para cortar en el borde). */
+function dentroDe(puntos: LngLat[], z: Zona): LngLat[][] {
+  const tramos: LngLat[][] = [];
+  let actual: LngLat[] = [];
+  const cerrar = () => {
+    if (actual.length > 1) tramos.push(actual);
+    actual = [];
+  };
+  for (let i = 1; i < puntos.length; i++) {
+    const a = puntos[i - 1];
+    const b = puntos[i];
+    const n = Math.max(1, Math.ceil(dist(a, b) / 20));
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) {
+      const p: LngLat = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+      if (dist(p, z.centro) <= z.radio) actual.push(p);
+      else cerrar();
+    }
+  }
+  cerrar();
+  return tramos;
+}
+
+/** Recorridos para los autos, a partir de las calles de las teselas (con zona, solo lo que cae dentro del pueblo). */
+export function rutasDesde(lineas: GeoJSON.Feature[], max = 12, zona?: Zona): Ruta[] {
   const vistas = new Set<string>();
   const rutas: Ruta[] = [];
   for (const f of lineas) {
@@ -26,13 +50,15 @@ export function rutasDesde(lineas: GeoJSON.Feature[], max = 12): Ruta[] {
     const tramos = g?.type === "LineString" ? [g.coordinates] : g?.type === "MultiLineString" ? g.coordinates : [];
     for (const t of tramos) {
       if (t.length < 2) continue;
-      const puntos = t.map((c) => [c[0], c[1]] as LngLat);
-      const clave = `${puntos[0].map((n) => n.toFixed(5))}|${puntos.at(-1)!.map((n) => n.toFixed(5))}`;
-      if (vistas.has(clave)) continue;
-      vistas.add(clave);
-      let largo = 0;
-      for (let i = 1; i < puntos.length; i++) largo += dist(puntos[i - 1], puntos[i]);
-      if (largo >= 120) rutas.push({ puntos, largo });
+      const linea = t.map((c) => [c[0], c[1]] as LngLat);
+      for (const puntos of zona ? dentroDe(linea, zona) : [linea]) {
+        const clave = `${puntos[0].map((n) => n.toFixed(5))}|${puntos.at(-1)!.map((n) => n.toFixed(5))}`;
+        if (vistas.has(clave)) continue;
+        vistas.add(clave);
+        let largo = 0;
+        for (let i = 1; i < puntos.length; i++) largo += dist(puntos[i - 1], puntos[i]);
+        if (largo >= 120) rutas.push({ puntos, largo });
+      }
     }
   }
   return rutas.sort((a, b) => b.largo - a.largo).slice(0, max);
@@ -60,9 +86,9 @@ export function puntoEn(r: Ruta, d: number): { lng: number; lat: number; rumbo: 
   return { lng, lat, rumbo: 0 };
 }
 
-const LARGO_AUTO = 6;
+const LARGO_AUTO = 11; // exagerado, como las maquetas: a escala real no se ven
 
-/** Un auto por ruta: un trazo de 6 m (LineString) y su punta delantera (Point, para el faro). */
+/** Un auto por ruta: un trazo de 11 m (LineString) y su punta delantera (Point, para el faro). */
 export function autos(rutas: Ruta[], t: number): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = rutas.flatMap((r, i) => {
     const velocidad = 7 + ((i * 3) % 5); // 7 a 11 m/s
