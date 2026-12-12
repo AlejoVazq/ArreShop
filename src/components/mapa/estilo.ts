@@ -1,23 +1,12 @@
 import type { StyleSpecification } from "maplibre-gl";
+import { colorCalle, MAYORES, PALETAS, type Paleta } from "./fases";
 
 /**
  * Estilo propio "Plano del pueblo" sobre OpenStreetMap (teselas vectoriales de OpenFreeMap, sin clave).
  * Plano chato a propósito: manzanas, calles con filete y huellas de edificios sin relieve. Lo único en 3D son los locales de ArreShop (ver mapa-3d.tsx).
  */
-const C = {
-  manzana: "#D9DED4",
-  calle: "#F6F7F3",
-  avenida: "#FFFFFF",
-  filete: "#C3CABF",
-  tinta: "#1D2A24",
-  tinta2: "#4E5B53",
-  verdePlaza: "#C5D6C3",
-  agua: "#B7CAD3",
-  edificio: "#ECEEE8",
-};
 
 const ancho = (base: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 12, base * 0.25, 15, base, 18, base * 4.5] as unknown as number;
-const MAYORES = ["primary", "trunk", "motorway", "secondary"];
 /** Ancho por clase de calle. El zoom tiene que ir afuera: MapLibre no acepta ["zoom"] dentro de un match. */
 const anchoPorClase = (mayor: number, terciaria: number, menor: number) => {
   const por = (k: number) => ["match", ["get", "class"], MAYORES, mayor * k, ["tertiary"], terciaria * k, menor * k];
@@ -29,7 +18,7 @@ export type Teselas = { tiles: string[]; maxzoom: number } | null;
 const ATRIBUCION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>';
 
 /** Con las teselas resueltas en el servidor el navegador se ahorra pedir el TileJSON antes de empezar. */
-export const estiloPlano = (t: Teselas): StyleSpecification => ({
+export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecification => ({
   version: 8,
   glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
@@ -78,7 +67,7 @@ export const estiloPlano = (t: Teselas): StyleSpecification => ({
       filter: ["in", ["get", "class"], ["literal", ["minor", "service", "tertiary", "secondary", "primary", "trunk", "motorway"]]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": ["match", ["get", "class"], MAYORES, C.avenida, C.calle] as unknown as string,
+        "line-color": colorCalle(C),
         "line-width": anchoPorClase(11, 8.5, 6.5),
       },
     },
