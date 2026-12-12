@@ -229,14 +229,14 @@ export function Mapa3D({
           source: "autos",
           filter: ["==", ["geometry-type"], "LineString"],
           layout: { "line-cap": "round" },
-          paint: { "line-color": paleta0.auto, "line-width": metrosAPixeles(5, lat) },
+          paint: { "line-color": paleta0.auto, "line-width": metrosAPixeles(7, lat) },
         });
         m.addLayer({
           id: "faros",
           type: "circle",
           source: "autos",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: { "circle-radius": metrosAPixeles(2.6, lat), "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
+          paint: { "circle-radius": metrosAPixeles(3.5, lat), "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
         });
         m.addSource("nubes", { type: "geojson", data: nubes(0, CENTRO) });
         m.addLayer({
@@ -342,7 +342,7 @@ export function Mapa3D({
         const p = paradaDelRecorrido(paso, locales.length, VISTA_3D.bearing);
         if (!p || (locales.length === 1 && paso > 0)) return;
         const l = locales[p.indice];
-        m.flyTo({ center: [l.lng, l.lat], zoom: 17, pitch: 60, bearing: p.bearing, duration: RECORRIDO_VUELO_MS, essential: true });
+        m.flyTo({ center: [l.lng, l.lat], zoom: 16.3, pitch: 60, bearing: p.bearing, duration: RECORRIDO_VUELO_MS, essential: true });
         m.once("moveend", () => {
           if (!recorrido) return;
           resaltar(l.id);

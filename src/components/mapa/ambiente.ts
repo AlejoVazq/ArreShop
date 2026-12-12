@@ -86,9 +86,9 @@ export function puntoEn(r: Ruta, d: number): { lng: number; lat: number; rumbo: 
   return { lng, lat, rumbo: 0 };
 }
 
-const LARGO_AUTO = 11; // exagerado, como las maquetas: a escala real no se ven
+const LARGO_AUTO = 16; // exagerado, como las maquetas: a escala real no se ven
 
-/** Un auto por ruta: un trazo de 11 m (LineString) y su punta delantera (Point, para el faro). */
+/** Un auto por ruta: un trazo de 16 m (LineString) y su punta delantera (Point, para el faro). */
 export function autos(rutas: Ruta[], t: number): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = rutas.flatMap((r, i) => {
     const velocidad = 7 + ((i * 3) % 5); // 7 a 11 m/s
