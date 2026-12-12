@@ -11,7 +11,19 @@ const Mapa3D = dynamic(() => import("./mapa-3d").then((m) => m.Mapa3D), {
 });
 
 /** Carga el mapa cuando entra en pantalla (en la landing está más abajo; no tiene sentido bajar WebGL antes). */
-export function MapaCliente({ locales, modo, teselas = null }: { locales: LocalMapa[]; modo: "completo" | "vitrina"; teselas?: Teselas }) {
+export function MapaCliente({
+  locales,
+  modo,
+  teselas = null,
+  hora = null,
+  inicial = null,
+}: {
+  locales: LocalMapa[];
+  modo: "completo" | "vitrina";
+  teselas?: Teselas;
+  hora?: string | null;
+  inicial?: string | null;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [ver, setVer] = useState(modo === "completo");
   useEffect(() => {
@@ -22,7 +34,7 @@ export function MapaCliente({ locales, modo, teselas = null }: { locales: LocalM
   }, [ver]);
   return (
     <div ref={ref} className={modo === "vitrina" ? "h-full w-full" : "min-h-[calc(100dvh-64px)]"}>
-      {ver ? <Mapa3D locales={locales} modo={modo} teselas={teselas} /> : <div className="plano-surface h-full w-full" aria-hidden />}
+      {ver ? <Mapa3D locales={locales} modo={modo} teselas={teselas} hora={hora} inicial={inicial} /> : <div className="plano-surface h-full w-full" aria-hidden />}
     </div>
   );
 }

@@ -280,6 +280,16 @@
 .mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-verde); color: #fff; }
 .mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
 .mapa-marcador[hidden] { display: none; }
+/* De noche el plano es oscuro: los rótulos se dan vuelta para que se lean. */
+[data-fase="noche"] .mapa-marcador { background: var(--color-papel); color: var(--color-tinta); }
+[data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-papel); }
+[data-fase="noche"] .mapa-marcador[data-kind="demo"] { background: #C9D1D6; }
+[data-fase="noche"] .mapa-marcador[data-kind="demo"]::before { border-right-color: #C9D1D6; }
+[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-verde); color: #fff; }
+[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
+/* Vitrina: el local que muestra el recorrido. */
+.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-verde); color: #fff; }
+.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-verde); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 /* Celular, mapa completo: solo el rótulo del local que muestra el carrusel (si no, se pisan). */
 @media (max-width: 639px) {

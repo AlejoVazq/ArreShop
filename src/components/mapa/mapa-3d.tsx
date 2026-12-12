@@ -1,15 +1,18 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
-import type { ExpressionSpecification, Map as MLMap } from "maplibre-gl";
+import type { ExpressionSpecification, FilterSpecification, Map as MLMap } from "maplibre-gl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Box, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, RotateCw, Search } from "lucide-react";
+import { ArrowUpRight, Box, Check, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, RotateCw, Search, Share2 } from "lucide-react";
 import type { LocalMapa } from "@/lib/mapa";
 import { contrastText } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { estiloPlano, type Teselas } from "./estilo";
+import { faseDe, PALETAS, pinturaDe, type Fase, type Paleta } from "./fases";
+import { autos, bordeTablero, metrosAPixeles, nubes, paradaDelRecorrido, rutasDesde, sombras, type Ruta } from "./ambiente";
+import { linkDelLocal } from "@/lib/mapa-link";
 import { piezasDelMapa } from "./modelos";
 
 const CENTRO: [number, number] = [-60.1075, -34.0675];
@@ -24,13 +27,46 @@ const ENTRADA_MS = 1500; // vuelo de cámara al tocar un local
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Factor de alto por pieza: sube con expo-out escalonado por local, y el resaltado la estira un 15%. */
+/** Todo lo que cambia con la fase: el estilo base, el ambiente y la luz. */
+function aplicarPaleta(m: MLMap, p: Paleta) {
+  const extra: [string, string, unknown][] = [
+    ["borde", "fill-color", p.manzana],
+    ["sombra", "circle-opacity", p.sombra],
+    ["resplandor", "circle-opacity", p.resplandor],
+    ["autos", "line-color", p.auto],
+    ["faros", "circle-color", p.faro ?? p.auto],
+    ["faros", "circle-opacity", p.faro ? 1 : 0],
+    ["nubes", "circle-opacity", p.nubes ? 0.07 : 0],
+  ];
+  for (const [capa, prop, valor] of [...pinturaDe(p), ...extra]) if (m.getLayer(capa)) m.setPaintProperty(capa, prop, valor);
+  m.setLight({ anchor: "viewport", color: p.luz.color, intensity: p.luz.intensidad });
+}
+
+const RECORRIDO_VUELO_MS = 2600;
+const RECORRIDO_PAUSA_MS = 3500;
+const LINEAS_PRINCIPALES = ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]] as FilterSpecification;
+
 function factor(t: number, resaltado: string | null): ExpressionSpecification {
   const p: ExpressionSpecification = ["min", 1, ["max", 0, ["/", ["-", t, ["*", ["get", "orden"], ESCALON_S]], SUBIDA_S]]];
   const sube: ExpressionSpecification = ["-", 1, ["^", 2, ["*", -10, p]]];
   return ["*", sube, ["case", ["==", ["get", "id"], resaltado ?? ""], 1.15, 1]];
 }
 
-export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales: LocalMapa[]; modo?: "completo" | "vitrina"; teselas?: Teselas }) {
+export function Mapa3D({
+  locales,
+  modo = "completo",
+  teselas = null,
+  hora = null,
+  inicial = null,
+}: {
+  locales: LocalMapa[];
+  modo?: "completo" | "vitrina";
+  teselas?: Teselas;
+  /** ?hora=amanecer|dia|atardecer|noche fuerza una fase (para probar). */
+  hora?: string | null;
+  /** ?local=<id>: el mapa abre encuadrado en ese local. */
+  inicial?: string | null;
+}) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -45,7 +81,10 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
   const [rubro, setRubro] = useState("Todos");
   const [q, setQ] = useState("");
   const [entrando, setEntrando] = useState<{ l: LocalMapa; x: number; y: number; abierto: boolean } | null>(null);
-  const [actual, setActual] = useState(0); // tarjeta visible del carrusel en celular
+  const indiceInicial = Math.max(0, locales.findIndex((l) => l.id === inicial));
+  const [actual, setActual] = useState(indiceInicial); // tarjeta visible del carrusel en celular
+  const [fase, setFase] = useState<Fase>(() => faseDe(new Date(), hora));
+  const [copiado, setCopiado] = useState<string | null>(null);
   const [buscar, setBuscar] = useState(false);
   const vitrina = modo === "vitrina";
 
@@ -76,14 +115,15 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
 
   useEffect(() => {
     let raf = 0;
-    let orbita = vitrina && !reduceMotion();
     if (!box.current) return;
+    const quieto = reduceMotion();
+    const paleta0 = PALETAS[faseDe(new Date(), hora)];
     let m: MLMap;
     try {
       maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
       m = new maplibregl.Map({
         container: box.current,
-        style: estiloPlano(teselas),
+        style: estiloPlano(teselas, paleta0),
         center: CENTRO,
         ...VISTA_3D,
         zoom: vitrina ? 15.3 : VISTA_3D.zoom,
@@ -105,9 +145,14 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     // Encuadre. En celular (pantalla completa) arranca cerca del primer local y el carrusel recorre el resto;
     // en compu, todos los locales a la vista dejando lugar al panel.
     const movil = !vitrina && window.innerWidth < 640;
-    if (movil && locales[0]) {
+    const destino = locales.find((l) => l.id === inicial);
+    if (destino && !movil && !vitrina) {
+      resaltado.current = destino.id;
+      m.jumpTo({ center: [destino.lng, destino.lat], zoom: 17, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing });
+    } else if (movil && locales[0]) {
       m.setPadding({ top: 0, right: 0, bottom: 190, left: 0 });
-      m.jumpTo({ center: [locales[0].lng, locales[0].lat], zoom: 16.3, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing });
+      const l = destino ?? locales[0];
+      m.jumpTo({ center: [l.lng, l.lat], zoom: destino ? 17 : 16.3, pitch: VISTA_3D.pitch, bearing: VISTA_3D.bearing });
     } else if (locales.length > 1) {
       const lngs = locales.map((l) => l.lng);
       const lats = locales.map((l) => l.lat);
@@ -139,9 +184,78 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
       marcadores.current.set(l.id, el);
     }
 
+    // Reloj propio: avanza solo con el mapa a la vista y nunca salta más de 100 ms (al volver de otra pestaña no hay tirón).
+    let reloj = 0;
+    let ultimo = performance.now();
+    let enPantalla = true;
+    let corriendo = false;
+    let arrancar = () => undefined as void;
+    let alVolver = () => undefined as void;
+    const io = new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting;
+      if (enPantalla) {
+        arrancar();
+        alVolver();
+      }
+    });
+    io.observe(box.current);
+    let espera = 0;
+    let reloj60 = 0;
+
     m.on("load", () => {
-      const quieto = reduceMotion();
       m.addSource("modelos", { type: "geojson", data: piezasDelMapa(locales) });
+      const lat = CENTRO[1];
+      // Borde del tablero: arriba de calles y edificios, debajo de los nombres.
+      m.addSource("borde", { type: "geojson", data: bordeTablero(CENTRO) });
+      m.addLayer({ id: "borde", type: "fill", source: "borde", paint: { "fill-color": paleta0.manzana, "fill-opacity": ["get", "opacidad"] } }, "nombres-calle");
+      m.addSource("sombras", { type: "geojson", data: sombras(locales) });
+      m.addLayer({
+        id: "resplandor",
+        type: "circle",
+        source: "sombras",
+        paint: { "circle-color": ["get", "color"], "circle-radius": metrosAPixeles(["*", ["get", "r"], 1.8], lat), "circle-blur": 1, "circle-opacity": paleta0.resplandor, "circle-pitch-alignment": "map" },
+      });
+      m.addLayer({
+        id: "sombra",
+        type: "circle",
+        source: "sombras",
+        paint: { "circle-color": "#000", "circle-radius": metrosAPixeles(["get", "r"], lat), "circle-blur": 0.9, "circle-opacity": paleta0.sombra, "circle-pitch-alignment": "map" },
+      });
+      if (!quieto) {
+        m.addSource("autos", { type: "geojson", data: autos([], 0) });
+        m.addLayer({
+          id: "autos",
+          type: "line",
+          source: "autos",
+          filter: ["==", ["geometry-type"], "LineString"],
+          layout: { "line-cap": "round" },
+          paint: { "line-color": paleta0.auto, "line-width": metrosAPixeles(2.6, lat) },
+        });
+        m.addLayer({
+          id: "faros",
+          type: "circle",
+          source: "autos",
+          filter: ["==", ["geometry-type"], "Point"],
+          paint: { "circle-radius": 2, "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
+        });
+        m.addSource("nubes", { type: "geojson", data: nubes(0, CENTRO) });
+        m.addLayer({
+          id: "nubes",
+          type: "circle",
+          source: "nubes",
+          paint: { "circle-color": "#1D2A24", "circle-radius": metrosAPixeles(["get", "r"], lat), "circle-blur": 1, "circle-opacity": paleta0.nubes ? 0.07 : 0, "circle-pitch-alignment": "map" },
+        });
+      }
+      m.setLight({ anchor: "viewport", color: paleta0.luz.color, intensity: paleta0.luz.intensidad });
+
+      // Recorridos de los autos: las calles principales que ya bajaron las teselas.
+      let rutas: Ruta[] = [];
+      const cargarRutas = () => {
+        if (quieto || rutas.length) return;
+        rutas = rutasDesde(m.querySourceFeatures("osm", { sourceLayer: "transportation", filter: LINEAS_PRINCIPALES }) as GeoJSON.Feature[]);
+      };
+      cargarRutas();
+      m.once("idle", cargarRutas);
       m.addSource("puntos", {
         type: "geojson",
         data: { type: "FeatureCollection", features: locales.map((l) => ({ type: "Feature", properties: { id: l.id, color: l.color }, geometry: { type: "Point", coordinates: [l.lng, l.lat] } })) },
@@ -154,7 +268,6 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
         paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-height": 0, "fill-extrusion-base": 0, "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": true },
       });
 
-      const t0 = performance.now();
       const altos = (t: number) => {
         const k = factor(t, resaltado.current);
         m.setPaintProperty("modelos-3d", "fill-extrusion-height", ["*", ["get", "top"], k]);
@@ -169,24 +282,90 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
         altos(fin + 1);
       }
 
-      // Un solo bucle: subida de las maquetas (solo al principio), pulso en el piso y giro de la vitrina.
+      // Un solo bucle: subida de las maquetas (solo al principio), pulso en el piso, autos y nubes (a ~30 cuadros).
+      let ultimoDato = -1;
       const tick = (ahora: number) => {
-        const t = (ahora - t0) / 1000;
+        if (!enPantalla) {
+          corriendo = false;
+          return;
+        }
+        reloj += Math.min(ahora - ultimo, 100) / 1000;
+        ultimo = ahora;
+        const t = reloj;
         if (subida.current) {
           altos(t);
           if (t > fin) subida.current = false;
         }
-        const fase = (t % 2.4) / 2.4;
-        m.setPaintProperty("pulso", "circle-radius", 12 + fase * 48);
-        m.setPaintProperty("pulso", "circle-opacity", 0.45 * (1 - fase));
-        if (orbita) m.setBearing(m.getBearing() + 0.05);
+        const pulso = (t % 2.4) / 2.4;
+        m.setPaintProperty("pulso", "circle-radius", 12 + pulso * 48);
+        m.setPaintProperty("pulso", "circle-opacity", 0.45 * (1 - pulso));
+        if (t - ultimoDato >= 0.033) {
+          ultimoDato = t;
+          (m.getSource("autos") as maplibregl.GeoJSONSource | undefined)?.setData(autos(rutas, t));
+          (m.getSource("nubes") as maplibregl.GeoJSONSource | undefined)?.setData(nubes(t, CENTRO));
+        }
         raf = requestAnimationFrame(tick);
       };
-      if (!quieto) raf = requestAnimationFrame(tick);
+      arrancar = () => {
+        if (quieto || corriendo) return;
+        corriendo = true;
+        ultimo = performance.now();
+        raf = requestAnimationFrame(tick);
+      };
+      arrancar();
 
-      const parar = () => (orbita = false);
-      m.on("mousedown", parar);
-      m.on("touchstart", parar);
+      // La fase se revisa cada minuto: si cambió, se repinta sin recargar el estilo.
+      let faseActual = faseDe(new Date(), hora);
+      reloj60 = window.setInterval(() => {
+        const f = faseDe(new Date(), hora);
+        if (f === faseActual) return;
+        faseActual = f;
+        aplicarPaleta(m, PALETAS[f]);
+        setFase(f);
+      }, 60_000);
+
+      // Vitrina: recorrido de local en local. Cualquier toque lo corta para siempre.
+      let recorrido = vitrina && !quieto && locales.length > 0;
+      let paso = 0;
+      let pendiente = false;
+      const resaltar = (id: string) => {
+        resaltado.current = id;
+        repintar.current();
+        for (const [lid, el] of marcadores.current) el.dataset.activo = String(lid === id);
+      };
+      const siguiente = () => {
+        if (!recorrido) return;
+        if (!enPantalla) {
+          pendiente = true;
+          return;
+        }
+        const p = paradaDelRecorrido(paso, locales.length, VISTA_3D.bearing);
+        if (!p || (locales.length === 1 && paso > 0)) return;
+        const l = locales[p.indice];
+        m.flyTo({ center: [l.lng, l.lat], zoom: 17, pitch: 60, bearing: p.bearing, duration: RECORRIDO_VUELO_MS, essential: true });
+        m.once("moveend", () => {
+          if (!recorrido) return;
+          resaltar(l.id);
+          espera = window.setTimeout(() => {
+            paso++;
+            siguiente();
+          }, RECORRIDO_PAUSA_MS);
+        });
+      };
+      alVolver = () => {
+        if (pendiente) {
+          pendiente = false;
+          siguiente();
+        }
+      };
+      const cortar = () => {
+        recorrido = false;
+        window.clearTimeout(espera);
+      };
+      m.on("mousedown", cortar);
+      m.on("touchstart", cortar);
+      m.on("wheel", cortar);
+      if (recorrido) espera = window.setTimeout(siguiente, (fin + 0.3) * 1000);
 
       const localDe = (id: unknown) => locales.find((l) => l.id === id);
       m.on("click", "modelos-3d", (e) => {
@@ -212,6 +391,9 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     const mk = marcadores.current;
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      window.clearTimeout(espera);
+      window.clearInterval(reloj60);
       mk.clear();
       m.remove();
       map.current = null;
@@ -239,10 +421,56 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     camara({ center: [l.lng, l.lat], zoom: Math.max(map.current?.getZoom() ?? 16, 16) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actual, visibles, listo]);
+  const primeraVez = useRef(true);
   useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      // Link por local: la tira arranca en su tarjeta.
+      const card = tira.current?.children[indiceInicial] as HTMLElement | undefined;
+      if (card && indiceInicial > 0) tira.current?.scrollTo({ left: card.offsetLeft - 12 });
+      return;
+    }
     setActual(0);
     tira.current?.scrollTo({ left: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rubro, q]);
+
+  const compartir = async (l: LocalMapa) => {
+    const url = linkDelLocal(l.id, window.location.origin);
+    try {
+      if (navigator.share) return void (await navigator.share({ title: `${l.name} en el mapa de Arrecifes`, url }));
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiado(l.id);
+      window.setTimeout(() => setCopiado((c) => (c === l.id ? null : c)), 2000);
+    } catch {
+      // sin portapapeles: no hay nada más que hacer
+    }
+  };
+  const botonCompartir = (l: LocalMapa, className?: string) => (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        void compartir(l);
+      }}
+      aria-label={`Compartir ${l.name}`}
+      title="Compartir"
+      className={cn("grid h-10 shrink-0 place-items-center rounded-[4px] px-2.5 text-tinta-2 hover:bg-zona hover:text-tinta", className)}
+    >
+      {copiado === l.id ? (
+        <span className="flex items-center gap-1 text-[12px] font-semibold text-verde" aria-live="polite">
+          <Check className="h-4 w-4" /> Link copiado
+        </span>
+      ) : (
+        <Share2 className="h-4 w-4" />
+      )}
+    </button>
+  );
 
   // Filtro: oculta maquetas y rótulos fuera del rubro o la búsqueda.
   useEffect(() => {
@@ -251,7 +479,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
     const m = map.current;
     if (m && listo) {
       m.setFilter("modelos-3d", ["in", ["get", "id"], ["literal", ids]]);
-      m.setFilter("pulso", ["in", ["get", "id"], ["literal", ids]]);
+      for (const capa of ["pulso", "sombra", "resplandor"]) m.setFilter(capa, ["in", ["get", "id"], ["literal", ids]]);
     }
   }, [visibles, listo]);
 
@@ -275,7 +503,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
   const ctrl = "grid h-10 w-10 place-items-center text-tinta hover:bg-zona disabled:opacity-40";
 
   return (
-    <div className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "h-full w-full" : "mapa-completo h-[calc(100dvh-64px)] w-full")}>
+    <div data-fase={fase} className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "mapa-vitrina h-full w-full" : "mapa-completo h-[calc(100dvh-64px)] w-full")}>
       {/* Posición inline: el CSS de MapLibre (.maplibregl-map { position: relative }) pisa las clases. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
 
@@ -332,7 +560,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
             </div>
             <ul className="min-h-0 flex-1 divide-y divide-filete overflow-y-auto">
               {visibles.map((l) => (
-                <li key={l.id}>
+                <li key={l.id} className="flex items-center pr-2 hover:bg-zona">
                   <Link
                     href={l.href}
                     onClick={(e) => {
@@ -346,7 +574,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
                       resaltado.current = null;
                       repintar.current();
                     }}
-                    className="group flex items-center gap-3 px-4 py-3 hover:bg-zona focus-visible:bg-zona"
+                    className="group flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-1 focus-visible:bg-zona"
                   >
                     <span className="h-4 w-4 shrink-0 border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
                     <span className="min-w-0 flex-1">
@@ -355,6 +583,7 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
                     </span>
                     <ArrowUpRight className="h-4 w-4 shrink-0 text-tinta-2 group-hover:text-tinta" aria-hidden />
                   </Link>
+                  {botonCompartir(l)}
                 </li>
               ))}
               {visibles.length === 0 ? <li className="px-4 py-6 text-[14px] text-tinta-2">Ningún local coincide con la búsqueda.</li> : null}
@@ -382,22 +611,33 @@ export function Mapa3D({ locales, modo = "completo", teselas = null }: { locales
           ) : null}
           <div ref={tira} onScroll={alDeslizar} className="flex snap-x snap-mandatory gap-[10px] overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
             {visibles.map((l, i) => (
-              <a
-                key={l.id}
-                href={l.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  entrarRef.current(l);
-                }}
-                className={cn("recuadro flex w-[78vw] max-w-[320px] shrink-0 snap-center items-center gap-3 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-verde")}
-              >
-                <span className="h-11 w-11 shrink-0 rounded-[4px] border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-bold leading-tight">{l.name}</span>
-                  <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
-                </span>
-                <span className="grid h-10 shrink-0 place-items-center rounded-[4px] bg-verde px-3 text-[14px] font-bold text-white">Entrar</span>
-              </a>
+              <div key={l.id} className={cn("recuadro flex w-[84vw] max-w-[340px] shrink-0 snap-center items-center gap-1 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-verde")}>
+                <a
+                  href={l.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    entrarRef.current(l);
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-3"
+                >
+                  <span className="h-11 w-11 shrink-0 rounded-[4px] border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[16px] font-bold leading-tight">{l.name}</span>
+                    <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
+                  </span>
+                </a>
+                {botonCompartir(l, "px-2")}
+                <a
+                  href={l.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    entrarRef.current(l);
+                  }}
+                  className="grid h-10 shrink-0 place-items-center rounded-[4px] bg-verde px-3 text-[14px] font-bold text-white"
+                >
+                  Entrar
+                </a>
+              </div>
             ))}
             <Link href="/registro" className="recuadro flex w-[62vw] max-w-[260px] shrink-0 snap-center items-center p-3 text-[14.5px] font-semibold text-verde">
               ¿Tenés un local en Arrecifes? Sumalo al mapa →

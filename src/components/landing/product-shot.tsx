@@ -19,7 +19,7 @@ export function ProductShot() {
           <span className="h-2.5 w-2.5 rounded-full bg-filete" />
           <span className="h-2.5 w-2.5 rounded-full bg-filete" />
           <span className="h-2.5 w-2.5 rounded-full bg-filete" />
-          <span className="mx-auto rounded-[3px] bg-papel px-3 py-0.5 text-[11px] text-tinta-2">vaztech.com.ar/admin</span>
+          <span className="mx-auto rounded-[3px] bg-papel px-3 py-0.5 text-[11px] text-tinta-2">arrecifes.ar/admin</span>
         </div>
         <div className="grid grid-cols-[132px_1fr] max-sm:grid-cols-1">
           <aside className="border-r border-filete bg-papel p-3 max-sm:hidden">
