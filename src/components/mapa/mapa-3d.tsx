@@ -38,7 +38,7 @@ function aplicarPaleta(m: MLMap, p: Paleta) {
     ["faros", "circle-opacity", p.faro ? 1 : 0],
     ["nubes", "circle-opacity", p.nubes ? 0.07 : 0],
   ];
-  for (const [capa, prop, valor] of [...pinturaDe(p), ...extra]) if (m.getLayer(capa)) m.setPaintProperty(capa, prop as Parameters<MLMap["setPaintProperty"]>[1], valor);
+  for (const [capa, prop, valor] of [...pinturaDe(p), ...extra]) if (m.getLayer(capa)) m.setPaintProperty(capa, prop as Parameters<MLMap["setPaintProperty"]>[1], valor as Parameters<MLMap["setPaintProperty"]>[2]);
   m.setLight({ anchor: "viewport", color: p.luz.color, intensity: p.luz.intensidad });
 }
 
