@@ -44,6 +44,13 @@ describe("rutasDesde", () => {
     const multi: GeoJSON.Feature = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [a.coordinates, b.coordinates] } };
     expect(rutasDesde([multi])).toHaveLength(2);
   });
+  it("con zona, solo usa lo que cae dentro del pueblo", () => {
+    const [r] = rutasDesde([recta(5000)], 12, { centro: [-60.1, LAT], radio: 1000 });
+    expect(r.largo).toBeGreaterThan(900);
+    expect(r.largo).toBeLessThan(1100);
+  });
+  it("con zona, una ruta que no entra al pueblo no cuenta", () =>
+    expect(rutasDesde([recta(3000, -60.0)], 12, { centro: [-60.1, LAT], radio: 1000 })).toEqual([]));
   it("se queda con las más largas", () => {
     const r = rutasDesde([recta(200), recta(900, -60.09), recta(500, -60.08)], 2);
     expect(r.map((x) => Math.round(x.largo / 100))).toEqual([9, 5]);
