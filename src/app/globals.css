@@ -72,7 +72,9 @@
     scrollbar-color: var(--color-borde-fuerte) transparent;
     scrollbar-width: thin;
   }
-  .tabular {
+  /* Solo en tiendas: en Schibsted las cifras tabulares separan el punto de los miles ("9 . 900") */
+  .store-theme .tabular,
+  .store-theme.tabular {
     font-variant-numeric: tabular-nums;
   }
   h1,

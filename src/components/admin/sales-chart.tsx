@@ -13,9 +13,9 @@ function short(c: number) {
 }
 
 /** Ventas por día: una sola serie, barras finas, tooltip por barra, tabla accesible. */
-export function SalesChart({ data }: { data: { day: string; label: string; total: number; orders: number }[] }) {
+export function SalesChart({ data, width = 720 }: { data: { day: string; label: string; total: number; orders: number }[]; /** Ancho del dibujo: cerca del real, para que la letra no se achique. */ width?: number }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720, H = 200, padL = 52, padB = 26, padT = 10;
+  const W = width, H = 200, padL = 52, padB = 26, padT = 10;
   const max = Math.max(1, ...data.map((d) => d.total));
   const nice = (() => {
     const raw = max / 3;
@@ -32,7 +32,7 @@ export function SalesChart({ data }: { data: { day: string; label: string; total
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Ventas por día de los últimos 30 días" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Ventas por día de los últimos ${data.length} días`} onMouseLeave={() => setHover(null)}>
         {nice.map((v) => (
           <g key={v}>
             <line x1={padL} x2={W} y1={y(v)} y2={y(v)} stroke="#e4e4e4" strokeWidth={1} />

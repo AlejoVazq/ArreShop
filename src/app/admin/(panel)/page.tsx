@@ -93,7 +93,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[auto_auto_1fr_auto] sm:gap-x-12">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[auto_auto_1fr] sm:gap-x-14">
         <Stat label="Vendiste hoy" value={formatARS(sum(todayOrders))} note={`${todayOrders.length} ${todayOrders.length === 1 ? "pedido" : "pedidos"}`} />
         <Stat
           label={`En ${monthName}`}
@@ -101,11 +101,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           note={monthDiff === null ? `${monthOrders.length} ${monthOrders.length === 1 ? "pedido" : "pedidos"}` : `${Math.abs(monthDiff)}% ${monthDiff >= 0 ? "más" : "menos"} que el mes pasado a esta altura`}
           tone={monthDiff === null ? undefined : monthDiff >= 0 ? "ok" : "bad"}
         />
-        <span className="hidden sm:block" aria-hidden />
         <Stat label="Visitas" value={visits.toLocaleString("es-AR")} note="en los últimos 30 días" />
       </dl>
 
-      <div className={cn("grid items-start gap-6", showChecklist && "lg:grid-cols-[1fr_340px]")}>
+      <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-6", showChecklist && "lg:grid-cols-[minmax(0,1fr)_340px]")}>
         <Card>
           <CardHeader title="Últimos pedidos" action={<Link href="/admin/pedidos" className="text-[15px] font-semibold underline underline-offset-4">Ver todos</Link>} />
           {recent.length === 0 ? (
@@ -178,8 +177,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* Con uno o dos días de ventas el gráfico no compara nada */}
       {salesDays >= 3 ? (
         <Card>
-          <CardHeader title="Ventas por día" description="Últimos 30 días" />
-          <div className="px-3 pb-4 pt-5 sm:px-5"><SalesChart data={byDay} /></div>
+          <CardHeader title="Ventas por día" description={<><span className="sm:hidden">Últimas 2 semanas</span><span className="max-sm:hidden">Últimos 30 días</span></>} />
+          <div className="px-3 pb-4 pt-5 sm:hidden"><SalesChart data={byDay.slice(-14)} width={340} /></div>
+          <div className="px-5 pb-4 pt-5 max-sm:hidden"><SalesChart data={byDay} /></div>
         </Card>
       ) : null}
 

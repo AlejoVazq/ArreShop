@@ -30,7 +30,7 @@ export function Vidrieras({ price }: { price: string }) {
       <ul className="grid flex-1 grid-cols-2 lg:min-h-[400px] lg:grid-cols-[1.2fr_1.25fr_0.95fr_1fr]">
         <li className="flex min-h-[300px] flex-col bg-[#ffbe0b] p-3 pb-0 text-texto sm:p-4 sm:pb-0 lg:min-h-0">
           <div className="vidrio grid flex-1 place-items-center rounded-md bg-white p-3">
-            <p aria-live="polite" className={`w-full break-words text-center font-display leading-[0.95] ${shown.length > 24 ? "text-[24px] sm:text-[32px]" : shown.length > 11 ? "text-[32px] sm:text-[44px]" : "text-[42px] sm:text-[60px]"}`}>{shown || "Tu local"}</p>
+            <p aria-live="polite" className={`relative z-10 w-full break-words text-center font-display leading-[0.95] ${shown.length > 24 ? "text-[24px] sm:text-[32px]" : shown.length > 11 ? "text-[32px] sm:text-[44px]" : "text-[42px] sm:text-[60px]"}`}>{shown || "Tu local"}</p>
           </div>
           <Sign name={shown ? "Abre hoy" : "Acá vas vos"} kind="" />
         </li>
