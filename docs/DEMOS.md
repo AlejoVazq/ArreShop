@@ -45,6 +45,31 @@ Cualquier comercio puede hacer lo mismo desde el panel: en **Categorías** crea 
 
 En el guion, después de mostrar una compra del vivero: "Mirá: el grow está a la vista, y solo la parafernalia te pide la edad, una sola vez. No hace falta armar otra tienda".
 
+## Tiendas de ropa
+
+La demo pública es **SIESTA** (`/ropa-de-muestra`), una marca inventada con el estilo *Urbana*. Usa el rubro **Indumentaria**, que ya trae talles, colores, guías de medidas y filtros.
+
+### Armar la tienda de un cliente
+
+1. **Crear la demo** con el rubro Indumentaria y el color de su marca. Viene con 18 productos neutros (sin la marca SIESTA), un 2x1, un pack, una colección y 3 cuotas. Esas promos se cargan solo en las demos: una tienda real empieza sin ninguna.
+2. **Diseño:** elegí *Urbana*, subí el logo y dos portadas: una horizontal de 2000 × 900 px y otra vertical de 1080 × 1350 px para el celular. Es lo que más cambia la tienda.
+3. **Productos:** cargá sus prendas con las opciones *Color* y *Talle*. En cada foto elegí qué color muestra: cuando el cliente toca ese color, la tienda salta a esa foto. Completá calce y género, que son filtros.
+4. **Guías de talles:** cambiá las medidas de muestra por las suyas y elegí en qué categorías va cada guía. No publiques la tienda con las medidas de muestra.
+5. **Promociones:** "Llevá 2, pagá 1" o "Llevá 3 por $X", por categoría o por producto. No se suman con cupones (queda lo que más le conviene al comprador); el descuento por transferencia sí se suma.
+6. **Colecciones:** una página por lanzamiento, con link propio para compartir en Instagram.
+7. **Pagos:** en "Anunciar cuotas" poné solo las que el comercio tenga activas en Mercado Pago. Es un cartel: no activa nada.
+
+Qué fotos pedirle: cada prenda de frente y de espalda sobre fondo liso, una puesta, y un detalle de la tela. Todas con la misma proporción.
+
+### Actualizar la demo SIESTA en el servidor
+
+```bash
+cd /srv/arreshop/web
+sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-ropa.ts --restablecer'
+```
+
+Sin `--restablecer` solo la crea si no existe.
+
 ### Crear las demos de grow en el servidor
 
 En producción el seed no carga demos, así que se crean con un script. Se puede correr las veces que haga falta: si una demo ya existe, no la toca.

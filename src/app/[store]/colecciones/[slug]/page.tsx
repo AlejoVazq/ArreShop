@@ -39,17 +39,15 @@ export default async function CollectionPage({ params }: P) {
           </div>
           {c.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.imageUrl} alt="" fetchPriority="high" className="order-first aspect-[4/3] h-full w-full object-cover sm:order-none sm:max-h-[560px]" />
+            <img src={c.imageUrl} alt="" fetchPriority="high" className="order-first aspect-square h-full w-full object-cover sm:order-none sm:aspect-auto sm:max-h-[560px]" />
           ) : null}
         </div>
       </section>
       <div className={cn(wrap, "py-8 sm:py-10")}>
         <p className="tabular text-[14.5px] text-t-ink-2">{products.length} {products.length === 1 ? "producto" : "productos"}</p>
-        {products.length ? (
-          <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} transferPct={transferPct} />)}
-          </div>
-        ) : <p className="py-12 text-center text-t-ink-2">Esta colección todavía no tiene productos a la venta.</p>}
+        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} transferPct={transferPct} />)}
+        </div>
       </div>
     </>
   );

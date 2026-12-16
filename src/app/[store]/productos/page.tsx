@@ -84,7 +84,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
       on ? "border-transparent bg-[var(--brand)] text-[var(--brand-contrast)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" : "border-t-line hover:border-t-ink");
 
   const nActive = filters.length + (picked.size ? 1 : 0) + (picked.color ? 1 : 0);
-  const pill = (on: boolean) => cn("inline-flex items-center gap-2 whitespace-nowrap border font-medium", vertical.variantFilters ? "h-11 min-w-11 justify-center px-3.5 text-[14.5px]" : "h-9 rounded-full px-3.5 text-[13.5px]", on ? "border-t-ink bg-t-ink text-white" : "border-t-line hover:border-t-ink");
+  const pill = (on: boolean) => cn("inline-flex shrink-0 items-center gap-2 whitespace-nowrap border font-medium", vertical.variantFilters ? "h-11 min-w-11 justify-center px-3.5 text-[14.5px]" : "h-9 rounded-full px-3.5 text-[13.5px]", on ? "border-t-ink bg-t-ink text-white" : "border-t-line hover:border-t-ink");
   const noFilters = Object.fromEntries([...filters.map((f) => f.key), "talle", "color", "n"].map((k) => [k, undefined]));
   const attributeRows = filterFields.map((f) => {
     const current = filters.find((x) => x.key === f.key)?.value;

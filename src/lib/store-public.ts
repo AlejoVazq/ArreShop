@@ -8,7 +8,8 @@ export const getPublicStore = cache(async (slug: string) => {
     include: {
       categories: { orderBy: { sortOrder: "asc" } },
       sections: { orderBy: { sortOrder: "asc" } },
-      collections: { orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], select: { id: true, name: true, slug: true, description: true, imageUrl: true, showInHome: true, showInMenu: true } },
+      // Una colección sin nada publicado no se muestra ni en el menú ni en la portada.
+      collections: { where: { products: { some: { published: true } } }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], select: { id: true, name: true, slug: true, description: true, imageUrl: true, showInHome: true, showInMenu: true } },
       pages: { where: { published: true }, orderBy: { title: "asc" }, select: { title: true, slug: true } },
       _count: { select: { shippingZones: { where: { active: true } } } },
     },
