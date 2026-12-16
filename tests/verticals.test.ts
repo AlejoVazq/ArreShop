@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { existsSync } from "node:fs";
+import { demoCatalog, ROPA_DEMO_SLUG } from "@/lib/demo-catalogs";
 import { attributesSchema, getVertical, listVerticals } from "@/lib/verticals";
 
 describe("registro de rubros", () => {
@@ -113,5 +115,37 @@ describe("rubro vivero y growshop", () => {
   });
   it("trae la página de cuidados al recibir la planta", () => {
     expect(v.pages?.some((p) => p.title === "Cuidados al recibir tu planta")).toBe(true);
+  });
+});
+
+describe("rubro indumentaria y demo SIESTA", () => {
+  const v = getVertical("indumentaria");
+  const siesta = demoCatalog(ROPA_DEMO_SLUG)!;
+  it("arranca con el estilo Urbana, 7 categorías con productos y entre 16 y 20 muestras", () => {
+    expect(v.defaultStyle).toBe("urbana");
+    expect(v.categories.map((c) => c.name)).toEqual(["Remeras", "Básicos", "Buzos", "Pantalones", "Camperas", "Calzado", "Accesorios"]);
+    v.categories.forEach((c, i) => expect(v.samples.some((s) => s.cat === i), c.name).toBe(true));
+    expect(v.samples.length).toBeGreaterThanOrEqual(16);
+    expect(v.samples.length).toBeLessThanOrEqual(20);
+  });
+  it("cada clave de stock y cada color de foto corresponden a una variante que existe", () => {
+    for (const s of [...v.samples, ...siesta.samples]) {
+      const titles = (s.options ?? []).reduce<string[][]>((a, o) => a.flatMap((x) => o.values.map((y) => [...x, y])), [[]]).map((x) => x.join(" / "));
+      for (const k of Object.keys(s.stock ?? {})) expect(titles, `${s.name}: ${k}`).toContain(k);
+      const colors = s.options?.find((o) => o.name === "Color")?.values ?? [];
+      for (const i of s.images ?? []) if (i.color) expect(colors, s.name).toContain(i.color);
+    }
+  });
+  it("todas las fotos existen en el repo", () => {
+    for (const s of [...v.samples, ...siesta.samples]) for (const i of s.images ?? []) expect(existsSync(`public${i.url}`), i.url).toBe(true);
+  });
+  it("SIESTA cambia 9 productos y el resto queda igual; el catálogo neutro no la nombra", () => {
+    expect(siesta.samples.length).toBe(v.samples.length);
+    expect(siesta.samples.filter((s, i) => s.name !== v.samples[i].name)).toHaveLength(9);
+    expect(JSON.stringify(v)).not.toMatch(/siesta/i);
+    expect(demoCatalog("otra-tienda")).toBeNull();
+  });
+  it("no usa marcas ajenas", () => {
+    expect(JSON.stringify(siesta)).not.toMatch(/nike|adidas|corteiz|stussy|supreme|travis|messi|levi/i);
   });
 });

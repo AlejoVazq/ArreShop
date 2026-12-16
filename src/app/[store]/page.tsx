@@ -10,6 +10,9 @@ import { Carousel } from "@/components/store/carousel";
 import { ComboCard } from "@/components/store/combo-card";
 import { formatARS } from "@/lib/domain/money";
 import { ProductCard } from "@/components/store/product-card";
+import { Grid, SectionHead } from "@/components/store/home-parts";
+import { UrbanHome } from "@/components/store/urban-home";
+import { asStoreStyle } from "@/lib/store-style";
 import { ProductThumb } from "@/components/product-thumb";
 import { brandBtn, outlineBtn, wrap } from "@/components/store/styles";
 import { cn, waLink } from "@/lib/utils";
@@ -55,6 +58,45 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
   const maps = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${place}`)}` : null;
   const wa = waLink(s.whatsapp, `Hola ${s.name}! Vengo de la tienda online.`);
   const title = s.bannerTitle || s.name;
+
+  const comboBlock = combos.length ? (
+        <section className={cn(wrap, "revelar mt-14")}>
+          <SectionHead title="Combos" />
+          <p className="mt-3 text-[15px] text-t-ink-2">Armados para que compres todo junto y pagues menos.</p>
+          <Carousel wide label="Combos" slides={combos.map((p) => ({ key: p.id, tags: [], node: <ComboCard storeSlug={s.slug} p={p} /> }))} />
+        </section>
+      ) : null;
+  const visit = place || s.pickupHours || wa ? (
+        <section className={cn(wrap, "mt-16")}>
+          <div className="grid gap-6 rounded-[6px] border border-t-line p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-8">
+            <MapPin className="h-7 w-7" strokeWidth={1.5} />
+            <div>
+              <h2 className="text-[20px] font-bold tracking-[-0.01em]">Visitanos</h2>
+              {place ? <p className="mt-1 text-[15.5px]">{place}</p> : null}
+              {s.pickupHours ? <p className="text-[15px] text-t-ink-2">{s.pickupHours}</p> : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {maps ? <a href={maps} target="_blank" rel="noreferrer" className={outlineBtn}>Cómo llegar</a> : null}
+              {wa ? <a href={wa} target="_blank" rel="noreferrer" className={outlineBtn}>Escribinos</a> : null}
+            </div>
+          </div>
+        </section>
+      ) : null;
+
+  if (asStoreStyle(s.fontStyle) === "urbana")
+    return (
+      <UrbanHome
+        store={{ slug: s.slug, name: s.name, title, text: s.bannerText, description: s.description, bannerUrl: s.bannerUrl, bannerMobileUrl: s.bannerMobileUrl }}
+        benefits={benefits}
+        latest={latest}
+        categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, image: c.products[0]?.images[0]?.url ?? null, blur: blurCat(c) }))}
+        offers={offers}
+        combos={comboBlock}
+        featured={featured}
+        transferPct={transferPct}
+        visit={visit}
+      />
+    );
 
   return (
     <>
@@ -118,13 +160,7 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         </section>
       ) : null}
 
-      {combos.length ? (
-        <section className={cn(wrap, "revelar mt-14")}>
-          <SectionHead title="Combos" />
-          <p className="mt-3 text-[15px] text-t-ink-2">Armados para que compres todo junto y pagues menos.</p>
-          <Carousel wide label="Combos" slides={combos.map((p) => ({ key: p.id, tags: [], node: <ComboCard storeSlug={s.slug} p={p} /> }))} />
-        </section>
-      ) : null}
+      {comboBlock}
 
       {categories.length > 1 ? (
         <section className={cn(wrap, "revelar mt-14")}>
@@ -176,22 +212,7 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         )}
       </section>
 
-      {place || s.pickupHours || wa ? (
-        <section className={cn(wrap, "mt-16")}>
-          <div className="grid gap-6 rounded-[6px] border border-t-line p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-8">
-            <MapPin className="h-7 w-7" strokeWidth={1.5} />
-            <div>
-              <h2 className="text-[20px] font-bold tracking-[-0.01em]">Visitanos</h2>
-              {place ? <p className="mt-1 text-[15.5px]">{place}</p> : null}
-              {s.pickupHours ? <p className="text-[15px] text-t-ink-2">{s.pickupHours}</p> : null}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {maps ? <a href={maps} target="_blank" rel="noreferrer" className={outlineBtn}>Cómo llegar</a> : null}
-              {wa ? <a href={wa} target="_blank" rel="noreferrer" className={outlineBtn}>Escribinos</a> : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {visit}
     </>
   );
 }
@@ -218,21 +239,4 @@ function SectionCard({ storeSlug, sec, blur }: { storeSlug: string; sec: HomeSec
       </div>
     </Link>
   );
-}
-
-function SectionHead({ title, href, link }: { title: string; href?: string; link?: string }) {
-  return (
-    <div className="flex items-end justify-between gap-4 border-b border-t-line pb-3">
-      <h2 className="text-[22px] font-bold tracking-[-0.015em] sm:text-[26px]">{title}</h2>
-      {href && link ? (
-        <Link href={href} className="inline-flex h-10 items-center gap-1 text-[14.5px] font-semibold underline-offset-4 hover:underline">
-          {link} <ArrowRight className="h-4 w-4" />
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
-function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">{children}</div>;
 }

@@ -29,7 +29,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         >
           {images.map((u, j) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={u} src={u} alt={j === 0 ? name : `${name}, foto ${j + 1}`} className="aspect-square w-full shrink-0 snap-center object-cover" loading={j === 0 ? "eager" : "lazy"} />
+            <img key={u} src={u} alt={j === 0 ? name : `${name}, foto ${j + 1}`} className="aspect-[var(--foto,1/1)] w-full shrink-0 snap-center object-cover" loading={j === 0 ? "eager" : "lazy"} />
           ))}
         </div>
         {images.length > 1 ? (

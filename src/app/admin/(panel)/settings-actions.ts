@@ -5,6 +5,7 @@ import { requireStore } from "@/lib/auth";
 import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
 import { saveUpload } from "@/lib/upload";
+import { asStoreStyle } from "@/lib/store-style";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
 import { encryptSecret } from "@/lib/crypto";
 import type { ActionResult } from "@/components/ui/action-form";
@@ -32,19 +33,22 @@ export async function saveDesignAction(_: ActionResult, fd: FormData): Promise<A
   const font = str(fd, "fontStyle");
   const logo = await maybeUpload(fd, "logo", store.id);
   const banner = await maybeUpload(fd, "banner", store.id);
+  const bannerMobile = await maybeUpload(fd, "bannerMobile", store.id);
   if (logo && typeof logo === "object") return logo;
   if (banner && typeof banner === "object") return banner;
+  if (bannerMobile && typeof bannerMobile === "object") return bannerMobile;
   await db.store.update({
     where: { id: store.id },
     data: {
       primaryColor: color,
-      fontStyle: ["moderna", "clasica", "amigable"].includes(font) ? font : "moderna",
+      fontStyle: asStoreStyle(font),
       announcement: optStr(fd, "announcement"),
       adultOnly: bool(fd, "adultOnly"),
       bannerTitle: optStr(fd, "bannerTitle"),
       bannerText: optStr(fd, "bannerText"),
       ...(logo !== undefined ? { logoUrl: logo as string | null } : {}),
       ...(banner !== undefined ? { bannerUrl: banner as string | null } : {}),
+      ...(bannerMobile !== undefined ? { bannerMobileUrl: bannerMobile as string | null } : {}),
     },
   });
   done(store.slug);

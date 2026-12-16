@@ -12,7 +12,8 @@ import { adultConfirmed } from "@/lib/adult-consent-server";
 import { RefCapture } from "@/components/store/ref-capture";
 import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
-import { contrastText } from "@/lib/color";
+import { asStoreStyle, storeStyleVars } from "@/lib/store-style";
+import { Marquee } from "@/components/store/marquee";
 import { isReservedSlug } from "@/lib/domain/slug";
 import { BRAND } from "@/lib/brand";
 import { cn, waLink } from "@/lib/utils";
@@ -38,8 +39,9 @@ export default async function StoreLayout({ params, children }: P & { children: 
   if (isReservedSlug(slug)) notFound();
   const s = await getPublicStore(slug);
   if (!s) notFound();
-  const style = { "--brand": s.primaryColor, "--brand-contrast": contrastText(s.primaryColor) } as React.CSSProperties;
-  const font = `font-store-${s.fontStyle}`;
+  const look = asStoreStyle(s.fontStyle);
+  const style = storeStyleVars(s.primaryColor, look) as React.CSSProperties;
+  const font = `font-store-${look}`;
 
   if (s.status === "SUSPENDED")
     return (
@@ -76,7 +78,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         {s.isDemo ? (
           <div className="border-b border-t-line bg-t-soft px-4 py-1.5 text-center text-[12.5px] text-t-ink-2">Tienda de demostración · los pedidos no son reales</div>
         ) : null}
-        {s.announcement ? (
+        {s.announcement && look === "urbana" ? <Marquee text={s.announcement} /> : s.announcement ? (
           <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}
         {s.adultOnly && !(await adultConfirmed(s.slug)) ? (

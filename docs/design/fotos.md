@@ -43,3 +43,21 @@ Fotos de uso comercial **sin atribución obligatoria** (CC0 o dominio público),
 | `grow-plantin-sustrato.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923166/photo-image-public-domain-plant-green |
 
 Cada foto se descargó el 2026-12-11 desde la URL de la columna Página. Antes de usar una en publicidad paga, conviene volver a mirar esa página.
+
+## Ropa (`public/fotos/ropa/`)
+
+Descargadas el 2026-12-16 desde Openverse, solo CC0. Se recortaron a 4:5 y las de fondo liso se llevaron al gris `#F1F1EF`.
+
+| Archivo | Licencia | Origen | Autor | Página |
+|---|---|---|---|---|
+| `gorro-lana.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6042659/photo-image-public-domain-free |
+| `sweater-rayas.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5921020/photo-image-public-domain-fashion-free |
+| `zapatilla-blanca.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/11524416/white-sneaker-with-pink-led-lights |
+| `bolso-cuero.jpg` | CC0 | flickr | personalgraphic.official | https://www.flickr.com/photos/198895458@N04/53097411519 |
+| `cinturon.jpg` | CC0 | stocksnap | Piotr Lohunko | https://stocksnap.io/photo/brown-leather-DFDGN6Q757 |
+| `anteojos.jpg` | CC0 | stocksnap | Jakub Rostkowski | https://stocksnap.io/photo/sunglasses-summer-EVAARS1W4M |
+| `campera-jean-puesta.jpg` | CC0 | stocksnap | Benjamin Voros | https://stocksnap.io/photo/blue-denim-BWPRK5DEF0 |
+| `chino-puesto.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3283318/free-photo-image-man-guy-standing-apparel |
+| `jean-detalle.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923353/photo-image-public-domain-fabric-fashion |
+
+Las remeras, musculosas y buzos (`remera-*`, `musculosa-*`, `hoodie-*`, `buzo-*`, `lisa-*`) son **dibujos propios y provisorios**, con estampas de la marca inventada SIESTA. Se reemplazan por fotos de prendas reales.

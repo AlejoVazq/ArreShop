@@ -47,7 +47,7 @@ export function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug: stri
         {soldOut ? (
           <span className="absolute left-2 top-2 rounded-[3px] bg-white px-2 py-1 text-[12px] font-bold text-t-ink">Sin stock</span>
         ) : off ? (
-          <span className="tabular absolute left-2 top-2 rounded-[3px] bg-[var(--brand)] px-2 py-1 text-[12px] font-bold text-[var(--brand-contrast)]">−{off}%</span>
+          <span className="tabular absolute left-2 top-2 rounded-[3px] bg-[var(--promo)] px-2 py-1 text-[12px] font-bold text-[var(--promo-contrast)]">−{off}%</span>
         ) : null}
       </div>
       <Link href={href} className="flex flex-col">

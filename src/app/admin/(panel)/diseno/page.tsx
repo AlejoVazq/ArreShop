@@ -27,6 +27,7 @@ export default async function DesignPage() {
           font={store.fontStyle}
           logoUrl={store.logoUrl}
           bannerUrl={store.bannerUrl}
+          bannerMobileUrl={store.bannerMobileUrl}
           announcement={store.announcement}
           bannerTitle={store.bannerTitle}
           bannerText={store.bannerText}

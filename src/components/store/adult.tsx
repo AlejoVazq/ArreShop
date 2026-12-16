@@ -10,7 +10,7 @@ import { AgeGatePrompt } from "./age-gate";
 export async function AdultBlur({ storeSlug, className, children }: { storeSlug: string; className?: string; children: ReactNode }) {
   if (await adultConfirmed(storeSlug)) return <>{children}</>;
   return (
-    <div className={cn("grid aspect-square w-full place-items-center bg-gradient-to-br from-black/[0.06] via-black/[0.12] to-black/[0.2]", className)} role="img" aria-label="Contenido para mayores de 18">
+    <div className={cn("grid aspect-[var(--foto,1/1)] w-full place-items-center bg-gradient-to-br from-black/[0.06] via-black/[0.12] to-black/[0.2]", className)} role="img" aria-label="Contenido para mayores de 18">
       <span className="rounded-[3px] bg-white px-2 py-1 text-[12px] font-bold text-t-ink">+18</span>
     </div>
   );

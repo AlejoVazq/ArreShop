@@ -12,7 +12,13 @@ export interface SampleProduct {
   attributes?: Record<string, string | boolean>;
   options?: { name: string; values: string[] }[];
   image?: string;
+  /** Varias fotos; `color` dice qué valor de la opción Color muestra cada una. */
+  images?: { url: string; color?: string }[];
   barcode?: string;
+  /** Stock por título de variante ("Negro / M"). Lo que no figura vale 10. */
+  stock?: Record<string, number>;
+  /** Destacado en la portada. Sin este dato en ninguna muestra del rubro, se destacan las primeras 8. */
+  featured?: boolean;
 }
 
 /** Un rubro: categorías, campos de ficha, muestras y funciones propias. */
@@ -20,6 +26,8 @@ export interface Vertical {
   id: string;
   name: string;
   tagline: string;
+  /** Estilo con el que arrancan las tiendas del rubro (ver store-style.ts). */
+  defaultStyle?: string;
   /** Agrupan categorías (p. ej. "Vivero" y "Grow"); una sección +18 pide la edad al entrar. */
   sections?: { name: string; slug: string; description: string; ageRestricted?: boolean }[];
   categories: { name: string; ageRestricted?: boolean; section?: string }[]; // section = slug de `sections`

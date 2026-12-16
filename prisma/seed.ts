@@ -5,6 +5,7 @@ import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
 import { createDemoStore } from "../src/lib/demos";
 import { ensureDemo, GROWSHOP_DEMO } from "../scripts/demos-grow";
+import { ensureRopaDemo } from "../scripts/demos-ropa";
 import { db as appDb } from "../src/lib/db";
 import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
@@ -37,6 +38,7 @@ async function main() {
   }
   // Demo pública de growshop (la misma que crea scripts/demos-grow.ts en producción)
   if (await ensureDemo(GROWSHOP_DEMO)) console.log("Demo /growshop-de-muestra creada.");
+  if (await ensureRopaDemo()) console.log("Demo /ropa-de-muestra creada.");
   if (await db.store.findUnique({ where: { slug: "la-esquina" } })) {
     console.log("Datos de demo ya cargados.");
     return;

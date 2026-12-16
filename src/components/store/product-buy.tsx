@@ -65,7 +65,7 @@ export function ProductBuy({ storeSlug, product, options, variants, transferPct 
         {off ? (
           <>
             <span className="tabular text-[17px] text-t-ink-2 line-through">{formatARS(product.comparePrice!)}</span>
-            <span className="tabular rounded-[3px] bg-[var(--brand)] px-2 py-0.5 text-[13px] font-bold text-[var(--brand-contrast)]">−{off}%</span>
+            <span className="tabular rounded-[3px] bg-[var(--promo)] px-2 py-0.5 text-[13px] font-bold text-[var(--promo-contrast)]">−{off}%</span>
           </>
         ) : null}
       </p>

@@ -4,6 +4,7 @@ import { db } from "./db";
 import bcrypt from "bcryptjs";
 import { token } from "./token";
 import { addSampleProducts, createStoreFor } from "./store-setup";
+import { demoCatalog } from "./demo-catalogs";
 
 /** Email del dueño oculto de una demo. No se muestra ni se usa para entrar: el superadmin entra por impersonación. */
 export const demoOwnerEmail = (slug: string) => `demo+${slug}@mitienda.local`;
@@ -97,7 +98,7 @@ export async function resetDemoStore(storeId: string): Promise<void> {
     await tx.category.deleteMany({ where: { storeId } });
     await tx.section.deleteMany({ where: { storeId } });
   });
-  await addSampleProducts(storeId, s.vertical);
+  await addSampleProducts(storeId, s.vertical, demoCatalog(s.slug));
   await addSampleOrders(storeId);
 }
 

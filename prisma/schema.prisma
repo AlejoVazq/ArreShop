@@ -138,6 +138,7 @@ model Store {
   // diseño
   logoUrl      String?
   bannerUrl    String?
+  bannerMobileUrl String? // portada vertical para celular (estilo Urbana)
   bannerTitle  String?
   bannerText   String?
   primaryColor String  @default("#1F6F5C")

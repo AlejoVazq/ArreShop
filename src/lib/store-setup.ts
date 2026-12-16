@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { ensurePlans, TRIAL_DAYS } from "./plans";
-import { getVertical } from "./verticals";
+import { getVertical, type Vertical } from "./verticals";
+import { demoCatalog } from "./demo-catalogs";
 import { slugify } from "./domain/slug";
 
 export async function uniqueProductSlug(storeId: string, name: string, excludeId?: string) {
@@ -30,7 +31,7 @@ export async function createStoreFor(opts: {
   const store = await db.store.create({
     data: {
       ownerId: opts.ownerId, name: opts.name, slug: opts.slug, vertical: vertical.id, category: vertical.name, whatsapp: opts.whatsapp,
-      ...(color ? { primaryColor: color } : {}), logoUrl: opts.logoUrl ?? null,
+      ...(color ? { primaryColor: color } : {}), ...(vertical.defaultStyle ? { fontStyle: vertical.defaultStyle } : {}), logoUrl: opts.logoUrl ?? null,
       bannerTitle: opts.name, bannerText: vertical.bannerText, adultOnly: vertical.features.adultOnly ?? false,
       subscription: { create: { planId: plan.id, status: "TRIAL", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400_000) } },
       pages: {
@@ -42,13 +43,14 @@ export async function createStoreFor(opts: {
       },
     },
   });
-  if (opts.withSamples) await addSampleProducts(store.id, vertical.id);
+  if (opts.withSamples) await addSampleProducts(store.id, vertical.id, demoCatalog(store.slug));
   return store;
 }
 
-/** Carga las categorías y los productos de ejemplo del rubro. El código de barras va en la primera variante. */
-export async function addSampleProducts(storeId: string, verticalId: string | null) {
-  const v = getVertical(verticalId);
+/** Carga las categorías y los productos de ejemplo del rubro (o de `catalog`, en una demo con marca propia). El código de barras va en la primera variante. */
+export async function addSampleProducts(storeId: string, verticalId: string | null, catalog?: Vertical | null) {
+  const v = catalog ?? getVertical(verticalId);
+  const ownFeatured = v.samples.some((x) => x.featured !== undefined);
   const sections = new Map<string, string>();
   for (const [i, sec] of (v.sections ?? []).entries()) {
     const row = await db.section.upsert({
@@ -73,11 +75,11 @@ export async function addSampleProducts(storeId: string, verticalId: string | nu
       select: { variants: { select: { id: true }, orderBy: { id: "asc" }, take: 1 } },
       data: {
         storeId, name: it.name, slug: await uniqueProductSlug(storeId, it.name), description: it.desc, price: it.price,
-        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: i < 8,
-        attributes: it.attributes ?? {}, images: it.image ? { create: [{ url: it.image }] } : undefined,
+        comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: ownFeatured ? !!it.featured : i < 8,
+        attributes: it.attributes ?? {}, images: { create: (it.images ?? (it.image ? [{ url: it.image }] : [])).map((x, j) => ({ url: x.url, sortOrder: j })) },
         ageRestricted: v.categories[it.cat]?.ageRestricted ?? false,
         options: { create: options.map((o, j) => ({ name: o.name, values: o.values, sortOrder: j })) },
-        variants: { create: combos.map((c, j) => ({ title: c.join(" / "), optionValues: c, stock: 10, barcode: j === 0 ? (it.barcode ?? null) : null })) },
+        variants: { create: combos.map((c, j) => ({ title: c.join(" / "), optionValues: c, stock: it.stock?.[c.join(" / ")] ?? 10, barcode: j === 0 ? (it.barcode ?? null) : null })) },
       },
     }));
   }

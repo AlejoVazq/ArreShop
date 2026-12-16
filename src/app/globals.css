@@ -173,6 +173,9 @@
 .store-theme {
   --brand: #1f6f5c;
   --brand-contrast: #ffffff;
+  --promo: var(--brand);
+  --promo-contrast: var(--brand-contrast);
+  --foto: 1 / 1; /* proporción de las fotos de producto */
 }
 .store-theme ::selection {
   background: var(--brand);
@@ -210,6 +213,32 @@
   font-family: var(--font-encode), system-ui, sans-serif;
 }
 
+/* Estilo Urbana: blanco y negro, títulos anchos, esquinas rectas y fotos verticales */
+.font-store-urbana {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  --foto: 4 / 5;
+  --color-t-ink: #111111;
+  --color-t-soft: #f1f1ef;
+}
+.font-store-urbana [class*="rounded-["] { border-radius: 0; }
+.font-store-urbana h1,
+.font-store-urbana h2,
+.titulo-urbano {
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+/* Los subtítulos chicos de la ficha (13 px en mayúsculas) siguen normales */
+.font-store-urbana h2[class*="text-[13px]"] { font-stretch: 100%; font-variation-settings: "wdth" 100; font-weight: 700; letter-spacing: 0.04em; }
+/* Nada por debajo de 13 px en este estilo */
+.font-store-urbana [class*="text-[12"],
+.font-store-urbana [class*="text-[11"] { font-size: 13px; }
+@keyframes cinta { to { transform: translateX(-50%); } }
+.cinta-pista { animation: cinta 40s linear infinite; }
+.cinta:hover .cinta-pista { animation-play-state: paused; }
+
 /* Portada de la tienda: entrada del hero, manchas que flotan y bloques que aparecen al hacer scroll */
 @keyframes hero-sube { from { opacity: 0; transform: translateY(18px); } }
 .hero-entra > * { animation: hero-sube 760ms var(--ease-out-expo) both; }
@@ -238,7 +267,10 @@
 .agregado { animation: agregado 380ms var(--ease-out-expo); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-mancha, .revelar, .hero-entra > * { animation: none !important; }
+  .hero-mancha, .revelar, .hero-entra > *, .cinta-pista { animation: none !important; }
+  .cinta-pista { width: auto; justify-content: center; text-align: center; }
+  .cinta-pista > [aria-hidden="true"] { display: none; }
+  .cinta-pista > * { flex-shrink: 1; }
   *,
   *::before,
   *::after {
