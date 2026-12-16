@@ -80,7 +80,7 @@ describe("totales con promo", () => {
   });
   it("el % de transferencia se calcula sobre lo que queda después de la promo", () => {
     const t = computeTotals({ items, shippingCost: 0, promoDiscount: 48 * K, extraPercentOff: 15 });
-    expect(t.total).toBe(40.8 * K);
+    expect(t.total).toBe(4_080_000);
   });
   it("cupón y promo no se suman: queda el total más bajo", () => {
     const free = { withPromo: 0, plain: 0 };
