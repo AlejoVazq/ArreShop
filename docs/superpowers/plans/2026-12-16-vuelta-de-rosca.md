@@ -37,12 +37,12 @@
 - [x] Correo: cualquier servidor SMTP (Resend por ahora, uno propio más adelante) con `scripts/configurar-correo.sh`; mails con el nombre y color de cada tienda. Falta que el dueño cargue la clave.
 
 ## Entrega 2 · La portada muestra el producto
-- [ ] Sistema de movimiento en `globals.css` y `DESIGN.md`.
-- [ ] **Armador:** se escribe el nombre, se elige rubro y color, y una tienda dentro de un celular se arma al momento. Los datos viajan al alta.
-- [ ] Panel mostrado funcionando: entra un pedido, se confirma el pago y se prepara.
-- [ ] Funciones con demostración (promo, talles, puntos) en lugar de seis párrafos.
-- [ ] Pie con términos y privacidad. Entrada de títulos y menú móvil con salida.
-- [ ] Alta: al terminar, "Tu tienda está abierta" con festejo, enlace y compartir.
+- [x] Sistema de movimiento en `globals.css` y `DESIGN.md`.
+- [x] **Armador:** se escribe el nombre, se elige rubro y color, y una tienda dentro de un celular se arma al momento. Los datos viajan al alta.
+- [x] Panel mostrado funcionando: entra un pedido, se confirma el pago y se prepara.
+- [x] Funciones con demostración (promo, talles, puntos) en lugar de seis párrafos.
+- [x] Pie con términos y privacidad. Entrada de títulos y menú móvil con salida.
+- [x] Alta: al terminar, "Tu tienda está abierta" con festejo, enlace y compartir.
 
 ## Entrega 3 · Tiendas
 - [ ] Cajón con salida animada, quitar del carrito con cierre, total que cambia con un pulso.

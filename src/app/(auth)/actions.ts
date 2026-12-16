@@ -1,4 +1,6 @@
 "use server";
+import { armadoQuery, leerArmado } from "@/lib/domain/armado";
+import { listVerticals } from "@/lib/verticals";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -24,8 +26,8 @@ export async function registerAction(_: ActionResult, fd: FormData): Promise<Act
     data: { name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) },
   });
   await createSession(user.id);
-  const tienda = str(fd, "tienda").slice(0, 80);
-  redirect(tienda ? `/admin/crear-tienda?tienda=${encodeURIComponent(tienda)}` : "/admin/crear-tienda");
+  const armado = leerArmado({ tienda: str(fd, "tienda"), rubro: str(fd, "rubro"), color: str(fd, "color") }, listVerticals().map((v) => v.id));
+  redirect(`/admin/crear-tienda${armadoQuery(armado)}`);
 }
 
 export async function loginAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

@@ -61,3 +61,21 @@ Descargadas el 2026-12-16 desde Openverse, solo CC0. Se recortaron a 4:5 y las d
 | `jean-detalle.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923353/photo-image-public-domain-fabric-fashion |
 
 Las remeras, musculosas y buzos (`remera-*`, `musculosa-*`, `hoodie-*`, `buzo-*`, `lisa-*`) son **dibujos propios y provisorios**, con estampas de la marca inventada SIESTA. Se reemplazan por fotos de prendas reales.
+
+## Almacén y panadería (`public/fotos/almacen/`)
+
+Descargadas el 2026-12-16 desde Wikimedia Commons, solo CC0 o dominio público. Se recortaron a 1:1 y 1000 px.
+
+| Archivo | Licencia | Origen | Autor | Página |
+|---|---|---|---|---|
+| `frutos-secos.jpg` | CC0 | Wikimedia Commons | Simon Speed | https://commons.wikimedia.org/wiki/File:MixedNutsInGlassBowl.JPG |
+| `aceite-oliva.jpg` | CC0 | Wikimedia Commons | margenauer from Pixabay | https://commons.wikimedia.org/wiki/File:Bottle_of_olive_oil.jpg |
+| `pan-masa-madre.jpg` | CC0 | Wikimedia Commons | Nutrition, Food Safety & Health | https://commons.wikimedia.org/wiki/File:Loaf_of_sourdough_bread_cooling.jpg |
+| `medialunas.jpg` | CC0 | Wikimedia Commons | Herry Wibisono (herryway) | https://commons.wikimedia.org/wiki/File:Croissants_au_beurre_(18953292873).jpg |
+| `torta.jpg` | CC0 | Wikimedia Commons | Daria Yakovleva | https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg |
+| `vino-tinto.jpg` | CC0 | Wikimedia Commons | congerdesign | https://commons.wikimedia.org/wiki/File:Bottle_and_glass_of_red_wine.jpg |
+| `miel.jpg` | CC0 | Wikimedia Commons | Alabama Extension | https://commons.wikimedia.org/wiki/File:Small_Honey_Jar_with_Honeycomb.jpg |
+| `granola.jpg` | Public domain | Wikimedia Commons | Markus Kuhn at en.wikipedia | https://commons.wikimedia.org/wiki/File:Fresh-muesli.jpg |
+| `harina.jpg` | Public domain | Wikimedia Commons | Ranveig  | https://commons.wikimedia.org/wiki/File:Mj%C3%B8l.jpg |
+| `mate.jpg` | CC0 | Wikimedia Commons | Edgar Claros Franetovic | https://commons.wikimedia.org/wiki/File:Yerba_mate_en_calabac%C3%ADn_o_%22poro%22.jpg |
+| `baguettes.jpg` | CC0 | Wikimedia Commons | cocoparisienne | https://commons.wikimedia.org/wiki/File:Baguette-246424.jpg |

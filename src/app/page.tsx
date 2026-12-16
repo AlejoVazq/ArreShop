@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
 import { SavingsCalculator } from "@/components/landing/savings-calculator";
 import { SiteHeader } from "@/components/landing/site-header";
+import { Armador } from "@/components/landing/armador";
+import { Demostraciones } from "@/components/landing/demostraciones";
+import { PedidoEnVivo } from "@/components/landing/pedido-en-vivo";
+import { SiteFooter } from "@/components/landing/site-footer";
 import { Vidrieras } from "@/components/landing/vidrieras";
 import { MapaCliente } from "@/components/mapa/mapa-cliente";
 import { localesDelMapa, teselasOSM } from "@/lib/mapa";
@@ -18,15 +21,7 @@ export const dynamic = "force-dynamic";
 
 const h2 = "font-display text-[clamp(2.4rem,5vw,4.25rem)] leading-[0.96]";
 const wrap = "mx-auto max-w-[1440px] px-4 sm:px-8";
-
-const MORE: [string, string][] = [
-  ["Envíos por zona", "Marcás hasta dónde llegás y cuánto cobrás. También retiro en el local."],
-  ["Promos", "2x1, packs y cupones. Al cliente siempre le toca la que más le conviene."],
-  ["Talles y colores", "Cada variante con su foto, su precio y su stock."],
-  ["Carritos abandonados", "Al que dejó la compra por la mitad le llega un recordatorio."],
-  ["Puntos", "Suman con cada compra y los usan en la próxima."],
-  ["Avisos de stock", "Si algo se agotó, avisamos solos cuando volvés a cargarlo."],
-];
+const ancho = "mx-auto max-w-[1440px] sm:px-8"; // bloques de color: de borde a borde solo en el celular
 
 export default async function Landing() {
   preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
@@ -39,15 +34,23 @@ export default async function Landing() {
     <div className="bg-superficie text-texto">
       <SiteHeader logged={!!user} />
       <main>
-        <Vidrieras price={formatARS(cheapest)} />
+        <Armador price={formatARS(cheapest)} />
+
+        <section className="pt-20 sm:pt-28">
+          <div className={wrap}>
+            <h2 className={cn(h2, "sube max-w-[15ch]")}>Entrá a estas como si fueras a comprar</h2>
+            <p className="mt-5 max-w-[54ch] text-[18px] leading-relaxed text-texto-2">Son tiendas de muestra: cargá el carrito, elegí un talle, probá el pago.</p>
+          </div>
+          <div className={cn(ancho, "mt-12")}><Vidrieras /></div>
+        </section>
 
         {/* UNA COMPRA, DE PUNTA A PUNTA */}
         <section id="producto" className="scroll-mt-16 pt-20 sm:pt-28">
           <div className={wrap}>
-            <h2 className={cn(h2, "max-w-[17ch]")}>Alguien compra y vos te enterás al toque</h2>
+            <h2 className={cn(h2, "sube max-w-[17ch]")}>Alguien compra y vos te enterás al toque</h2>
             <p className="mt-5 max-w-[54ch] text-[18px] leading-relaxed text-texto-2">Así se vende una remera un martes a la noche, con el local cerrado.</p>
           </div>
-          <ol className="mt-12 grid lg:grid-cols-[1.15fr_1fr_1fr]">
+          <ol className={cn(ancho, "mt-12 grid lg:grid-cols-[1fr_1fr_1.15fr]")}>
             <li className="grid bg-[#f0f0f0] sm:grid-cols-2 lg:grid-cols-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/fotos/ropa/remera-tres-de-la-tarde-crudo.jpg" alt="Remera Tres de la tarde, color crudo" loading="lazy" className="aspect-[5/4] h-full w-full object-cover" />
@@ -71,40 +74,27 @@ export default async function Landing() {
                 <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed">La plata va a tu banco o billetera y no pasa por nosotros. Con el código sabés quién te pagó. También podés cobrar con Mercado Pago o en efectivo.</p>
               </div>
             </li>
-            <li className="flex flex-col justify-between gap-12 bg-texto p-6 text-white sm:p-8">
-              <div>
-                <p className="font-display text-[clamp(2.4rem,4vw,3.6rem)] leading-none">Hay 1 pedido para preparar</p>
-                <p className="mt-6 flex items-center gap-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/fotos/ropa/remera-tres-de-la-tarde-crudo.jpg" alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
-                  <span className="flex-1 text-[17px]"><b className="block">Marta G.</b>Talle M, retira mañana</span>
-                  <b className="tabular text-[17px]">$ 48.000</b>
-                </p>
-              </div>
+            <li className="flex flex-col justify-between gap-10 bg-texto p-6 text-white sm:p-8">
+              <PedidoEnVivo />
               <div>
                 <h3 className="text-[24px] font-extrabold leading-tight">A la mañana lo tenés listo para armar</h3>
-                <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed text-white/80">Te llega al panel y al mail. Cada vez que cambiás el estado, le avisamos a tu cliente. El stock se descuenta solo.</p>
+                <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed text-white/80">Así funciona el panel: tocá los botones. Cada vez que cambiás el estado, le avisamos a tu cliente.</p>
               </div>
             </li>
           </ol>
         </section>
 
         <section className={cn(wrap, "py-20 sm:py-28")}>
-          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {MORE.map(([t, d]) => (
-              <div key={t}>
-                <dt className="text-[22px] font-extrabold leading-tight">{t}</dt>
-                <dd className="mt-2 max-w-[40ch] text-[17px] leading-relaxed text-texto-2">{d}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-14 max-w-[70ch] text-[17px] leading-relaxed"><b>Próximamente, caja para el mostrador:</b> un programa para la compu del local, con lector de código de barras y ticket, que descuenta del mismo stock.</p>
+          <h2 className={cn(h2, "sube max-w-[14ch]")}>Probá lo que hace sola</h2>
+          <div className="mt-12"><Demostraciones /></div>
+          <p className="mt-12 max-w-[70ch] text-[18px] leading-relaxed">También cobra el envío según la zona, acepta retiro en el local, toma cupones y le escribe al que dejó la compra por la mitad.</p>
+          <p className="mt-5 max-w-[70ch] text-[18px] leading-relaxed"><b>Próximamente, caja para el mostrador:</b> un programa para la compu del local, con lector de código de barras y ticket, que descuenta del mismo stock.</p>
         </section>
 
         {/* MAPA */}
         <section id="mapa" className="grid scroll-mt-16 bg-[#1d7a45] text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div className="flex flex-col justify-center px-4 py-14 sm:px-8 lg:py-24">
-            <h2 className={h2}>Tu local, en el mapa de Arrecifes</h2>
+          <div className="flex flex-col justify-center px-4 py-14 sm:px-8 lg:py-24 lg:pl-[max(2rem,calc((100vw-1440px)/2+2rem))]">
+            <h2 className={cn(h2, "sube")}>Tu local, en el mapa de Arrecifes</h2>
             <p className="mt-5 max-w-[44ch] text-[18px] leading-relaxed">Cada comercio aparece en 3D en su esquina, con su color. Los vecinos lo encuentran por nombre o rubro y entran a comprar.</p>
             <Link href="/mapa" className="mt-8 inline-flex h-13 items-center self-start rounded-[10px] bg-white px-6 text-[17px] font-bold text-texto transition-transform active:scale-[0.97]">Recorrer el mapa</Link>
             <p className="mt-4 text-[14px]">Vista previa: incluye tiendas de muestra.</p>
@@ -114,7 +104,7 @@ export default async function Landing() {
 
         {/* PRECIOS Y LA CUENTA */}
         <section id="precios" className={cn(wrap, "scroll-mt-16 py-20 sm:py-28")}>
-          <h2 className={cn(h2, "max-w-[14ch]")}>Un precio fijo, vendas lo que vendas</h2>
+          <h2 className={cn(h2, "sube max-w-[14ch]")}>Un precio fijo, vendas lo que vendas</h2>
           <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Probás 14 días sin cargo. Después elegís el plan y lo cambiás cuando quieras.</p>
           <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-3">
             {plans.map((p) => (
@@ -131,7 +121,7 @@ export default async function Landing() {
 
         <section id="cuenta" className="scroll-mt-16 bg-[#f0f0f0] py-20 sm:py-28">
           <div className={wrap}>
-            <h2 className={h2}>Hacé la cuenta</h2>
+            <h2 className={cn(h2, "sube")}>Hacé la cuenta</h2>
             <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Otras plataformas se quedan con un porcentaje de cada venta. Poné tus números y compará.</p>
             <div className="mt-10"><SavingsCalculator ourMonthly={cheapest} /></div>
           </div>
@@ -139,7 +129,7 @@ export default async function Landing() {
 
         {/* PREGUNTAS */}
         <section id="preguntas" className={cn(wrap, "grid scroll-mt-16 gap-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)]")}>
-          <h2 className={cn(h2, "max-w-[10ch]")}>Lo que nos preguntan</h2>
+          <h2 className={cn(h2, "sube max-w-[10ch]")}>Lo que nos preguntan</h2>
           <div className="divide-y divide-borde">
           {[
             ["¿De verdad no cobran comisión por venta?", "No. Pagás solo el abono mensual de tu plan. Lo que vendés por transferencia o en efectivo llega entero a tu cuenta. Si activás Mercado Pago, ellos cobran su propia comisión, pero nosotros no sumamos nada."],
@@ -162,7 +152,7 @@ export default async function Landing() {
 
         <section className="bg-accion text-white">
           <div className={cn(wrap, "py-16 sm:py-24")}>
-            <h2 className={cn(h2, "max-w-[15ch]")}>Abrí la tienda de tu local hoy</h2>
+            <h2 className={cn(h2, "sube max-w-[15ch]")}>Abrí la tienda de tu local hoy</h2>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/registro" className="inline-flex h-14 items-center rounded-[10px] bg-white px-7 text-[18px] font-bold text-texto transition-transform active:scale-[0.97]">Abrir mi tienda gratis</Link>
               {wa ? <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-14 items-center gap-2 px-4 text-[18px] font-bold underline underline-offset-4"><MessageCircle className="h-5 w-5" /> Hablemos por WhatsApp</a> : null}
@@ -170,31 +160,7 @@ export default async function Landing() {
           </div>
         </section>
       </main>
-      <footer className="bg-superficie">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <Logo />
-            <p className="mt-3 max-w-[34ch] text-[14.5px] leading-relaxed text-texto-2">Tiendas online para los comercios de Arrecifes. Abono fijo, 0% de comisión por venta.</p>
-          </div>
-          {[
-            { t: "Producto", l: [["Cómo funciona", "/#producto"], ["Precios", "/#precios"], ["Mapa de locales", "/mapa"]] },
-            { t: "Tiendas demo", l: [["SIESTA, ropa", "/ropa-de-muestra"], ["La Esquina", "/la-esquina"], ["Vivero de muestra", "/vivero-de-muestra"], ["Raíz Grow", "/growshop-de-muestra"]] },
-            { t: "Tu cuenta", l: [["Crear mi tienda", "/registro"], ["Ingresar", "/login"], ["Preguntas", "/#preguntas"]] },
-          ].map((c) => (
-            <div key={c.t}>
-              <h2 className="text-[14px] font-bold">{c.t}</h2>
-              <ul className="mt-3 grid gap-2 text-[14.5px] text-texto-2">
-                {c.l.map(([label, href]) => (
-                  <li key={href}><Link href={href} className="hover:text-texto hover:underline">{label}</Link></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-borde">
-          <p className="mx-auto max-w-[1440px] px-4 py-5 text-[13.5px] text-texto-2 sm:px-8">© {new Date().getFullYear()} {BRAND.name}. Hecho para los comercios de nuestra ciudad.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

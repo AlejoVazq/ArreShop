@@ -3,24 +3,24 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus } from "lucide-react";
 import { ActionForm, SubmitButton, type ActionResult } from "@/components/ui/action-form";
 import { Button, Field, Input, Toggle } from "@/components/ui";
-import { contrastText } from "@/lib/color";
+import { COLORES_MARCA, contrastText } from "@/lib/color";
+import type { Armado } from "@/lib/domain/armado";
 import { cn } from "@/lib/utils";
-import { PRESETS } from "../(panel)/diseno/design-fields";
 import { SlugPreview } from "./slug-preview";
 
 const STEPS = ["Tu tienda", "Qué vendés", "Cómo se ve"] as const;
 
 /** Onboarding en 3 pasos: nombre → rubro → color y logo, con vista previa. Un solo formulario: los pasos solo se ocultan. */
-export function CreateStoreWizard({ action, verticals, prefix, initialName = "" }: {
+export function CreateStoreWizard({ action, verticals, prefix, initial }: {
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
   verticals: { id: string; name: string; tagline: string }[];
   prefix: string;
-  initialName?: string;
+  initial: Armado;
 }) {
   const [step, setStep] = useState(0);
-  const [name, setName] = useState(initialName);
-  const [category, setCategory] = useState("");
-  const [color, setColor] = useState(PRESETS[0]);
+  const [name, setName] = useState(initial.tienda);
+  const [category, setCategory] = useState(initial.rubro);
+  const [color, setColor] = useState(initial.color || COLORES_MARCA[0]);
   const [logo, setLogo] = useState<string | null>(null);
   const [whatsapp, setWhatsapp] = useState("");
   const [samples, setSamples] = useState(true);
@@ -74,7 +74,7 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
       </ol>
 
       <div ref={(el) => { stepRefs.current[0] = el; }} tabIndex={-1} aria-label={STEPS[0]} className={cn("flex flex-col gap-5 outline-none", step !== 0 && "hidden")}>
-        <SlugPreview onName={setName} prefix={prefix} initialName={initialName} />
+        <SlugPreview onName={setName} prefix={prefix} initialName={initial.tienda} />
         <Field label="WhatsApp del local (opcional)" htmlFor="whatsapp" hint="Con código de área, sin 0 ni 15. Ej: 2478 55 1234. Tus clientes te van a poder escribir directo.">
           <Input id="whatsapp" name="whatsapp" inputMode="tel" placeholder="2478 55 1234" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </Field>
@@ -103,7 +103,7 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
           <fieldset>
             <legend className="mb-3 text-[15px] font-semibold">Color de tu marca</legend>
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((c) => (
+              {COLORES_MARCA.map((c) => (
                 <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={color === c} className={cn("h-11 w-11 rounded-lg border border-black/10", color === c && "ring-2 ring-texto ring-offset-2")} style={{ background: c }} />
               ))}
               <label className="flex h-11 items-center gap-2 rounded-lg border border-borde-fuerte bg-superficie pl-1.5 pr-3 text-[14px] font-semibold">

@@ -1,4 +1,5 @@
 "use client";
+import { COLORES_MARCA } from "@/lib/color";
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { Field, Input, Textarea } from "@/components/ui";
@@ -6,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { contrastText } from "@/lib/color";
 import { storeStyleVars } from "@/lib/store-style";
 
-export const PRESETS = ["#1F6F5C", "#1D3B8F", "#B23A48", "#C2571A", "#7A4E2D", "#5B3E8C", "#0F766E", "#1E1B16"];
 const FONTS = [
   { v: "moderna", l: "Moderna", cls: "font-store-moderna" },
   { v: "clasica", l: "Clásica", cls: "font-store-clasica" },
@@ -42,7 +42,7 @@ export function DesignFields(props: {
           <h2 className="text-[17px] font-bold">Color de tu marca</h2>
           <p className="text-sm text-texto-2">Se usa en botones, precios destacados y detalles.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {PRESETS.map((c) => (
+            {COLORES_MARCA.map((c) => (
               <button
                 key={c}
                 type="button"

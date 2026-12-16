@@ -67,8 +67,15 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
           </button>
         </div>
       </div>
-      {open ? (
-        <nav id="menu-movil" aria-label="Principal" className="border-b border-borde bg-superficie px-4 pb-4 pt-2 shadow-[var(--shadow-lift)] lg:hidden">
+      <nav
+        id="menu-movil"
+        aria-label="Principal"
+        inert={!open}
+        className={cn(
+          "border-b border-borde bg-superficie px-4 pb-4 pt-2 shadow-[var(--shadow-lift)] transition-[opacity,transform,visibility] duration-(--t-medio) ease-(--ease-out-expo) lg:hidden",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
+        )}
+      >
           <ul className="divide-y divide-borde">
             {LINKS.map((l) => (
               <li key={l.href}>
@@ -79,8 +86,7 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
               <li><Link href="/login" onClick={() => setOpen(false)} className="flex h-12 items-center text-[16px] font-semibold">Ingresar</Link></li>
             ) : null}
           </ul>
-        </nav>
-      ) : null}
+      </nav>
     </header>
   );
 }

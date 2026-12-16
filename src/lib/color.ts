@@ -12,3 +12,6 @@ export function contrastText(hex: string): string {
   const cDark = (L + 0.05) / 0.0617; // #1e1b16 aprox L=0.0117
   return cWhite >= cDark ? "#ffffff" : "#1e1b16";
 }
+
+/** Colores sugeridos para la marca de un comercio. */
+export const COLORES_MARCA = ["#1F6F5C", "#1D3B8F", "#B23A48", "#C2571A", "#7A4E2D", "#5B3E8C", "#0F766E", "#1E1B16"];

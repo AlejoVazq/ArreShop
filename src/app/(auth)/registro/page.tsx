@@ -2,18 +2,21 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/ui/password-input";
+import { leerArmado } from "@/lib/domain/armado";
+import { listVerticals } from "@/lib/verticals";
 import { registerAction } from "../actions";
 
 export const metadata = { title: "Crear mi tienda" };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ tienda?: string }> }) {
-  const tienda = (await searchParams).tienda?.trim().slice(0, 80) ?? "";
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const armado = leerArmado(await searchParams, listVerticals().map((v) => v.id));
+  const { tienda } = armado;
   return (
     <>
       <h1 className="font-display text-[40px] leading-none">Creá tu tienda</h1>
       <p className="mt-1.5 text-texto-2">{tienda ? <>Primero tu cuenta; después armamos <b className="text-texto">{tienda}</b>.</> : "14 días gratis. Sin tarjeta. Sin comisiones."}</p>
       <ActionForm action={registerAction} className="mt-8 flex flex-col gap-4">
-        {tienda ? <input type="hidden" name="tienda" value={tienda} /> : null}
+        {Object.entries(armado).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
         <Field label="Tu nombre" htmlFor="name">
           <Input id="name" name="name" autoComplete="name" required />
         </Field>

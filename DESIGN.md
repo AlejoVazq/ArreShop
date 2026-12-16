@@ -27,6 +27,13 @@
 - `.vidrio`: dos reflejos inclinados. Solo sobre lo que está en una vidriera.
 
 ## Composición
-- Portada: la cuadra de vidrieras ocupa el ancho entero y la primera toma el nombre que escribe el visitante. No usar grillas de ícono, título y texto, ni "el más elegido".
+- Portada: abre con el armador: nombre, rubro y color arman una tienda en el celular, y eso viaja al alta. Las funciones se prueban en la página, no se enumeran. No usar grillas de ícono, título y texto, ni "el más elegido".
 - Panel: la primera frase dice qué hay que hacer y el botón lleva ahí. Cinco secciones en `src/lib/admin-nav.ts`; toda página nueva va adentro de una (hay una prueba que lo controla).
 - Los pedidos muestran la foto de lo comprado. El gráfico aparece solo con 3 o más días de ventas.
+
+## Movimiento
+- Tres duraciones: `--t-rapido` 160 ms para responder al toque, `--t-medio` 260 ms para lo que entra, sale o cambia de estado, `--t-largo` 520 ms para mostrar o festejar. Una curva: `--ease-out-expo`.
+- Solo `transform` y `opacity`. Lo que entra también sale por el mismo lado.
+- Lo que se usa muchas veces por día en el panel no se anima. El festejo (`.persiana`) aparece una sola vez, al terminar el alta.
+- El contenido se ve aunque no haya animación ni JavaScript. Con movimiento reducido no hay desplazamientos.
+- Una demostración avanza sola una vez y se detiene; después la maneja quien mira.

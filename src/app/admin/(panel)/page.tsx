@@ -6,6 +6,7 @@ import { formatARS } from "@/lib/domain/money";
 import { ART_TZ, salesWindows } from "@/lib/domain/dates";
 import { Badge, Card, CardHeader, EmptyState, LinkButton } from "@/components/ui";
 import { SalesChart } from "@/components/admin/sales-chart";
+import { Persiana } from "@/components/admin/persiana";
 import { CopyLink } from "@/components/admin/copy-link";
 import { ORDER_STATUS } from "@/lib/order-status";
 import { appUrl, cn, formatDateTime } from "@/lib/utils";
@@ -65,7 +66,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const salesDays = byDay.filter((d) => d.total > 0).length;
   const headline = sp.bienvenida
-    ? "¡Tu tienda ya está online!"
+    ? "Tu tienda está abierta"
     : toPrepare > 0
       ? `Hay ${toPrepare} ${toPrepare === 1 ? "pedido" : "pedidos"} para preparar`
       : awaitingPayment > 0
@@ -80,8 +81,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="flex flex-col gap-6">
       {/* Qué hacer ahora, con el color de la tienda */}
-      <section className="-mx-4 -mt-6 bg-[var(--brand)] px-4 pb-7 pt-8 text-[var(--brand-contrast)] sm:-mx-8 sm:-mt-8 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-[14px] lg:px-9 lg:py-9">
+      <section className="relative overflow-hidden -mx-4 -mt-6 bg-[var(--brand)] px-4 pb-7 pt-8 text-[var(--brand-contrast)] sm:-mx-8 sm:-mt-8 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-[14px] lg:px-9 lg:py-9">
+        {sp.bienvenida ? <Persiana /> : null}
         <h1 className="max-w-[16ch] font-display text-[42px] leading-[0.98] sm:text-[56px]">{headline}</h1>
+        {sp.bienvenida ? (
+          <div className="mt-4">
+            <p className="max-w-[46ch] text-[18px] leading-relaxed">Este es el enlace de {store.name}. Pasalo por WhatsApp o ponelo en tu Instagram.</p>
+            <div className="mt-4 text-texto"><CopyLink url={link} /></div>
+          </div>
+        ) : null}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href={action.href} className="inline-flex min-h-13 max-w-full items-center justify-center rounded-[10px] bg-[var(--brand-contrast)] px-6 py-3 text-center text-[17px] font-bold text-[var(--brand)] transition-transform active:scale-[0.97] max-sm:w-full">
             {action.label}
