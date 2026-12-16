@@ -8,6 +8,11 @@ export function formatARS(cents: number): string {
   return `${neg ? "-" : ""}$ ${int}${dec ? "," + dec.toString().padStart(2, "0") : ""}`;
 }
 
+/** Valor de cada cuota sin interés, en pesos enteros hacia arriba: "$ 14.667" y no "$ 14.666,67". */
+export function installmentARS(cents: number, n: number): string {
+  return formatARS(Math.ceil(cents / n / 100) * 100);
+}
+
 /** "12.345,50" -> 1234550. Devuelve null si no es un número. */
 export function parseARS(input: string | number | null | undefined): number | null {
   if (input === null || input === undefined) return null;

@@ -10,7 +10,7 @@ export function CollectionBanner({ storeSlug, c }: { storeSlug: string; c: Colle
       {c.imageUrl ? (
         <span className="block overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.imageUrl} alt="" loading="lazy" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] sm:aspect-[5/4]" />
+          <img src={c.imageUrl} alt="" loading="lazy" className="aspect-square h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] sm:max-h-[640px]" />
         </span>
       ) : null}
       <span className="flex flex-col justify-center px-5 py-9 sm:px-10 sm:py-14">

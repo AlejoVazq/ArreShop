@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatARS } from "@/lib/domain/money";
+import { formatARS, installmentARS } from "@/lib/domain/money";
 
 export type PromoTag = { label: string; name: string; href: string };
 
@@ -23,7 +23,7 @@ export function PriceBlock({ price, comparePrice, transferPct, installments, pro
         </p>
       ) : null}
       {installments > 1 ? (
-        <p className="tabular mt-1 text-[15px]"><b>{installments} cuotas sin interés</b> <span className="text-t-ink-2">de {formatARS(Math.round(price / installments))}</span></p>
+        <p className="tabular mt-1 text-[15px]"><b>{installments} cuotas sin interés</b> <span className="text-t-ink-2">de {installmentARS(price, installments)}</span></p>
       ) : null}
       {promo ? (
         <Link href={promo.href} className="group mt-4 flex items-stretch rounded-[6px] border border-t-ink text-[14.5px]">

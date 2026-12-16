@@ -17,7 +17,7 @@ export function VariantPicker({ ref, sizeGuide, swatches = false, className }: {
   className?: string;
 }) {
   const { options, variants, sel, pick, missing } = useChoice();
-  const sets = useRef<(HTMLFieldSetElement | null)[]>([]);
+  const sets = useRef<(HTMLDivElement | null)[]>([]);
   const [asked, setAsked] = useState(false);
 
   useImperativeHandle(ref, () => ({
@@ -38,13 +38,15 @@ export function VariantPicker({ ref, sizeGuide, swatches = false, className }: {
         const size = isSizeOption(o.name);
         const warn = asked && missing === o.name;
         return (
-          <fieldset key={o.name} ref={(el) => { sets.current[i] = el; }} className="relative mt-6">
-            <legend className="mb-2.5 pr-36 text-[14.5px]">
+          <div role="group" aria-label={o.name} key={o.name} ref={(el) => { sets.current[i] = el; }} className="mt-6">
+            <div className="mb-2.5 flex items-center justify-between gap-3">
+            <p className="min-w-0 text-[14.5px]">
               <span className="font-bold">{o.name}</span>
               {sel[i] ? <span className="text-t-ink-2"> · {sel[i]}</span> : null}
               <span role="status" className="font-semibold text-bad">{warn ? ` · ${askFor(o.name)} para seguir` : ""}</span>
-            </legend>
-            {size && sizeGuide ? <div className="absolute -top-3 right-0">{sizeGuide}</div> : null}
+            </p>
+            {size && sizeGuide ? <div className="-my-3 shrink-0">{sizeGuide}</div> : null}
+            </div>
             <div className="flex flex-wrap gap-2">
               {o.values.map((val) => {
                 const on = sel[i] === val;
@@ -67,13 +69,13 @@ export function VariantPicker({ ref, sizeGuide, swatches = false, className }: {
                     aria-pressed={on}
                     aria-label={ok ? val : `${val} (sin stock)`}
                   >
-                    {hex ? <span aria-hidden className="h-5 w-5 rounded-full border border-black/20" style={{ background: hex }} /> : null}
+                    {hex ? <span aria-hidden className={cn("h-5 w-5 rounded-full border", on ? "border-white/70" : "border-black/20")} style={{ background: hex }} /> : null}
                     {val}
                   </button>
                 );
               })}
             </div>
-          </fieldset>
+          </div>
         );
       })}
     </div>

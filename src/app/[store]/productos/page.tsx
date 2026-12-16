@@ -106,7 +106,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
           const hex = param === "color" ? colorHex(x.label) : null;
           return (
             <Link key={x.key} href={qs({ [param]: on === x.key ? undefined : x.key, n: undefined })} scroll={false} aria-current={on === x.key ? "true" : undefined} className={pill(on === x.key)}>
-              {hex ? <span aria-hidden className="h-4 w-4 rounded-full border border-black/25" style={{ background: hex }} /> : null}{x.label}
+              {hex ? <span aria-hidden className="h-4 w-4 shrink-0 rounded-full border border-black/25" style={{ background: hex }} /> : null}{x.label}
             </Link>
           );
         })}

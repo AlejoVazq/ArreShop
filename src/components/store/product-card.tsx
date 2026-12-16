@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatARS } from "@/lib/domain/money";
+import { formatARS, installmentARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
 import { AdultBlur } from "./adult";
 import { QuickAdd } from "./quick-add";
@@ -67,12 +67,6 @@ export async function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug
         ) : null}
       </div>
       <Link href={href} className="flex flex-col">
-      {colors.length > 1 && dots.length > 1 ? (
-        <span role="img" aria-label={`Colores: ${colors.join(", ")}`} className="mt-3 flex items-center gap-1.5">
-          {dots.slice(0, 4).map((h, i) => <span key={i} className="h-3.5 w-3.5 rounded-full border border-black/25" style={{ background: h }} />)}
-          {colors.length > 4 ? <span className="tabular text-[13px] text-t-ink-2">+{colors.length - 4}</span> : null}
-        </span>
-      ) : null}
       <p className="mt-3 line-clamp-2 break-words text-[14.5px] leading-snug sm:text-[15px]">{p.name}</p>
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
         <span className="tabular text-[16.5px] font-bold">{min !== max ? `Desde ${formatARS(min)}` : formatARS(p.price)}</span>
@@ -84,7 +78,13 @@ export async function ProductCard({ storeSlug, p, transferPct = 0 }: { storeSlug
         </p>
       ) : null}
       {installments > 1 && !soldOut ? (
-        <p className="tabular mt-0.5 text-[13px] text-t-ink-2">{installments} cuotas sin interés de {formatARS(Math.round(min / installments))}</p>
+        <p className="tabular mt-0.5 text-[13px] text-t-ink-2">{installments} cuotas sin interés <span className="whitespace-nowrap">de {installmentARS(min, installments)}</span></p>
+      ) : null}
+      {colors.length > 1 && dots.length > 1 ? (
+        <span role="img" aria-label={`Colores: ${colors.join(", ")}`} className="mt-2 flex items-center gap-1.5">
+          {dots.slice(0, 4).map((h, i) => <span key={i} className="h-3.5 w-3.5 rounded-full border border-black/25" style={{ background: h }} />)}
+          {colors.length > 4 ? <span className="tabular text-[13px] text-t-ink-2">+{colors.length - 4}</span> : null}
+        </span>
       ) : null}
       </Link>
     </div>
