@@ -45,8 +45,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         }
       />
       {waiting > 0 ? (
-        <p className="mb-5 flex items-center gap-2 rounded-[4px] border border-filete bg-papel-2 px-4 py-3 text-[15px]">
-          <BellRing className="h-5 w-5 shrink-0 text-verde" />
+        <p className="mb-5 flex items-center gap-2 rounded-lg border border-borde bg-fondo px-4 py-3 text-[15px]">
+          <BellRing className="h-5 w-5 shrink-0 text-accion" />
           <span><b>{waiting === 1 ? "1 persona espera" : `${waiting} personas esperan`} que vuelva el stock.</b> Cuando cargues stock les avisamos por email.</span>
         </p>
       ) : null}

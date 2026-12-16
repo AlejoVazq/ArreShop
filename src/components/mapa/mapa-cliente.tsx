@@ -7,7 +7,7 @@ import type { Teselas } from "./estilo";
 // MapLibre usa WebGL y window: solo en el navegador.
 const Mapa3D = dynamic(() => import("./mapa-3d").then((m) => m.Mapa3D), {
   ssr: false,
-  loading: () => <div className="plano-surface h-full min-h-[inherit] w-full" aria-hidden />,
+  loading: () => <div className="bg-relleno h-full min-h-[inherit] w-full" aria-hidden />,
 });
 
 /** Carga el mapa cuando entra en pantalla (en la landing está más abajo; no tiene sentido bajar WebGL antes). */
@@ -34,7 +34,7 @@ export function MapaCliente({
   }, [ver]);
   return (
     <div ref={ref} className={modo === "vitrina" ? "h-full w-full" : "min-h-[calc(100dvh-64px)]"}>
-      {ver ? <Mapa3D locales={locales} modo={modo} teselas={teselas} hora={hora} inicial={inicial} /> : <div className="plano-surface h-full w-full" aria-hidden />}
+      {ver ? <Mapa3D locales={locales} modo={modo} teselas={teselas} hora={hora} inicial={inicial} /> : <div className="bg-relleno h-full w-full" aria-hidden />}
     </div>
   );
 }

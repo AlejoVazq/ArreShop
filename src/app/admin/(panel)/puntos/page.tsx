@@ -33,26 +33,26 @@ export default async function LoyaltyPage() {
           {accounts.length === 0 ? (
             <EmptyState icon={<Award className="h-6 w-6" />} title="Todavía nadie tiene puntos" text={cfg.enabled ? "Los clientes empiezan a sumar cuando un pedido pasa a pagado." : "Activá el programa para que tus clientes empiecen a sumar."} />
           ) : (
-            <ul className="divide-y divide-filete">
+            <ul className="divide-y divide-borde">
               {accounts.map((a) => (
                 <li key={a.id}>
                   <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 hover:bg-papel-2">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 hover:bg-fondo">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{a.customer.name}</span>
-                        <span className="block truncate text-[13px] text-tinta-2">{a.customer.email}</span>
+                        <span className="block truncate text-[13px] text-texto-2">{a.customer.email}</span>
                       </span>
                       <span className="tabular text-[17px] font-bold">{a.balance}</span>
-                      <span className="text-[13px] text-tinta-2">pts</span>
+                      <span className="text-[13px] text-texto-2">pts</span>
                     </summary>
-                    <div className="grid gap-4 border-t border-filete bg-papel-2/50 px-4 py-4 sm:grid-cols-[1fr_220px]">
+                    <div className="grid gap-4 border-t border-borde bg-fondo/50 px-4 py-4 sm:grid-cols-[1fr_220px]">
                       <ul className="space-y-1.5 text-[14px]">
-                        {a.entries.length === 0 ? <li className="text-tinta-2">Sin movimientos.</li> : null}
+                        {a.entries.length === 0 ? <li className="text-texto-2">Sin movimientos.</li> : null}
                         {a.entries.map((e) => (
                           <li key={e.id} className="flex gap-3">
-                            <span className="w-20 shrink-0 text-tinta-2">{formatDate(e.createdAt)}</span>
-                            <span className="flex-1">{TYPE[e.type]}{e.note ? <span className="text-tinta-2"> · {e.note}</span> : null}</span>
-                            <span className={`tabular font-semibold ${e.delta > 0 ? "text-verde" : "text-tinta-2"}`}>{e.delta > 0 ? `+${e.delta}` : e.delta}</span>
+                            <span className="w-20 shrink-0 text-texto-2">{formatDate(e.createdAt)}</span>
+                            <span className="flex-1">{TYPE[e.type]}{e.note ? <span className="text-texto-2"> · {e.note}</span> : null}</span>
+                            <span className={`tabular font-semibold ${e.delta > 0 ? "text-accion" : "text-texto-2"}`}>{e.delta > 0 ? `+${e.delta}` : e.delta}</span>
                           </li>
                         ))}
                       </ul>
@@ -82,7 +82,7 @@ export default async function LoyaltyPage() {
               <Field label="Tope por compra (%)" htmlFor="maxRedeemPercent"><Input id="maxRedeemPercent" name="maxRedeemPercent" type="number" min={0} max={100} defaultValue={cfg.maxRedeemPercent} /></Field>
               <Field label="Vencen a los (meses)" htmlFor="expiryMonths" hint="Vacío: no vencen."><Input id="expiryMonths" name="expiryMonths" type="number" min={0} max={60} defaultValue={cfg.expiryMonths ?? ""} /></Field>
             </div>
-            <p className="border-t border-filete pt-4 text-[14px] font-semibold">Invitaciones</p>
+            <p className="border-t border-borde pt-4 text-[14px] font-semibold">Invitaciones</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Puntos al que invita" htmlFor="referralBonus"><Input id="referralBonus" name="referralBonus" type="number" min={0} defaultValue={cfg.referralBonus} /></Field>
               <Field label="Descuento al invitado (%)" htmlFor="referredDiscountPercent"><Input id="referredDiscountPercent" name="referredDiscountPercent" type="number" min={0} max={50} defaultValue={cfg.referredDiscountPercent} /></Field>

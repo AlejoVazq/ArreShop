@@ -33,37 +33,37 @@ export default async function PromotionsPage() {
             <EmptyState icon={<BadgePercent className="h-6 w-6" />} title="No tenés promociones" text="Un 2x1 en una categoría o un “3 por $X” en tus básicos ayuda a que se lleven más de uno." />
           ) : (
             <>
-              <ul className="divide-y divide-filete">
+              <ul className="divide-y divide-borde">
                 {promos.map((p, i) => {
                   const expired = !!p.endsAt && p.endsAt < now;
                   return (
                     <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-                      <span className="tabular rounded-[4px] bg-tinta px-2.5 py-1 text-[15px] font-bold text-papel">{promoLabel(p)}</span>
+                      <span className="tabular rounded-lg bg-texto px-2.5 py-1 text-[15px] font-bold text-superficie">{promoLabel(p)}</span>
                       <span className="min-w-0 flex-1 basis-48">
                         <span className="block font-semibold">{p.name}</span>
-                        <span className="text-[13px] text-tinta-2">{scope(p)}{p.endsAt ? ` · ${expired ? "terminó" : "termina"} el ${formatDate(p.endsAt)}` : ""}</span>
+                        <span className="text-[13px] text-texto-2">{scope(p)}{p.endsAt ? ` · ${expired ? "terminó" : "termina"} el ${formatDate(p.endsAt)}` : ""}</span>
                       </span>
                       {expired ? <Badge tone="bad">Vencida</Badge> : p.active ? <Badge tone="ok">Activa</Badge> : <Badge>Pausada</Badge>}
                       <span className="flex items-center">
                         <form action={movePromotionAction} className="flex">
                           <input type="hidden" name="id" value={p.id} />
-                          <button name="dir" value="up" disabled={i === 0} className="grid h-10 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label={`Subir ${p.name}`}><ArrowUp className="h-4 w-4" /></button>
-                          <button name="dir" value="down" disabled={i === promos.length - 1} className="grid h-10 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 disabled:opacity-30" aria-label={`Bajar ${p.name}`}><ArrowDown className="h-4 w-4" /></button>
+                          <button name="dir" value="up" disabled={i === 0} className="grid h-10 w-9 place-items-center rounded-lg text-texto-2 hover:bg-fondo disabled:opacity-30" aria-label={`Subir ${p.name}`}><ArrowUp className="h-4 w-4" /></button>
+                          <button name="dir" value="down" disabled={i === promos.length - 1} className="grid h-10 w-9 place-items-center rounded-lg text-texto-2 hover:bg-fondo disabled:opacity-30" aria-label={`Bajar ${p.name}`}><ArrowDown className="h-4 w-4" /></button>
                         </form>
                         <form action={togglePromotionAction}>
                           <input type="hidden" name="id" value={p.id} />
-                          <button className="h-10 rounded-[4px] px-2.5 text-[13.5px] font-semibold text-verde hover:bg-zona">{p.active ? "Pausar" : "Activar"}</button>
+                          <button className="h-10 rounded-lg px-2.5 text-[13.5px] font-semibold text-accion hover:bg-accion-suave">{p.active ? "Pausar" : "Activar"}</button>
                         </form>
                         <form action={deletePromotionAction}>
                           <input type="hidden" name="id" value={p.id} />
-                          <button className="grid h-10 w-10 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar ${p.name}`}><Trash2 className="h-4 w-4" /></button>
+                          <button className="grid h-10 w-10 place-items-center rounded-lg text-texto-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar ${p.name}`}><Trash2 className="h-4 w-4" /></button>
                         </form>
                       </span>
                     </li>
                   );
                 })}
               </ul>
-              <p className="border-t border-filete px-4 py-3 text-[13.5px] text-tinta-2">Si un producto entra en dos promos, se aplica la que está más arriba. Las promos no se suman con cupones: al cliente le queda lo que más le conviene. El descuento por transferencia sí se suma.</p>
+              <p className="border-t border-borde px-4 py-3 text-[13.5px] text-texto-2">Si un producto entra en dos promos, se aplica la que está más arriba. Las promos no se suman con cupones: al cliente le queda lo que más le conviene. El descuento por transferencia sí se suma.</p>
             </>
           )}
         </Card>

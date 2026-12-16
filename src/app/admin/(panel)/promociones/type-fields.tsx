@@ -14,9 +14,9 @@ export function PromoTypeFields() {
     <>
       <fieldset>
         <legend className="mb-1.5 text-sm font-semibold">Tipo de promo</legend>
-        <div className="grid grid-cols-2 gap-1 rounded-[4px] bg-papel-2 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-fondo p-1">
           {TYPES.map((x) => (
-            <label key={x.v} className={cn("flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] px-2 text-center text-[14px] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-verde", t === x.v ? "bg-white shadow-sm" : "text-tinta-2 hover:text-tinta")}>
+            <label key={x.v} className={cn("flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[14px] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accion", t === x.v ? "bg-white shadow-sm" : "text-texto-2 hover:text-texto")}>
               <input type="radio" name="type" value={x.v} checked={t === x.v} onChange={() => setT(x.v)} className="sr-only" />
               {x.l}
             </label>
@@ -31,7 +31,7 @@ export function PromoTypeFields() {
           <Field label="Precio por todo" htmlFor="packPrice"><MoneyInput id="packPrice" name="packPrice" required placeholder="0" /></Field>
         )}
       </div>
-      {t === "N_FOR_M" ? <p className="-mt-2 text-[13px] text-tinta-2">Si los precios son distintos, salen gratis los más baratos.</p> : null}
+      {t === "N_FOR_M" ? <p className="-mt-2 text-[13px] text-texto-2">Si los precios son distintos, salen gratis los más baratos.</p> : null}
     </>
   );
 }

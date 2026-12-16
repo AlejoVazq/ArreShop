@@ -11,8 +11,8 @@ export default async function LoginPage() {
   if (await getUser()) redirect("/admin");
   return (
     <>
-      <h1 className="font-display text-[30px] leading-tight">Ingresá a tu tienda</h1>
-      <p className="mt-1.5 text-tinta-2">Qué bueno verte de nuevo.</p>
+      <h1 className="font-display text-[40px] leading-none">Ingresá a tu tienda</h1>
+      <p className="mt-1.5 text-texto-2">Qué bueno verte de nuevo.</p>
       <ActionForm action={loginAction} className="mt-8 flex flex-col gap-4">
         <Field label="Email" htmlFor="email">
           <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -24,9 +24,9 @@ export default async function LoginPage() {
           Ingresar
         </SubmitButton>
       </ActionForm>
-      <p className="mt-6 border-t border-filete pt-5 text-center text-[15px] text-tinta-2">
+      <p className="mt-6 border-t border-borde pt-5 text-center text-[15px] text-texto-2">
         ¿Todavía no tenés tienda?{" "}
-        <Link href="/registro" className="font-semibold text-verde underline underline-offset-4">
+        <Link href="/registro" className="font-semibold text-accion underline underline-offset-4">
           Creala gratis
         </Link>
       </p>

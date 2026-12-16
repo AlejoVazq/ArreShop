@@ -50,7 +50,7 @@ export default async function AbandonedCartsPage() {
           {carts.length === 0 ? (
             <EmptyState icon={<ShoppingCart className="h-6 w-6" />} title="No hay carritos abandonados" text="Cuando alguien deje sus datos en el checkout y no termine la compra, lo vas a ver acá." />
           ) : (
-            <ul className="divide-y divide-filete">
+            <ul className="divide-y divide-borde">
               {carts.map((c) => {
                 const items = Array.isArray(c.items) ? (c.items as { variantId: string; qty: number }[]) : [];
                 const link = recoveryLink(store.slug, c.token);
@@ -60,14 +60,14 @@ export default async function AbandonedCartsPage() {
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="font-semibold">{c.name || c.email || c.phone}</span>
                       <span className="tabular font-semibold">{formatARS(c.subtotal)}</span>
-                      <span className="text-[13px] text-tinta-2">{ago(c.lastActivityAt, now)}</span>
+                      <span className="text-[13px] text-texto-2">{ago(c.lastActivityAt, now)}</span>
                       {c.status === "RECOVERED" ? <Badge tone="ok">Abrió el link</Badge> : c.remindersSent ? <Badge>{c.remindersSent === 1 ? "1 aviso enviado" : "2 avisos enviados"}</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-tinta-2">{[c.email, c.phone].filter(Boolean).join(" · ")}</p>
+                    <p className="text-[13px] text-texto-2">{[c.email, c.phone].filter(Boolean).join(" · ")}</p>
                     <p className="text-[14px]">{items.map((i) => `${i.qty} × ${vName.get(i.variantId) ?? "producto borrado"}`).join(", ")}</p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {wa ? (
-                        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-verde px-3 text-[13px] font-semibold text-white hover:bg-verde-osc">
+                        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accion px-3 text-[13px] font-semibold text-white hover:bg-accion-fuerte">
                           <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
                         </a>
                       ) : null}
@@ -84,7 +84,7 @@ export default async function AbandonedCartsPage() {
             <CardHeader title="Recuperados este mes" />
             <div className="px-5 pb-5">
               <p className="tabular text-[28px] font-bold leading-none">{formatARS(recovered.reduce((s, c) => s + c.subtotal, 0))}</p>
-              <p className="mt-1.5 text-[14px] text-tinta-2">{recovered.length === 1 ? "1 compra" : `${recovered.length} compras`} que volvieron por un aviso o el link.</p>
+              <p className="mt-1.5 text-[14px] text-texto-2">{recovered.length === 1 ? "1 compra" : `${recovered.length} compras`} que volvieron por un aviso o el link.</p>
             </div>
           </Card>
           <Card>

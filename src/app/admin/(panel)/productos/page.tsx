@@ -45,7 +45,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         }
       />
       {sp.guardado ? (
-        <div role="status" className="mb-4 rounded-[4px] border border-ok/30 bg-ok-soft px-4 py-3 text-[14.5px] font-semibold text-ok">
+        <div role="status" className="mb-4 rounded-lg border border-ok/30 bg-ok-soft px-4 py-3 text-[14.5px] font-semibold text-ok">
           Producto guardado.{" "}
           <Link href={`/admin/productos/${sp.guardado}`} className="underline">
             Volver a editarlo
@@ -53,9 +53,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
       <Card>
-        <form className="flex flex-wrap gap-2 border-b border-filete p-3">
+        <form className="flex flex-wrap gap-2 border-b border-borde p-3">
           <div className="relative min-w-52 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-2" />
             <Input name="q" defaultValue={q} placeholder="Buscar por nombre" className="pl-9" />
           </div>
           <Select name="cat" defaultValue={sp.cat ?? ""} className="w-auto min-w-44" aria-label="Filtrar por categoría">
@@ -81,15 +81,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           )
         ) : (
           <>
-            <ul className="divide-y divide-filete md:hidden">
+            <ul className="divide-y divide-borde md:hidden">
               {rows.map(({ p, stock }) => (
                 <li key={p.id} className="flex items-center gap-3 px-3 py-3">
                   <Link href={`/admin/productos/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <ProductThumb url={p.images[0]?.url} name={p.name} className="w-14 shrink-0" rounded="rounded-[4px]" />
+                    <ProductThumb url={p.images[0]?.url} name={p.name} className="w-14 shrink-0" rounded="rounded-lg" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{p.name}</span>
                       <span className="tabular block text-[14px] font-semibold">{formatARS(p.price)}</span>
-                      <span className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-tinta-2">
+                      <span className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-texto-2">
                         <StockLabel stock={stock} />
                         {!p.published ? <Badge tone="bad">Oculto</Badge> : null}
                       </span>
@@ -112,17 +112,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                 </thead>
                 <tbody>
                   {rows.map(({ p, stock }) => (
-                    <tr key={p.id} className="hover:bg-papel-2">
+                    <tr key={p.id} className="hover:bg-fondo">
                       <Td className="py-2">
                         <Link href={`/admin/productos/${p.id}`} className="flex items-center gap-3">
-                          <ProductThumb url={p.images[0]?.url} name={p.name} className="w-11 shrink-0" rounded="rounded-[4px]" />
+                          <ProductThumb url={p.images[0]?.url} name={p.name} className="w-11 shrink-0" rounded="rounded-lg" />
                           <span className="min-w-0">
                             <span className="line-clamp-2 font-semibold hover:underline">{p.name}</span>
-                            {p.variants.length > 1 ? <span className="text-[13px] text-tinta-2">{p.variants.length} variantes</span> : null}
+                            {p.variants.length > 1 ? <span className="text-[13px] text-texto-2">{p.variants.length} variantes</span> : null}
                           </span>
                         </Link>
                       </Td>
-                      <Td className="text-tinta-2">{p.category?.name ?? "Sin categoría"}</Td>
+                      <Td className="text-texto-2">{p.category?.name ?? "Sin categoría"}</Td>
                       <Td numeric><StockLabel stock={stock} /></Td>
                       <Td numeric className="font-semibold">{formatARS(p.price)}</Td>
                       <Td className="py-1.5"><Actions id={p.id} published={p.published} withDuplicate /></Td>
@@ -139,7 +139,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 }
 
 function StockLabel({ stock }: { stock: number | null }) {
-  if (stock === null) return <span className="text-[13px] text-tinta-2">Sin control</span>;
+  if (stock === null) return <span className="text-[13px] text-texto-2">Sin control</span>;
   if (stock <= 0) return <Badge tone="bad">Sin stock</Badge>;
   return <span className="tabular text-[14px]">{stock} u.</span>;
 }
@@ -150,7 +150,7 @@ function Actions({ id, published, withDuplicate }: { id: string; published: bool
       <form action={togglePublishedAction}>
         <input type="hidden" name="id" value={id} />
         <button
-          className="grid h-11 w-11 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 hover:text-tinta"
+          className="grid h-11 w-11 place-items-center rounded-lg text-texto-2 hover:bg-fondo hover:text-texto"
           aria-label={published ? "Ocultar de la tienda" : "Mostrar en la tienda"}
           title={published ? "Visible · tocá para ocultar" : "Oculto · tocá para mostrar"}
         >
@@ -160,7 +160,7 @@ function Actions({ id, published, withDuplicate }: { id: string; published: bool
       {withDuplicate ? (
         <form action={duplicateProductAction}>
           <input type="hidden" name="id" value={id} />
-          <button className="grid h-11 w-11 place-items-center rounded-[4px] text-tinta-2 hover:bg-papel-2 hover:text-tinta" aria-label="Duplicar" title="Duplicar">
+          <button className="grid h-11 w-11 place-items-center rounded-lg text-texto-2 hover:bg-fondo hover:text-texto" aria-label="Duplicar" title="Duplicar">
             <Copy className="h-[18px] w-[18px]" />
           </button>
         </form>

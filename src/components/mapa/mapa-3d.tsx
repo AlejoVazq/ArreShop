@@ -512,10 +512,10 @@ export function Mapa3D({
       }}
       aria-label={`Compartir ${l.name}`}
       title="Compartir"
-      className={cn("grid h-10 shrink-0 place-items-center rounded-[4px] px-2.5 text-tinta-2 hover:bg-zona hover:text-tinta", className)}
+      className={cn("grid h-10 shrink-0 place-items-center rounded-lg px-2.5 text-texto-2 hover:bg-accion-suave hover:text-texto", className)}
     >
       {copiado === l.id ? (
-        <span className="flex items-center gap-1 text-[12px] font-semibold text-verde" aria-live="polite">
+        <span className="flex items-center gap-1 text-[12px] font-semibold text-accion" aria-live="polite">
           <Check className="h-4 w-4" /> Link copiado
         </span>
       ) : (
@@ -552,28 +552,28 @@ export function Mapa3D({
     camara({ center: [l.lng, l.lat], zoom: Math.max(map.current?.getZoom() ?? 16, 16) });
   };
 
-  const ctrl = "grid h-10 w-10 place-items-center text-tinta hover:bg-zona disabled:opacity-40";
+  const ctrl = "grid h-10 w-10 place-items-center text-texto hover:bg-accion-suave disabled:opacity-40";
 
   return (
-    <div data-fase={fase} className={cn("relative isolate overflow-hidden bg-manzana", vitrina ? "mapa-vitrina h-full w-full" : "mapa-completo h-[calc(100dvh-64px)] w-full")}>
+    <div data-fase={fase} className={cn("relative isolate overflow-hidden bg-relleno", vitrina ? "mapa-vitrina h-full w-full" : "mapa-completo h-[calc(100dvh-64px)] w-full")}>
       {/* Posición inline: el CSS de MapLibre (.maplibregl-map { position: relative }) pisa las clases. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Mapa de Arrecifes con los locales de ArreShop en 3D" role="region" />
 
-      <div className={cn("plano-surface pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", listo || error ? "opacity-0" : "opacity-100")} aria-hidden={listo}>
-        {!listo && !error ? <span className="marcador text-[14px]" aria-live="polite">Cargando el plano de Arrecifes…</span> : null}
+      <div className={cn("bg-relleno pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", listo || error ? "opacity-0" : "opacity-100")} aria-hidden={listo}>
+        {!listo && !error ? <span className="rounded-lg bg-texto px-3 py-1.5 font-bold text-white text-[14px]" aria-live="polite">Cargando el plano de Arrecifes…</span> : null}
       </div>
       {error ? (
-        <div className="plano-surface absolute inset-0 grid place-items-center p-6">
-          <div className="recuadro max-w-sm p-5 text-[15px]">
+        <div className="bg-relleno absolute inset-0 grid place-items-center p-6">
+          <div className="rounded-xl bg-superficie max-w-sm p-5 text-[15px]">
             <p className="font-bold">No pudimos dibujar el mapa en este navegador.</p>
-            <p className="mt-1 text-tinta-2">El mapa 3D necesita WebGL. Probá desde Chrome, Edge o Safari actualizados.</p>
+            <p className="mt-1 text-texto-2">El mapa 3D necesita WebGL. Probá desde Chrome, Edge o Safari actualizados.</p>
           </div>
         </div>
       ) : null}
 
       {!vitrina ? (
         <div className="absolute right-3 top-3 z-10 flex flex-col gap-2 sm:right-5 sm:top-5">
-          <div className="recuadro flex flex-col divide-y divide-filete shadow-[var(--shadow-lift)]">
+          <div className="rounded-xl bg-superficie flex flex-col divide-y divide-borde shadow-[var(--shadow-lift)]">
             <button type="button" onClick={toggle3D} className={cn(ctrl, "w-auto gap-1.5 px-3 text-[13px] font-bold")} aria-pressed={!es3D} title={es3D ? "Ver desde arriba" : "Ver inclinado"}>
               {es3D ? <MapIcon className="h-4 w-4" /> : <Box className="h-4 w-4" />}
               {es3D ? "2D" : "3D"}
@@ -581,7 +581,7 @@ export function Mapa3D({
             <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) - 45 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Girar a la izquierda" disabled={!es3D}><RotateCcw className="h-4 w-4" /></button>
             <button type="button" onClick={() => camara({ bearing: (map.current?.getBearing() ?? 0) + 45 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Girar a la derecha" disabled={!es3D}><RotateCw className="h-4 w-4" /></button>
           </div>
-          <div className="recuadro flex flex-col divide-y divide-filete shadow-[var(--shadow-lift)]">
+          <div className="rounded-xl bg-superficie flex flex-col divide-y divide-borde shadow-[var(--shadow-lift)]">
             <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) + 1 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Acercar"><Plus className="h-4 w-4" /></button>
             <button type="button" onClick={() => camara({ zoom: (map.current?.getZoom() ?? 15) - 1 })} className={cn(ctrl, "max-sm:hidden")} aria-label="Alejar"><Minus className="h-4 w-4" /></button>
             <button type="button" onClick={() => camara({ center: CENTRO, zoom: VISTA_3D.zoom, pitch: es3D ? VISTA_3D.pitch : 0, bearing: es3D ? VISTA_3D.bearing : 0 })} className={ctrl} aria-label="Volver al centro de Arrecifes"><LocateFixed className="h-4 w-4" /></button>
@@ -591,28 +591,28 @@ export function Mapa3D({
 
       {!vitrina ? (
         <aside className="absolute left-5 top-5 z-10 hidden max-h-[calc(100%-40px)] w-[330px] flex-col sm:flex">
-          <div className="recuadro flex min-h-0 flex-col shadow-[var(--shadow-lift)]">
-            <div className="border-b border-filete p-4">
+          <div className="rounded-xl bg-superficie flex min-h-0 flex-col shadow-[var(--shadow-lift)]">
+            <div className="border-b border-borde p-4">
               <h1 className="font-display text-[26px] leading-none">Locales de Arrecifes</h1>
-              <p className="mt-1.5 text-[14px] text-tinta-2">Los locales en 3D venden en ArreShop. Tocá uno para entrar a su tienda.</p>
+              <p className="mt-1.5 text-[14px] text-texto-2">Los locales en 3D venden en ArreShop. Tocá uno para entrar a su tienda.</p>
               <label className="relative mt-3 block">
                 <span className="sr-only">Buscar local</span>
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o rubro" className="h-10 w-full rounded-[4px] border border-filete-fuerte bg-white pl-9 pr-3 text-[15px] outline-none focus:border-verde" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-2" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o rubro" className="h-10 w-full rounded-lg border border-borde-fuerte bg-white pl-9 pr-3 text-[15px] outline-none focus:border-accion" />
               </label>
               {rubros.length > 2 ? (
                 <div className="-mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
                   {rubros.map((r) => (
-                    <button key={r} type="button" onClick={() => setRubro(r)} aria-pressed={rubro === r} className={cn("h-8 shrink-0 rounded-[3px] border px-2.5 text-[13px] font-semibold", rubro === r ? "border-tinta bg-tinta text-papel" : "border-filete bg-papel hover:border-tinta")}>
+                    <button key={r} type="button" onClick={() => setRubro(r)} aria-pressed={rubro === r} className={cn("h-8 shrink-0 rounded-md border px-2.5 text-[13px] font-semibold", rubro === r ? "border-texto bg-texto text-superficie" : "border-borde bg-superficie hover:border-texto")}>
                       {r}
                     </button>
                   ))}
                 </div>
               ) : null}
             </div>
-            <ul className="min-h-0 flex-1 divide-y divide-filete overflow-y-auto">
+            <ul className="min-h-0 flex-1 divide-y divide-borde overflow-y-auto">
               {visibles.map((l) => (
-                <li key={l.id} className="flex items-center pr-2 hover:bg-zona">
+                <li key={l.id} className="flex items-center pr-2 hover:bg-accion-suave">
                   <Link
                     href={l.href}
                     onClick={(e) => {
@@ -626,21 +626,21 @@ export function Mapa3D({
                       resaltado.current = null;
                       repintar.current();
                     }}
-                    className="group flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-1 focus-visible:bg-zona"
+                    className="group flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-1 focus-visible:bg-accion-suave"
                   >
-                    <span className="h-4 w-4 shrink-0 border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
+                    <span className="h-4 w-4 shrink-0 border-[1.5px] border-texto" style={{ background: l.color }} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-bold">{l.name}</span>
-                      <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
+                      <span className="block truncate text-[13px] text-texto-2">{l.rubro} · {etiqueta(l)}</span>
                     </span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-tinta-2 group-hover:text-tinta" aria-hidden />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-texto-2 group-hover:text-texto" aria-hidden />
                   </Link>
                   {botonCompartir(l)}
                 </li>
               ))}
-              {visibles.length === 0 ? <li className="px-4 py-6 text-[14px] text-tinta-2">Ningún local coincide con la búsqueda.</li> : null}
+              {visibles.length === 0 ? <li className="px-4 py-6 text-[14px] text-texto-2">Ningún local coincide con la búsqueda.</li> : null}
             </ul>
-            <Link href="/registro" className="border-t border-tinta px-4 py-3 text-[14px] font-semibold text-verde hover:bg-zona">
+            <Link href="/registro" className="border-t border-texto px-4 py-3 text-[14px] font-semibold text-accion hover:bg-accion-suave">
               ¿Tenés un local en Arrecifes? Sumalo al mapa →
             </Link>
           </div>
@@ -651,19 +651,19 @@ export function Mapa3D({
       {!vitrina ? (
         <div className="absolute inset-x-0 bottom-0 z-10 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden">
           <div className="mx-3 mb-2 flex items-center gap-2">
-            <h1 className="marcador text-[14px]">Locales de Arrecifes · {visibles.length}</h1>
-            <button type="button" onClick={() => setBuscar((v) => !v)} className="recuadro ml-auto grid h-9 w-9 place-items-center" aria-label={buscar ? "Cerrar búsqueda" : "Buscar local"} aria-expanded={buscar}>
+            <h1 className="rounded-lg bg-texto px-3 py-1.5 font-bold text-white text-[14px]">Locales de Arrecifes · {visibles.length}</h1>
+            <button type="button" onClick={() => setBuscar((v) => !v)} className="rounded-xl bg-superficie ml-auto grid h-9 w-9 place-items-center" aria-label={buscar ? "Cerrar búsqueda" : "Buscar local"} aria-expanded={buscar}>
               <Search className="h-4 w-4" />
             </button>
           </div>
           {buscar ? (
-            <div className="mx-3 mb-2 recuadro p-2">
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o rubro" aria-label="Buscar local" className="h-10 w-full rounded-[4px] border border-filete-fuerte bg-white px-3 text-[16px] outline-none focus:border-verde" />
+            <div className="mx-3 mb-2 rounded-xl bg-superficie p-2">
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o rubro" aria-label="Buscar local" className="h-10 w-full rounded-lg border border-borde-fuerte bg-white px-3 text-[16px] outline-none focus:border-accion" />
             </div>
           ) : null}
           <div ref={tira} onScroll={alDeslizar} className="flex snap-x snap-mandatory gap-[10px] overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
             {visibles.map((l, i) => (
-              <div key={l.id} className={cn("recuadro flex w-[84vw] max-w-[340px] shrink-0 snap-center items-center gap-1 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-verde")}>
+              <div key={l.id} className={cn("rounded-xl bg-superficie flex w-[84vw] max-w-[340px] shrink-0 snap-center items-center gap-1 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-accion")}>
                 <a
                   href={l.href}
                   onClick={(e) => {
@@ -672,10 +672,10 @@ export function Mapa3D({
                   }}
                   className="flex min-w-0 flex-1 items-center gap-3"
                 >
-                  <span className="h-11 w-11 shrink-0 rounded-[4px] border-[1.5px] border-tinta" style={{ background: l.color }} aria-hidden />
+                  <span className="h-11 w-11 shrink-0 rounded-lg border-[1.5px] border-texto" style={{ background: l.color }} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-bold leading-tight">{l.name}</span>
-                    <span className="block truncate text-[13px] text-tinta-2">{l.rubro} · {etiqueta(l)}</span>
+                    <span className="block truncate text-[13px] text-texto-2">{l.rubro} · {etiqueta(l)}</span>
                   </span>
                 </a>
                 {botonCompartir(l, "px-2")}
@@ -685,13 +685,13 @@ export function Mapa3D({
                     e.preventDefault();
                     entrarRef.current(l);
                   }}
-                  className="grid h-10 shrink-0 place-items-center rounded-[4px] bg-verde px-3 text-[14px] font-bold text-white"
+                  className="grid h-10 shrink-0 place-items-center rounded-lg bg-accion px-3 text-[14px] font-bold text-white"
                 >
                   Entrar
                 </a>
               </div>
             ))}
-            <Link href="/registro" className="recuadro flex w-[62vw] max-w-[260px] shrink-0 snap-center items-center p-3 text-[14.5px] font-semibold text-verde">
+            <Link href="/registro" className="rounded-xl bg-superficie flex w-[62vw] max-w-[260px] shrink-0 snap-center items-center p-3 text-[14.5px] font-semibold text-accion">
               ¿Tenés un local en Arrecifes? Sumalo al mapa →
             </Link>
           </div>

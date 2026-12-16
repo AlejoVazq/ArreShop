@@ -44,7 +44,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     <>
       <PageHeader title="Pedidos" description="Cuando confirmás un pago o cambiás el estado, le avisamos al cliente por email." />
       <div className="sin-barra -mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="flex w-max border-b border-filete">
+        <div className="flex w-max border-b border-borde">
           {TABS.map((t) => {
             const n = countOf(t.statuses);
             return (
@@ -52,20 +52,20 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 key={t.key}
                 href={t.key ? `/admin/pedidos?estado=${t.key}` : "/admin/pedidos"}
                 aria-current={tab.key === t.key ? "page" : undefined}
-                className={cn("relative flex h-11 items-center gap-2 px-3.5 text-[14px] font-semibold transition-colors", tab.key === t.key ? "text-tinta after:absolute after:inset-x-2 after:-bottom-px after:h-[3px] after:bg-verde" : "text-tinta-2 hover:text-tinta")}
+                className={cn("relative flex h-11 items-center gap-2 px-3.5 text-[14px] font-semibold transition-colors", tab.key === t.key ? "text-texto after:absolute after:inset-x-2 after:-bottom-px after:h-[3px] after:bg-accion" : "text-texto-2 hover:text-texto")}
               >
                 {t.label}
-                <span className={cn("tabular rounded-[2px] px-1.5 text-[12px]", tab.key === t.key ? "bg-verde text-white" : "bg-manzana/70")}>{n}</span>
+                <span className={cn("tabular rounded-md px-1.5 text-[12px]", tab.key === t.key ? "bg-accion text-white" : "bg-relleno/70")}>{n}</span>
               </Link>
             );
           })}
         </div>
       </div>
       <Card>
-        <form className="border-b border-filete p-3">
+        <form className="border-b border-borde p-3">
           {tab.key ? <input type="hidden" name="estado" value={tab.key} /> : null}
           <div className="relative max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-2" />
             <Input name="q" defaultValue={q} placeholder="Buscar por número, nombre o email" className="pl-9" />
           </div>
         </form>
@@ -74,20 +74,20 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         ) : (
           <>
             {/* Celular: tarjetas */}
-            <ul className="divide-y divide-filete md:hidden">
+            <ul className="divide-y divide-borde md:hidden">
               {orders.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/admin/pedidos/${o.id}`} className="block px-4 py-3.5 active:bg-papel-2">
+                  <Link href={`/admin/pedidos/${o.id}`} className="block px-4 py-3.5 active:bg-fondo">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate font-semibold">{o.contactName}</span>
                       <span className="tabular shrink-0 font-bold">{formatARS(o.total)}</span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-tinta-2">
+                    <span className="mt-0.5 block truncate text-[13px] text-texto-2">
                       <span className="tabular">#{o.number}</span> · {formatDateTime(o.createdAt)} · {o._count.items} {o._count.items === 1 ? "producto" : "productos"}
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-2">
                       <Badge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Badge>
-                      <span className="text-[12.5px] text-tinta-2">{PAYMENT_METHOD[o.paymentMethod]} · {o.shippingLabel}</span>
+                      <span className="text-[12.5px] text-texto-2">{PAYMENT_METHOD[o.paymentMethod]} · {o.shippingLabel}</span>
                     </span>
                   </Link>
                 </li>
@@ -107,15 +107,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 </thead>
                 <tbody>
                   {orders.map((o) => (
-                    <tr key={o.id} className="group relative hover:bg-papel-2">
-                      <Td className="font-semibold text-tinta-2">
+                    <tr key={o.id} className="group relative hover:bg-fondo">
+                      <Td className="font-semibold text-texto-2">
                         <Link href={`/admin/pedidos/${o.id}`} className="after:absolute after:inset-0">#{o.number}</Link>
                       </Td>
                       <Td>
                         <span className="block font-semibold">{o.contactName}</span>
-                        <span className="text-[13px] text-tinta-2">{formatDateTime(o.createdAt)} · {o._count.items} {o._count.items === 1 ? "producto" : "productos"}</span>
+                        <span className="text-[13px] text-texto-2">{formatDateTime(o.createdAt)} · {o._count.items} {o._count.items === 1 ? "producto" : "productos"}</span>
                       </Td>
-                      <Td className="text-[13.5px] text-tinta-2">
+                      <Td className="text-[13.5px] text-texto-2">
                         {PAYMENT_METHOD[o.paymentMethod]}
                         <br />
                         {o.shippingLabel}

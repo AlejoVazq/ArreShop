@@ -31,7 +31,7 @@ export default async function MapaPage({ searchParams }: Params) {
   const sp = await searchParams;
   const [locales, user, teselas] = await Promise.all([localesDelMapa(), getUser(), teselasOSM()]);
   return (
-    <div className="bg-papel text-tinta">
+    <div className="bg-superficie text-texto">
       <SiteHeader logged={!!user} solid />
       <main>
         <MapaCliente locales={locales} modo="completo" teselas={teselas} hora={uno(sp.hora)} inicial={uno(sp.local)} />

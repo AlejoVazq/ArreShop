@@ -17,7 +17,7 @@ export function ChartEditor({ initial, categories }: { initial: Initial | null; 
   const addColumn = () => { setColumns((c) => [...c, ""]); setRows((r) => r.map((x) => ({ ...x, values: [...x.values, ""] }))); };
   const removeColumn = (i: number) => { setColumns((c) => c.filter((_, j) => j !== i)); setRows((r) => r.map((x) => ({ ...x, values: x.values.filter((_, j) => j !== i) }))); };
   const setCell = (r: number, c: number, v: string) => setRows((p) => p.map((x, i) => (i === r ? { ...x, values: x.values.map((y, j) => (j === c ? v : y)) } : x)));
-  const remove = "grid h-9 w-9 shrink-0 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad disabled:opacity-30";
+  const remove = "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-texto-2 hover:bg-bad-soft hover:text-bad disabled:opacity-30";
 
   return (
     <ActionForm action={saveChartAction} className="flex flex-col gap-5 p-5">
@@ -31,7 +31,7 @@ export function ChartEditor({ initial, categories }: { initial: Initial | null; 
         <table className="border-separate border-spacing-x-2 border-spacing-y-1.5 text-[14.5px]">
           <thead>
             <tr>
-              <th className="text-left text-[13px] font-semibold text-tinta-2">Talle</th>
+              <th className="text-left text-[13px] font-semibold text-texto-2">Talle</th>
               {columns.map((c, i) => (
                 <th key={i}>
                   <span className="flex items-center">
@@ -56,11 +56,11 @@ export function ChartEditor({ initial, categories }: { initial: Initial | null; 
         </table>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setRows((p) => [...p, { size: "", values: columns.map(() => "") }])} disabled={rows.length >= 25} className={buttonClass("ghost", "sm", "text-verde")}><Plus className="h-4 w-4" /> Agregar talle</button>
-        <button type="button" onClick={addColumn} disabled={columns.length >= 6} className={buttonClass("ghost", "sm", "text-verde")}><Plus className="h-4 w-4" /> Agregar medida</button>
+        <button type="button" onClick={() => setRows((p) => [...p, { size: "", values: columns.map(() => "") }])} disabled={rows.length >= 25} className={buttonClass("ghost", "sm", "text-accion")}><Plus className="h-4 w-4" /> Agregar talle</button>
+        <button type="button" onClick={addColumn} disabled={columns.length >= 6} className={buttonClass("ghost", "sm", "text-accion")}><Plus className="h-4 w-4" /> Agregar medida</button>
       </div>
       <CheckList name="categoryIds" label="Categorías que la usan" items={categories} initial={initial?.categoryIds} empty="Todavía no tenés categorías." />
-      <p className="-mt-3 text-[13px] text-tinta-2">Para un producto con medidas distintas, elegí su guía desde el producto.</p>
+      <p className="-mt-3 text-[13px] text-texto-2">Para un producto con medidas distintas, elegí su guía desde el producto.</p>
       <div><SubmitButton>Guardar guía</SubmitButton></div>
     </ActionForm>
   );

@@ -9,8 +9,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const tienda = (await searchParams).tienda?.trim().slice(0, 80) ?? "";
   return (
     <>
-      <h1 className="font-display text-[30px] leading-tight">Creá tu tienda</h1>
-      <p className="mt-1.5 text-tinta-2">{tienda ? <>Primero tu cuenta; después armamos <b className="text-tinta">{tienda}</b>.</> : "14 días gratis. Sin tarjeta. Sin comisiones."}</p>
+      <h1 className="font-display text-[40px] leading-none">Creá tu tienda</h1>
+      <p className="mt-1.5 text-texto-2">{tienda ? <>Primero tu cuenta; después armamos <b className="text-texto">{tienda}</b>.</> : "14 días gratis. Sin tarjeta. Sin comisiones."}</p>
       <ActionForm action={registerAction} className="mt-8 flex flex-col gap-4">
         {tienda ? <input type="hidden" name="tienda" value={tienda} /> : null}
         <Field label="Tu nombre" htmlFor="name">
@@ -26,9 +26,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           Continuar
         </SubmitButton>
       </ActionForm>
-      <p className="mt-6 border-t border-filete pt-5 text-center text-[15px] text-tinta-2">
+      <p className="mt-6 border-t border-borde pt-5 text-center text-[15px] text-texto-2">
         ¿Ya tenés cuenta?{" "}
-        <Link href="/login" className="font-semibold text-verde underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-accion underline underline-offset-4">
           Ingresá
         </Link>
       </p>

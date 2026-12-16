@@ -11,7 +11,7 @@ export function SectionSelect({ categoryId, value, sections }: { categoryId: str
         defaultValue={value ?? ""}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
         aria-label="Sección"
-        className="h-9 max-w-36 rounded-[4px] border border-filete bg-white px-2 text-[13px] font-semibold text-tinta-2 hover:border-filete-fuerte"
+        className="h-9 max-w-36 rounded-lg border border-borde bg-white px-2 text-[13px] font-semibold text-texto-2 hover:border-borde-fuerte"
       >
         <option value="">Sin sección</option>
         {sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 
-  /* Plano del pueblo — ver DESIGN.md */
-  --color-plano: #e7eae3; /* fondo del plano: calles */
-  --color-manzana: #d6dbd1; /* manzanas */
-  --color-papel: #fafbf8; /* superficies de trabajo */
-  --color-papel-2: #eef0eb; /* fondo del panel */
-  --color-tinta: #1d2a24; /* texto */
-  --color-tinta-2: #4e5b53; /* texto secundario (5:1 sobre manzana) */
-  --color-verde: #1f6b4a; /* el local: única acción */
-  --color-verde-osc: #17543a;
-  --color-zona: #dde8e0; /* zona de envío / tinte de selección */
-  --color-calle: #2b5a86; /* enlaces y referencias informativas */
-  --color-filete: #cbd2c7; /* filetes del plano */
-  --color-filete-fuerte: #7f8a82; /* bordes de campos (3:1) */
+  /* Vidriera (ver DESIGN.md): blanco neutro; el color lo ponen las tiendas */
+  --color-superficie: #ffffff;
+  --color-fondo: #f4f4f4;
+  --color-relleno: #e9e9e9;
+  --color-texto: #151515;
+  --color-texto-2: #5a5a5a; /* 6.2:1 sobre fondo */
+  --color-borde: #e4e4e4;
+  --color-borde-fuerte: #858585; /* bordes de campos, 3.6:1 */
+  --color-accion: #e4002b; /* rojo ArreShop; dentro de .panel pasa a negro */
+  --color-accion-fuerte: #b80023;
+  --color-accion-suave: #ffe8ec;
+  --color-enlace: #151515;
 
-  --color-ok: #2c6e2f;
-  --color-ok-soft: #e1ecdd;
-  --color-warn: #8f5300;
-  --color-warn-soft: #f5ead6;
+  --color-ok: #14713a;
+  --color-ok-soft: #dcf5e4;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #ffedc9;
   --color-bad: #b42318;
-  --color-bad-soft: #f8e4e1;
+  --color-bad-soft: #fde4e1;
 
   /* Tienda pública: neutros sin tinte, el color lo pone --brand de cada comercio */
   --color-t-ink: #1a1c1b;
@@ -32,18 +31,18 @@
   --color-t-line-strong: #8b908d; /* bordes de campos, 3.2:1 */
   --color-t-soft: #f4f4f2;
 
-  --radius-control: 4px;
-  --radius-card: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
   --shadow-card: none;
-  --shadow-lift: 0 14px 32px -14px rgb(29 42 36 / 0.4), 0 2px 6px rgb(29 42 36 / 0.08);
+  --shadow-lift: 0 14px 32px -14px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.08);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
-    color: var(--color-tinta);
-    background: var(--color-papel);
+    color: var(--color-texto);
+    background: var(--color-superficie);
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
@@ -52,11 +51,11 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--color-zona);
-    color: var(--color-tinta);
+    background: var(--color-accion-suave);
+    color: var(--color-texto);
   }
   :focus-visible {
-    outline: 2px solid var(--color-verde);
+    outline: 2px solid var(--color-accion);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -67,10 +66,10 @@
   select,
   textarea {
     font-size: 16px; /* evita zoom en iOS */
-    caret-color: var(--color-verde);
+    caret-color: var(--color-accion);
   }
   * {
-    scrollbar-color: var(--color-filete-fuerte) transparent;
+    scrollbar-color: var(--color-borde-fuerte) transparent;
     scrollbar-width: thin;
   }
   .tabular {
@@ -86,88 +85,34 @@
   }
 }
 
-/* Tipografía: Archivo con su eje de ancho */
+/* Títulos de la plataforma */
 .font-display {
   font-family: var(--font-display);
-  font-stretch: 88%;
-  font-variation-settings: "wdth" 88;
   font-weight: 850;
-  letter-spacing: -0.02em;
-}
-/* Rótulo de plano: nombres de calle, referencias, encabezados de tabla */
-.font-rotulo {
-  font-stretch: 75%;
-  font-variation-settings: "wdth" 75;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: -0.035em;
 }
 
-/* Superficie de plano: manzanas separadas por calles. Es el mapa, no una trama decorativa. */
-.plano-surface {
-  --cuadra: 118px;
-  --calle: 14px;
-  background-color: var(--color-plano);
-  background-image:
-    linear-gradient(90deg, var(--color-plano) 0 var(--calle), transparent var(--calle)),
-    linear-gradient(var(--color-plano) 0 var(--calle), transparent var(--calle)),
-    linear-gradient(var(--color-manzana), var(--color-manzana));
-  background-size: var(--cuadra) var(--cuadra);
+/* Panel: la acción es negra y el color es el de la tienda (--brand, puesto por el layout).
+   Así el rojo queda solo para errores. */
+.panel {
+  --color-accion: #151515;
+  --color-accion-fuerte: #383838;
+  --color-accion-suave: #ededed;
 }
 
-/* Recuadro de referencias: el panel con filete del plano */
-.recuadro {
-  background: var(--color-papel);
-  border: 1.5px solid var(--color-tinta);
-}
-
-/* Marcador: globo de texto con punta, como el rótulo de un local en el plano.
- */
-.marcador {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  background: var(--color-tinta);
-  color: var(--color-papel);
-  padding: 0.35em 0.7em;
-  font-weight: 700;
-  line-height: 1.15;
-}
-.marcador::after {
+/* Vidrio: dos reflejos inclinados sobre lo que está en la vidriera */
+.vidrio { position: relative; overflow: hidden; }
+.vidrio::after {
   content: "";
   position: absolute;
-  left: 0.9em;
-  bottom: -0.5em;
-  border: 0.5em solid transparent;
-  border-top-color: var(--color-tinta);
-  border-bottom: 0;
+  inset: 0 -60%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.3) 38% 44%, transparent 44% 46%, rgb(255 255 255 / 0.22) 46% 47.5%, transparent 47.5%);
+  transition: transform 900ms var(--ease-out-expo);
 }
-/* El momento propio: el marcador se planta (pedido pagado, tienda abierta). */
-@keyframes marcador-planta {
-  0% {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(1px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@media (hover: hover) and (pointer: fine) {
+  a:hover .vidrio::after { transform: translateX(22%); }
 }
-.marcador-planta {
-  animation: marcador-planta 520ms var(--ease-out-expo) 300ms both;
-}
-
-/* Zona de envío: área punteada que se dibuja */
-.zona {
-  background: rgb(31 107 74 / 0.12);
-  border: 1.5px dashed var(--color-verde);
-}
-
 
 /* Tiendas: variables por comercio */
 .store-theme {
@@ -187,7 +132,7 @@
 }
 /* Placeholders con contraste AA (antes heredaban un gris de 3:1) */
 ::placeholder {
-  color: var(--color-tinta-2);
+  color: var(--color-texto-2);
   opacity: 0.9;
 }
 .store-theme ::placeholder {
@@ -297,8 +242,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  background: var(--color-tinta);
-  color: var(--color-papel);
+  background: var(--color-texto);
+  color: var(--color-superficie);
   padding: 0.3em 0.65em;
   font: 700 13px/1.15 var(--font-sans);
   white-space: nowrap;
@@ -314,25 +259,25 @@
   top: 50%;
   translate: 0 -50%;
   border: 0.45em solid transparent;
-  border-right-color: var(--color-tinta);
+  border-right-color: var(--color-texto);
   border-left: 0;
   transition: border-color 160ms ease-out;
 }
-.mapa-marcador[data-kind="demo"] { background: var(--color-tinta-2); }
-.mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-tinta-2); }
-.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-verde); color: #fff; }
-.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
+.mapa-marcador[data-kind="demo"] { background: var(--color-texto-2); }
+.mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-texto-2); }
+.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-accion); color: #fff; }
+.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-accion); }
 .mapa-marcador[hidden] { display: none; }
 /* De noche el plano es oscuro: los rótulos se dan vuelta para que se lean. */
-[data-fase="noche"] .mapa-marcador { background: var(--color-papel); color: var(--color-tinta); }
-[data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-papel); }
+[data-fase="noche"] .mapa-marcador { background: var(--color-superficie); color: var(--color-texto); }
+[data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-superficie); }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"] { background: #C9D1D6; }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"]::before { border-right-color: #C9D1D6; }
-[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-verde); color: #fff; }
-[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-verde); }
+[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-accion); color: #fff; }
+[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-accion); }
 /* Vitrina: el local que muestra el recorrido. */
-.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-verde); color: #fff; }
-.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-verde); }
+.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-accion); color: #fff; }
+.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-accion); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 /* Celular, mapa completo: solo el rótulo del local que muestra el carrusel (si no, se pisan). */
 @media (max-width: 639px) {

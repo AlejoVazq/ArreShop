@@ -17,14 +17,14 @@ export function SavingsCalculator({ ourMonthly }: { ourMonthly: number }) {
   const theirs = commission + theirFee * 100;
   const diff = theirs - ourMonthly;
 
-  const num = "h-12 w-full rounded-[4px] border border-filete-fuerte bg-white px-3 text-[17px] font-semibold tabular outline-none focus:border-verde";
+  const num = "h-12 w-full rounded-lg border border-borde-fuerte bg-white px-3 text-[17px] font-semibold tabular outline-none focus:border-accion";
   return (
-    <div className="recuadro grid gap-0 md:grid-cols-[1fr_1fr]">
-      <div className="flex flex-col gap-4 border-b-[1.5px] border-tinta p-6 sm:p-8 md:border-b-0 md:border-r-[1.5px]">
+    <div className="grid overflow-hidden rounded-[14px] bg-superficie gap-0 md:grid-cols-[1fr_1fr]">
+      <div className="flex flex-col gap-4 p-6 sm:p-8">
         <label htmlFor={`${id}-s`} className="block">
           <span className="text-[15px] font-semibold">¿Cuánto vendés online por mes?</span>
           <span className="mt-2 flex items-center gap-2">
-            <span className="text-[17px] font-semibold text-tinta-2">$</span>
+            <span className="text-[17px] font-semibold text-texto-2">$</span>
             <input id={`${id}-s`} type="number" inputMode="numeric" min={0} step={10000} value={sales} onChange={(e) => setSales(Math.max(0, Number(e.target.value) || 0))} className={num} />
           </span>
         </label>
@@ -33,28 +33,28 @@ export function SavingsCalculator({ ourMonthly }: { ourMonthly: number }) {
             <span className="text-[14px] font-semibold">Comisión por venta de la otra plataforma</span>
             <span className="mt-2 flex items-center gap-2">
               <input id={`${id}-p`} type="number" inputMode="decimal" min={0} max={20} step={0.5} value={pct} onChange={(e) => setPct(Math.min(20, Math.max(0, Number(e.target.value) || 0)))} className={num} />
-              <span className="text-[17px] font-semibold text-tinta-2">%</span>
+              <span className="text-[17px] font-semibold text-texto-2">%</span>
             </span>
           </label>
           <label htmlFor={`${id}-f`} className="block">
             <span className="text-[14px] font-semibold">Su abono mensual (si tiene)</span>
             <span className="mt-2 flex items-center gap-2">
-              <span className="text-[17px] font-semibold text-tinta-2">$</span>
+              <span className="text-[17px] font-semibold text-texto-2">$</span>
               <input id={`${id}-f`} type="number" inputMode="numeric" min={0} step={1000} value={theirFee} onChange={(e) => setTheirFee(Math.max(0, Number(e.target.value) || 0))} className={num} />
             </span>
           </label>
         </div>
-        <p className="text-[13.5px] leading-relaxed text-tinta-2">
+        <p className="text-[13.5px] leading-relaxed text-texto-2">
           Lo que cobra Mercado Pago u otro medio de pago es igual en cualquier plataforma, así que no lo sumamos. Por transferencia no hay ningún cargo.
         </p>
       </div>
-      <dl className="tabular flex flex-col justify-center gap-3 p-6 text-[16px] sm:p-8" aria-live="polite">
-        <div className="flex justify-between gap-4"><dt className="text-tinta-2">Con comisión pagás por mes</dt><dd className="font-semibold">{formatARS(theirs)}</dd></div>
-        <div className="flex justify-between gap-4"><dt className="text-tinta-2">Con {BRAND.name} (plan más chico)</dt><dd className="font-semibold">{formatARS(ourMonthly)}</dd></div>
-        <div className="mt-2 border-t-[1.5px] border-tinta pt-4">
+      <dl className="tabular flex flex-col justify-center gap-3 bg-[#ffbe0b] p-6 text-texto text-[16px] sm:p-8" aria-live="polite">
+        <div className="flex justify-between gap-4"><dt className="text-texto">Con comisión pagás por mes</dt><dd className="font-semibold">{formatARS(theirs)}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-texto">Con {BRAND.name} (plan más chico)</dt><dd className="font-semibold">{formatARS(ourMonthly)}</dd></div>
+        <div className="mt-2 pt-4">
           <dt className="text-[15px] font-semibold">{diff >= 0 ? "Te ahorrás por mes" : "Con tus números, hoy te conviene la otra"}</dt>
-          <dd className={diff >= 0 ? "font-display text-[44px] leading-none text-verde" : "font-display text-[32px] leading-none"}>{formatARS(Math.abs(diff))}</dd>
-          {diff >= 0 ? <dd className="mt-1 text-[14px] text-tinta-2">{formatARS(diff * 12)} al año</dd> : <dd className="mt-1 text-[14px] text-tinta-2">Cuando vendas más, la cuenta se da vuelta: nuestro abono no sube con tus ventas.</dd>}
+          <dd className={diff >= 0 ? "font-display text-[52px] leading-none" : "font-display text-[32px] leading-none"}>{formatARS(Math.abs(diff))}</dd>
+          {diff >= 0 ? <dd className="mt-1 text-[14px]">{formatARS(diff * 12)} al año</dd> : <dd className="mt-1 text-[14px]">Cuando vendas más, la cuenta se da vuelta: nuestro abono no sube con tus ventas.</dd>}
         </div>
       </dl>
     </div>

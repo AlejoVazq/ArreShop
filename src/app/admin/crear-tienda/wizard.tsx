@@ -65,8 +65,8 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
       <ol className="mb-8 grid grid-cols-3 gap-2" aria-label="Pasos">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined}>
-            <span className={cn("block h-1.5", i <= step ? "bg-verde" : "bg-manzana")} />
-            <span className={cn("mt-2 block text-[13px]", i === step ? "font-bold text-tinta" : "text-tinta-2")}>
+            <span className={cn("block h-1.5", i <= step ? "bg-accion" : "bg-relleno")} />
+            <span className={cn("mt-2 block text-[13px]", i === step ? "font-bold text-texto" : "text-texto-2")}>
               <span className="tabular">{i + 1}.</span> {s}
             </span>
           </li>
@@ -85,15 +85,15 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
           <legend className="mb-3 text-[15px] font-semibold">¿Qué vende {name.trim() || "tu local"}?</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {verticals.map((v) => (
-              <label key={v.id} className={cn("flex min-h-14 cursor-pointer flex-col justify-center rounded-[4px] border px-3 py-2 text-[14.5px] font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-verde", category === v.id ? "border-verde bg-zona font-bold shadow-[inset_0_0_0_1px_var(--color-verde)]" : "border-filete bg-papel hover:border-filete-fuerte")}>
+              <label key={v.id} className={cn("flex min-h-14 cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 text-[14.5px] font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accion", category === v.id ? "border-accion bg-accion-suave font-bold shadow-[inset_0_0_0_1px_var(--color-accion)]" : "border-borde bg-superficie hover:border-borde-fuerte")}>
                 <input type="radio" name="vertical" value={v.id} checked={category === v.id} onChange={() => setCategory(v.id)} className="sr-only" />
                 {v.name}
-                <span className="text-[12.5px] font-normal text-tinta-2">{v.tagline}</span>
+                <span className="text-[12.5px] font-normal text-texto-2">{v.tagline}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="rounded-[4px] border border-filete bg-papel px-4 py-3">
+        <div className="rounded-lg border border-borde bg-superficie px-4 py-3">
           <Toggle name="samples" checked={samples} onChange={setSamples} label="Cargar productos de ejemplo de tu rubro" hint="Así ves cómo queda tu tienda desde el primer minuto. Los borrás cuando quieras." />
         </div>
       </div>
@@ -104,10 +104,10 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
             <legend className="mb-3 text-[15px] font-semibold">Color de tu marca</legend>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((c) => (
-                <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={color === c} className={cn("h-11 w-11 rounded-[4px] border border-black/10", color === c && "ring-2 ring-tinta ring-offset-2")} style={{ background: c }} />
+                <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={color === c} className={cn("h-11 w-11 rounded-lg border border-black/10", color === c && "ring-2 ring-texto ring-offset-2")} style={{ background: c }} />
               ))}
-              <label className="flex h-11 items-center gap-2 rounded-[4px] border border-filete-fuerte bg-papel pl-1.5 pr-3 text-[14px] font-semibold">
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-8 cursor-pointer rounded-[3px] border-0 bg-transparent p-0" />
+              <label className="flex h-11 items-center gap-2 rounded-lg border border-borde-fuerte bg-superficie pl-1.5 pr-3 text-[14px] font-semibold">
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-8 cursor-pointer rounded-md border-0 bg-transparent p-0" />
                 Otro
               </label>
             </div>
@@ -115,21 +115,21 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
           </fieldset>
           <div>
             <p className="mb-1.5 text-[15px] font-semibold">Logo (opcional)</p>
-            <label className="flex h-24 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] border-dashed border-filete-fuerte bg-papel-2 hover:border-verde">
+            <label className="flex h-24 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-dashed border-borde-fuerte bg-fondo hover:border-accion">
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logo} alt="" className="h-full w-full object-contain p-3" />
               ) : (
-                <span className="flex items-center gap-2 text-[14px] font-semibold text-tinta-2"><ImagePlus className="h-5 w-5" /> Subir logo</span>
+                <span className="flex items-center gap-2 text-[14px] font-semibold text-texto-2"><ImagePlus className="h-5 w-5" /> Subir logo</span>
               )}
               <input ref={logoInput} type="file" name="logo" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0] ?? null; logoFile.current = f; setLogo(f ? URL.createObjectURL(f) : null); }} />
             </label>
-            <p className="mt-1.5 text-[13px] text-tinta-2">PNG con fondo transparente queda mejor. Lo podés subir después.</p>
+            <p className="mt-1.5 text-[13px] text-texto-2">PNG con fondo transparente queda mejor. Lo podés subir después.</p>
           </div>
         </div>
         <div aria-hidden>
-          <p className="font-rotulo mb-2 text-[12px] text-tinta-2">Así se ve</p>
-          <div className="overflow-hidden rounded-[6px] border border-filete-fuerte bg-white text-t-ink">
+          <p className="mb-2 text-[12px] text-texto-2">Así se ve</p>
+          <div className="overflow-hidden rounded-xl border border-borde-fuerte bg-white text-t-ink">
             <div className="flex h-10 items-center border-b border-t-line px-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {logo ? <img src={logo} alt="" className="h-6 max-w-24 object-contain" /> : <span className="truncate text-[13px] font-bold">{name.trim() || "Tu tienda"}</span>}
@@ -139,14 +139,14 @@ export function CreateStoreWizard({ action, verticals, prefix, initialName = "" 
               <p className="mt-1 text-[11px] opacity-90">{verticals.find((v) => v.id === category)?.name ?? "Comprá online"}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 p-3">
-              {[0, 1].map((i) => <div key={i} className="aspect-square rounded-[4px] bg-black/[0.045]" />)}
-              <span className="col-span-2 flex h-8 items-center justify-center rounded-[4px] text-[12px] font-bold" style={{ background: color, color: fg }}>Agregar al carrito</span>
+              {[0, 1].map((i) => <div key={i} className="aspect-square rounded-lg bg-black/[0.045]" />)}
+              <span className="col-span-2 flex h-8 items-center justify-center rounded-lg text-[12px] font-bold" style={{ background: color, color: fg }}>Agregar al carrito</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 flex items-center justify-between gap-3 border-t border-filete pt-5">
+      <div className="mt-8 flex items-center justify-between gap-3 border-t border-borde pt-5">
         {step > 0 ? (
           <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="h-4 w-4" /> Atrás</Button>
         ) : <span />}

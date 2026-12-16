@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Foto del producto o, si no tiene, un cuadro neutro con las iniciales (sirve en la tienda y en el panel). */
-export function ProductThumb({ url, name, className, rounded = "rounded-[6px]" }: { url?: string | null; name: string; className?: string; rounded?: string }) {
+export function ProductThumb({ url, name, className, rounded = "rounded-xl" }: { url?: string | null; name: string; className?: string; rounded?: string }) {
   if (url)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={name} className={cn("aspect-[var(--foto,1/1)] w-full bg-black/[0.04] object-cover", rounded, className)} loading="lazy" />;
