@@ -66,7 +66,7 @@ export function Carousel({ label, slides, tabs, wide = false }: { label: string;
           <button type="button" className={arrow} onClick={() => go(1)} disabled={pos.end} aria-label="Siguientes"><ArrowRight className="h-4 w-4" /></button>
         </div>
       </div>
-      <div ref={track} onScroll={measure} className="sin-barra -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0">
+      <div ref={track} onScroll={measure} className="sin-barra -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:gap-5 sm:px-0">
         {shown.map((s) => (
           <div key={s.key} className={cn("carrusel-item shrink-0 snap-start", wide ? "w-[82%] sm:w-[48%] lg:w-[32%]" : "w-[46%] sm:w-[31%] lg:w-[23.2%]")}>
             {s.node}

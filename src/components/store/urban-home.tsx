@@ -29,6 +29,9 @@ export function UrbanHome({ store, benefits, latest, categories, offers, combos,
   visit: React.ReactNode;
 }) {
   const all = `/${store.slug}/productos`;
+  // De a 4 por fila, salvo que así quede una sola colgando (5, 9) o dos filas desparejas (6): ahí van de a 3.
+  const n = categories.length;
+  const tile = n % 4 === 1 || n === 6 ? "sm:basis-[30%]" : "sm:basis-[23%]";
   const slides = (list: Product[]) => list.map((p) => ({ key: p.id, tags: [], node: <ProductCard storeSlug={store.slug} p={p} transferPct={transferPct} /> }));
   return (
     <>
@@ -36,12 +39,12 @@ export function UrbanHome({ store, benefits, latest, categories, offers, combos,
 
       {benefits.length ? (
         <section className="border-b border-t-line" aria-label="Beneficios">
-          <ul className={cn(wrap, "grid gap-x-8 gap-y-3 py-5 sm:flex sm:flex-wrap sm:justify-between")}>
+          <ul className={cn(wrap, "grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]")}>
             {benefits.map((b) => (
               <li key={b.title} className="flex min-w-0 items-center gap-3">
                 <b.icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
                 <span className="min-w-0 text-[14.5px] leading-snug">
-                  <b>{b.title}</b> <span className="text-t-ink-2">{b.text}</span>
+                  <b className="sm:block">{b.title}</b> <span className="text-t-ink-2">{b.text}</span>
                 </span>
               </li>
             ))}
@@ -60,21 +63,22 @@ export function UrbanHome({ store, benefits, latest, categories, offers, combos,
 
       {categories.length > 1 ? (
         <section className="mt-14 sm:mt-20" aria-label="Categorías">
-          <div className="grid grid-cols-2 gap-px bg-white sm:grid-cols-3">
+          {/* En celular, de a 2 (la primera ocupa el ancho si son impares). En pantallas grandes la última fila se estira para no dejar huecos. */}
+          <div className="grid grid-cols-2 gap-px bg-white sm:flex sm:flex-wrap">
             {categories.map((c, i) => (
               <Link
                 key={c.id}
                 href={`${all}?cat=${c.slug}`}
-                className={cn("group relative block overflow-hidden bg-t-soft", categories.length % 2 && i === 0 && "col-span-2 sm:col-span-1")}
+                className={cn("group relative block h-[50vw] overflow-hidden bg-t-soft sm:h-[27vw] sm:max-h-[420px] sm:grow", tile, categories.length % 2 && i === 0 && "col-span-2 h-[72vw]")}
               >
                 {c.blur ? (
-                  <AdultBlur storeSlug={store.slug} className="aspect-square"><CatPhoto image={c.image} /></AdultBlur>
+                  <AdultBlur storeSlug={store.slug} className="aspect-auto h-full"><CatPhoto image={c.image} /></AdultBlur>
                 ) : (
                   <CatPhoto image={c.image} />
                 )}
-                <span className={cn("absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 sm:p-5", c.image && !c.blur ? "bg-gradient-to-t from-black/70 to-transparent pt-16 text-white" : "text-t-ink")}>
-                  <span className="titulo-urbano text-[19px] leading-none sm:text-[28px]">{c.name}</span>
-                  <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+                <span className="titulo-urbano absolute bottom-0 left-0 flex max-w-full items-center gap-2 bg-t-ink px-3 py-2.5 text-[16px] leading-none text-white sm:px-4 sm:py-3 sm:text-[20px]">
+                  {c.name}
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             ))}
@@ -112,11 +116,7 @@ export function UrbanHome({ store, benefits, latest, categories, offers, combos,
 }
 
 function CatPhoto({ image }: { image: string | null }) {
-  return image ? (
-    <ProductThumb url={image} name="" className="aspect-square transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
-  ) : (
-    <div className="aspect-square w-full bg-t-soft" />
-  );
+  return image ? <ProductThumb url={image} name="" className="aspect-auto h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : null;
 }
 
 /** Con foto: a todo el ancho, con la versión vertical en celular. Sin foto: fondo negro, título enorme y un círculo del color de la marca. */
