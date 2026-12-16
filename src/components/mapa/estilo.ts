@@ -1,9 +1,10 @@
-import type { FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type { StyleSpecification } from "maplibre-gl";
 import { colorCalle, MAYORES, PALETAS, type Paleta } from "./fases";
 
 /**
  * Estilo propio "Plano del pueblo" sobre OpenStreetMap (teselas vectoriales de OpenFreeMap, sin clave).
  * Plano chato a propósito: manzanas, calles con filete y huellas de edificios sin relieve. Lo único en 3D son los locales de ArreShop (ver mapa-3d.tsx).
+ * Sin trazos punteados ni patrones: MapLibre los reescala con el zoom y parecen caminar por la calle.
  */
 
 const ancho = (base: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 12, base * 0.25, 15, base, 18, base * 4.5] as unknown as number;
@@ -12,37 +13,6 @@ const anchoPorClase = (mayor: number, terciaria: number, menor: number) => {
   const por = (k: number) => ["match", ["get", "class"], MAYORES, mayor * k, ["tertiary"], terciaria * k, menor * k];
   return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
 };
-
-/** Mismo crecimiento con el zoom que las calles, para que lo que va en la vereda no se despegue. */
-const alBorde = (lado: 1 | -1) => {
-  const por = (k: number) => ["match", ["get", "class"], MAYORES, 7.5 * k * lado, ["tertiary"], 6 * k * lado, 5 * k * lado];
-  return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
-};
-const URBANAS = ["in", ["get", "class"], ["literal", ["minor", "tertiary", "secondary", "primary"]]] as unknown as FilterSpecification;
-
-/** Árboles de la vereda: una línea de puntos (trazo de largo 0 con punta redonda) corrida hacia el cordón. */
-const arboles = (id: string, lado: 1 | -1, color: string): LayerSpecification => ({
-  id,
-  type: "line",
-  source: "osm",
-  "source-layer": "transportation",
-  minzoom: 14.5,
-  filter: URBANAS,
-  layout: { "line-cap": "round" },
-  paint: { "line-color": color, "line-width": ancho(4.4), "line-offset": alBorde(lado), "line-dasharray": lado === 1 ? [0, 3.6] : [0, 4.7] },
-});
-
-/** Alumbrado público: se prende con el atardecer (la opacidad sale de la paleta). El halo y el foco comparten separación: 8 × 5 = 2,5 × 16. */
-const alumbrado = (id: string, grosor: number, separacion: number, color: string, opacidad: number): LayerSpecification => ({
-  id,
-  type: "line",
-  source: "osm",
-  "source-layer": "transportation",
-  minzoom: 14,
-  filter: URBANAS,
-  layout: { "line-cap": "round" },
-  paint: { "line-color": color, "line-opacity": opacidad, "line-width": ancho(grosor), "line-offset": alBorde(1), "line-dasharray": [0, separacion] },
-});
 
 /** Lugares públicos que ubican a cualquiera de Arrecifes. Comercios no: en el mapa solo están los de ArreShop. */
 const LUGARES = ["hospital", "fire_station", "police", "town_hall", "museum", "theatre", "castle", "attraction", "monument", "bus", "railway", "park", "place_of_worship", "motor", "stadium", "sports_centre", "campsite"];
@@ -98,7 +68,7 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       "source-layer": "transportation",
       minzoom: 14,
       filter: ["in", ["get", "class"], ["literal", ["path", "track"]]],
-      paint: { "line-color": C.filete, "line-width": ancho(1.6), "line-dasharray": [3, 1.5] },
+      paint: { "line-color": C.filete, "line-width": ancho(1.6) },
     },
     {
       id: "autodromo",
@@ -109,9 +79,6 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": C.tinta2, "line-width": ancho(6), "line-opacity": 0.6 },
     },
-    // Antes que las calles: así ninguna copa queda parada en el medio de una esquina.
-    arboles("arboles-izq", -1, C.arbol),
-    arboles("arboles-der", 1, C.arbol),
     {
       id: "calles-filete",
       type: "line",
@@ -143,16 +110,16 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       "source-layer": "transportation",
       minzoom: 15,
       filter: ["in", ["get", "class"], ["literal", MAYORES]],
-      paint: { "line-color": C.filete, "line-width": ancho(0.9), "line-dasharray": [5, 5] },
+      paint: { "line-color": C.filete, "line-width": ancho(0.7) },
     },
     {
-      id: "tren-durmientes",
+      id: "tren-terraplen",
       type: "line",
       source: "osm",
       "source-layer": "transportation",
       minzoom: 14.5,
       filter: ["==", ["get", "class"], "rail"],
-      paint: { "line-color": C.tinta2, "line-width": ancho(4), "line-dasharray": [0.25, 1], "line-opacity": 0.5 },
+      paint: { "line-color": C.tinta2, "line-width": ancho(4), "line-opacity": 0.25 },
     },
     {
       id: "tren",
@@ -163,8 +130,6 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       paint: { "line-color": C.tinta2, "line-width": 1.2 },
     },
     { id: "edificios-base", type: "fill", source: "osm", "source-layer": "building", minzoom: 14, paint: { "fill-color": C.edificio, "fill-outline-color": C.filete } },
-    alumbrado("alumbrado-halo", 8, 5, C.faro, C.luces * 0.22),
-    alumbrado("alumbrado", 2.5, 16, C.faro, C.luces),
     {
       id: "nombres-calle",
       type: "symbol",

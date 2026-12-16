@@ -11,7 +11,7 @@ import { contrastText } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { estiloPlano, type Teselas } from "./estilo";
 import { faseDe, paletaDe, pinturaDe, type Fase, type Paleta } from "./fases";
-import { autos, bordeTablero, metrosAPixeles, mosaicoArboles, nubes, paradaDelRecorrido, rutasDesde, sombras, type Ruta } from "./ambiente";
+import { autos, bordeTablero, metrosAPixeles, crearPlantacion, nubes, paradaDelRecorrido, puntos, rutasDesde, sombras, type Ruta } from "./ambiente";
 import { linkDelLocal } from "@/lib/mapa-link";
 import { piezasDelMapa } from "./modelos";
 
@@ -36,6 +36,11 @@ function aplicarPaleta(m: MLMap, p: Paleta) {
     ["faros", "circle-color", p.faro],
     ["faros", "circle-opacity", p.luces],
     ["nubes", "circle-opacity", p.nubes],
+    ["arboles", "circle-color", p.arbol],
+    ["alumbrado-halo", "circle-color", p.faro],
+    ["alumbrado-halo", "circle-opacity", p.luces * 0.4],
+    ["alumbrado", "circle-color", p.faro],
+    ["alumbrado", "circle-opacity", p.luces],
   ];
   for (const [capa, prop, valor] of [...pinturaDe(p), ...extra]) if (m.getLayer(capa)) m.setPaintProperty(capa, prop as Parameters<MLMap["setPaintProperty"]>[1], valor as Parameters<MLMap["setPaintProperty"]>[2]);
   m.setLight({ anchor: "viewport", color: p.luz.color, intensity: p.luz.intensidad });
@@ -201,6 +206,7 @@ export function Mapa3D({
     io.observe(box.current);
     let espera = 0;
     let reloj60 = 0;
+    let porPlantar = 0;
     let ponerEnHora = () => undefined as void;
     const alVerse = () => {
       if (!document.hidden) ponerEnHora();
@@ -208,24 +214,47 @@ export function Mapa3D({
     document.addEventListener("visibilitychange", alVerse);
 
     m.on("load", () => {
-      m.addImage("arboles", mosaicoArboles(), { pixelRatio: 2 });
-      m.addLayer(
-        {
-          id: "arboleda",
-          type: "fill",
-          source: "osm",
-          "source-layer": "landcover",
-          minzoom: 14,
-          filter: ["any", ["==", ["get", "class"], "wood"], ["==", ["get", "subclass"], "park"]],
-          paint: { "fill-pattern": "arboles" },
-        },
-        "agua",
-      );
       m.addSource("modelos", { type: "geojson", data: piezasDelMapa(locales) });
       const lat = CENTRO[1];
       // Borde del tablero: arriba de calles y edificios, debajo de los nombres.
       m.addSource("borde", { type: "geojson", data: bordeTablero(CENTRO) });
       m.addLayer({ id: "borde", type: "fill", source: "borde", paint: { "fill-color": paleta0.manzana, "fill-opacity": ["get", "opacidad"] } }, "nombres-calle");
+      // Árboles (debajo de las calles) y alumbrado: puntos fijos en el terreno, a medida que llegan las teselas.
+      const plantacion = crearPlantacion({ centro: CENTRO, radio: 2600 });
+      m.addSource("arboles", { type: "geojson", data: puntos([]) });
+      m.addLayer(
+        { id: "arboles", type: "circle", source: "arboles", minzoom: 14.5, paint: { "circle-color": paleta0.arbol, "circle-radius": metrosAPixeles(4, lat), "circle-pitch-alignment": "map" } },
+        "calles-filete",
+      );
+      m.addSource("alumbrado", { type: "geojson", data: puntos([]) });
+      m.addLayer(
+        {
+          id: "alumbrado-halo",
+          type: "circle",
+          source: "alumbrado",
+          minzoom: 14,
+          paint: { "circle-color": paleta0.faro, "circle-radius": metrosAPixeles(15, lat), "circle-blur": 1, "circle-opacity": paleta0.luces * 0.4, "circle-pitch-alignment": "map" },
+        },
+        "borde",
+      );
+      m.addLayer(
+        { id: "alumbrado", type: "circle", source: "alumbrado", minzoom: 14, paint: { "circle-color": paleta0.faro, "circle-radius": metrosAPixeles(1.8, lat), "circle-opacity": paleta0.luces, "circle-pitch-alignment": "map" } },
+        "borde",
+      );
+      const plantar = () => {
+        if (m.getZoom() < 14) return; // más lejos las teselas traen las calles simplificadas
+        const calles = m.querySourceFeatures("osm", { sourceLayer: "transportation", filter: ["in", ["get", "class"], ["literal", ["minor", "tertiary", "secondary", "primary"]]] });
+        const verdes = m.querySourceFeatures("osm", { sourceLayer: "landcover", filter: ["any", ["==", ["get", "class"], "wood"], ["==", ["get", "subclass"], "park"]] });
+        if (!plantacion.sumar(calles as GeoJSON.Feature[], verdes as GeoJSON.Feature[])) return;
+        (m.getSource("arboles") as maplibregl.GeoJSONSource).setData(puntos(plantacion.arboles));
+        (m.getSource("alumbrado") as maplibregl.GeoJSONSource).setData(puntos(plantacion.luces));
+      };
+      plantar();
+      m.on("sourcedata", (e) => {
+        if (e.sourceId !== "osm" || !e.tile) return;
+        window.clearTimeout(porPlantar);
+        porPlantar = window.setTimeout(plantar, 250);
+      });
       m.addSource("sombras", { type: "geojson", data: sombras(locales) });
       m.addLayer({
         id: "resplandor",
@@ -415,6 +444,7 @@ export function Mapa3D({
       io.disconnect();
       window.clearTimeout(espera);
       window.clearInterval(reloj60);
+      window.clearTimeout(porPlantar);
       document.removeEventListener("visibilitychange", alVerse);
       mk.clear();
       m.remove();

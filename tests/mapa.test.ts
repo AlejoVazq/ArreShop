@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { contraste, faseDe, momentoDe, PALETAS, paletaDe, pinturaDe, solDe } from "@/components/mapa/fases";
 import { estiloPlano } from "@/components/mapa/estilo";
-import { autos, bordeTablero, mosaicoArboles, nubes, paradaDelRecorrido, puntoEn, rutasDesde } from "@/components/mapa/ambiente";
+import { autos, bordeTablero, crearPlantacion, nubes, paradaDelRecorrido, puntoEn, rutasDesde } from "@/components/mapa/ambiente";
 import { linkDelLocal } from "@/lib/mapa-link";
 
 const M = 111320; // metros por grado de latitud
@@ -54,13 +54,51 @@ describe("el ciclo sigue al sol de cada estación", () => {
   });
 });
 
-describe("mosaicoArboles", () => {
-  it("tiene copas y claros", () => {
-    const { data, width, height } = mosaicoArboles();
-    expect(data).toHaveLength(width * height * 4);
-    const alfas = data.filter((_, i) => i % 4 === 3);
-    expect(alfas.some((a) => a === 0)).toBe(true);
-    expect(alfas.some((a) => a === 70)).toBe(true);
+describe("árboles y alumbrado", () => {
+  const centro: [number, number] = [-60.1, LAT];
+  const punto = (x: number, y: number) => [centro[0] + x / mLng, LAT + y / M];
+  const calle = (a: number[], b: number[]): GeoJSON.Feature => ({ type: "Feature", properties: { class: "minor" }, geometry: { type: "LineString", coordinates: [punto(a[0], a[1]), punto(b[0], b[1])] } });
+  const este = calle([-300, 0], [300, 0]);
+  const norte = calle([0, -300], [0, 300]);
+  const metros = ([lng, lat]: number[]) => ({ x: (lng - centro[0]) * mLng, y: (lat - LAT) * M });
+
+  it("cuando llegan más teselas, lo que ya estaba no se mueve", () => {
+    const p = crearPlantacion({ centro, radio: 1000 });
+    expect(p.sumar([este], [])).toBe(true);
+    const antes = { luces: [...p.luces], arboles: [...p.arboles] };
+    p.sumar([calle([-260, 0], [420, 0]), norte], []);
+    expect(p.luces.slice(0, antes.luces.length)).toEqual(antes.luces);
+    expect(p.arboles.slice(0, antes.arboles.length)).toEqual(antes.arboles);
+    expect(p.luces.length).toBeGreaterThan(antes.luces.length);
+  });
+  it("la misma calle dos veces no duplica nada", () => {
+    const p = crearPlantacion({ centro, radio: 1000 });
+    p.sumar([este], []);
+    expect(p.sumar([este], [])).toBe(false);
+  });
+  it("nada queda sobre el asfalto, tampoco en la esquina", () => {
+    const p = crearPlantacion({ centro, radio: 1000 });
+    p.sumar([este, norte], []);
+    for (const c of [...p.luces, ...p.arboles]) {
+      const { x, y } = metros(c);
+      expect(Math.min(Math.abs(x), Math.abs(y))).toBeGreaterThan(5);
+    }
+  });
+  it("los árboles de una plaza caen adentro", () => {
+    const p = crearPlantacion({ centro, radio: 1000 });
+    const plaza: GeoJSON.Feature = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[punto(0, 0), punto(100, 0), punto(100, 100), punto(0, 100), punto(0, 0)]] } };
+    p.sumar([], [plaza]);
+    expect(p.arboles.length).toBeGreaterThan(15);
+    for (const c of p.arboles) {
+      const { x, y } = metros(c);
+      expect(x > -0.1 && x < 100.1 && y > -0.1 && y < 100.1).toBe(true);
+    }
+  });
+  it("ninguna capa del estilo usa punteados ni patrones (se corren con el zoom)", () => {
+    for (const l of estiloPlano(null).layers) {
+      const claves = Object.keys((l as { paint?: object }).paint ?? {});
+      expect(claves.some((k) => k.endsWith("dasharray") || k.endsWith("pattern")), l.id).toBe(false);
+    }
   });
 });
 

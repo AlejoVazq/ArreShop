@@ -1,4 +1,5 @@
 import type { LocalMapa } from "@/lib/mapa";
+import { MAYORES } from "./fases";
 import { modeloDe, type Modelo } from "./modelos";
 
 /**
@@ -158,27 +159,135 @@ export function bordeTablero(centro: LngLat): GeoJSON.FeatureCollection {
   };
 }
 
-/**
- * Copas vistas desde arriba para plazas y montes: un mosaico transparente que se repite (fill-pattern).
- * Es un oscurecido suave, así sirve para las cuatro paletas sin regenerarlo.
- */
-export function mosaicoArboles(lado = 64): { width: number; height: number; data: Uint8Array } {
-  const data = new Uint8Array(lado * lado * 4);
-  const copas = [[12, 14, 8], [40, 8, 6], [54, 32, 8], [28, 36, 9], [8, 50, 6], [46, 54, 7]].map((c) => c.map((v) => (v * lado) / 64));
-  for (let y = 0; y < lado; y++) {
-    for (let x = 0; x < lado; x++) {
-      let alfa = 0;
-      for (const [cx, cy, r] of copas) {
-        // Distancia con vuelta: el mosaico empalma sin costuras.
-        const dx = Math.min(Math.abs(x - cx), lado - Math.abs(x - cx));
-        const dy = Math.min(Math.abs(y - cy), lado - Math.abs(y - cy));
-        alfa = Math.max(alfa, Math.min(1, Math.max(0, r - Math.hypot(dx, dy) + 0.5)));
-      }
-      data.set([30, 62, 40, Math.round(alfa * 70)], (y * lado + x) * 4);
-    }
-  }
-  return { width: lado, height: lado, data };
+/** Distancia del centro de la calle a la vereda, en metros (las calles van exageradas, como todo el plano). */
+const aLaVereda = (clase: unknown) => (MAYORES.includes(clase as string) ? 12.5 : clase === "tertiary" ? 10 : 8);
+
+/** Puntos en una grilla, para preguntar rápido si hay alguno cerca. */
+function grilla(celda: number) {
+  const celdas = new Map<string, { x: number; y: number; r: number }[]>();
+  return {
+    poner(x: number, y: number, r: number) {
+      const k = `${Math.floor(x / celda)},${Math.floor(y / celda)}`;
+      const c = celdas.get(k);
+      if (c) c.push({ x, y, r });
+      else celdas.set(k, [{ x, y, r }]);
+    },
+    /** ¿Hay un punto a menos de su propio radio r? (r no puede pasar el tamaño de la celda) */
+    ocupado(x: number, y: number) {
+      const cx = Math.floor(x / celda);
+      const cy = Math.floor(y / celda);
+      for (let i = cx - 1; i <= cx + 1; i++)
+        for (let j = cy - 1; j <= cy + 1; j++)
+          for (const p of celdas.get(`${i},${j}`) ?? []) if (Math.hypot(p.x - x, p.y - y) < p.r) return true;
+      return false;
+    },
+  };
 }
+
+type Anillo = { x: number; y: number }[];
+/** Par-impar sobre todos los anillos: los huecos quedan afuera solos. */
+function adentro(x: number, y: number, anillos: Anillo[]): boolean {
+  let si = false;
+  for (const r of anillos)
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+      if (r[i].y > y !== r[j].y > y && x < ((r[j].x - r[i].x) * (y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) si = !si;
+  return si;
+}
+
+const ENTRE_LUCES = 50;
+const ENTRE_ARBOLES = 24;
+const GRILLA_PLAZA = 17;
+
+/**
+ * Árboles y alumbrado con posición fija en el terreno. Las teselas llegan de a poco (y repiten calles en los bordes):
+ * `sumar` solo agrega lo que falta y nunca mueve lo que ya está, así al acercar o alejar nada se corre.
+ */
+export function crearPlantacion(zona: Zona) {
+  const arboles: LngLat[] = [];
+  const luces: LngLat[] = [];
+  const gArboles = grilla(16);
+  const gLuces = grilla(32);
+  const gCalles = grilla(13);
+  const aMetros = (c: number[]) => delta(zona.centro, [c[0], c[1]]);
+  const enZona = (x: number, y: number) => Math.hypot(x, y) <= zona.radio;
+  /** Un punto de la calle cada 6 m, para no plantar nada sobre el asfalto de una transversal. */
+  const asfalto = new Set<string>();
+
+  const plantar = (lista: LngLat[], g: ReturnType<typeof grilla>, x: number, y: number, aire: number) => {
+    if (!enZona(x, y) || gCalles.ocupado(x, y) || g.ocupado(x, y)) return;
+    g.poner(x, y, aire);
+    const m = M_LAT * Math.cos((zona.centro[1] * Math.PI) / 180);
+    lista.push([zona.centro[0] + x / m, zona.centro[1] + y / M_LAT]);
+  };
+  /** Camina la línea y avisa cada `paso` metros, con la dirección del tramo. */
+  const caminar = (linea: Anillo, paso: number, en: (x: number, y: number, ux: number, uy: number, n: number) => void) => {
+    let falta = paso / 2;
+    let n = 0;
+    for (let i = 1; i < linea.length; i++) {
+      const a = linea[i - 1];
+      const b = linea[i];
+      const largo = Math.hypot(b.x - a.x, b.y - a.y);
+      if (!largo) continue;
+      const ux = (b.x - a.x) / largo;
+      const uy = (b.y - a.y) / largo;
+      let d = falta;
+      for (; d <= largo; d += paso) en(a.x + ux * d, a.y + uy * d, ux, uy, n++);
+      falta = d - largo;
+    }
+  };
+
+  return {
+    arboles,
+    luces,
+    /** Devuelve true si agregó algo. */
+    sumar(calles: GeoJSON.Feature[], verdes: GeoJSON.Feature[]): boolean {
+      const antes = arboles.length + luces.length;
+      const lineas = calles.flatMap((f) => {
+        const g = f.geometry;
+        const partes = g?.type === "LineString" ? [g.coordinates] : g?.type === "MultiLineString" ? g.coordinates : [];
+        return partes.map((p) => ({ linea: p.map(aMetros), vereda: aLaVereda(f.properties?.class) }));
+      });
+      for (const { linea, vereda } of lineas)
+        caminar(linea, 6, (x, y) => {
+          const k = `${Math.round(x / 2)},${Math.round(y / 2)}`;
+          if (asfalto.has(k) || !enZona(x, y)) return;
+          asfalto.add(k);
+          gCalles.poner(x, y, vereda * 0.8);
+        });
+      for (const { linea, vereda } of lineas) {
+        caminar(linea, ENTRE_LUCES, (x, y, ux, uy, n) => {
+          const l = n % 2 ? vereda : -vereda;
+          plantar(luces, gLuces, x - uy * l, y + ux * l, 31);
+        });
+        caminar(linea, ENTRE_ARBOLES, (x, y, ux, uy, n) => {
+          const l = n % 2 ? -vereda : vereda;
+          plantar(arboles, gArboles, x - uy * l, y + ux * l, 13);
+        });
+      }
+      // Plazas y montes: una grilla fija con un corrimiento propio de cada casillero, para que no parezca una huerta.
+      for (const f of verdes) {
+        const g = f.geometry;
+        const poligonos = g?.type === "Polygon" ? [g.coordinates] : g?.type === "MultiPolygon" ? g.coordinates : [];
+        for (const p of poligonos) {
+          const anillos = p.map((r) => r.map(aMetros));
+          const xs = anillos[0].map((c) => c.x);
+          const ys = anillos[0].map((c) => c.y);
+          const lim = (v: number) => Math.max(-zona.radio, Math.min(zona.radio, v));
+          for (let i = Math.floor(lim(Math.min(...xs)) / GRILLA_PLAZA); i <= lim(Math.max(...xs)) / GRILLA_PLAZA; i++)
+            for (let j = Math.floor(lim(Math.min(...ys)) / GRILLA_PLAZA); j <= lim(Math.max(...ys)) / GRILLA_PLAZA; j++) {
+              const azar = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
+              const x = (i + 0.25 + azar * 0.5) * GRILLA_PLAZA;
+              const y = (j + 0.25 + ((azar * 7) % 1) * 0.5) * GRILLA_PLAZA;
+              if (adentro(x, y, anillos)) plantar(arboles, gArboles, x, y, 8);
+            }
+        }
+      }
+      return arboles.length + luces.length > antes;
+    },
+  };
+}
+
+export const puntos = (coordinates: LngLat[]): GeoJSON.Feature => ({ type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates } });
 
 /** circle-radius en metros reales: píxeles por metro a cada zoom (teselas de 512). */
 export function metrosAPixeles(metros: unknown, lat: number): number {

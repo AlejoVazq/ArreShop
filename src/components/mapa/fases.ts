@@ -17,7 +17,7 @@ export type Paleta = {
   /** Borde del río y de las lagunas. */
   orilla: string;
   edificio: string;
-  /** Copas de los árboles de la vereda. */
+  /** Copas de los árboles. */
   arbol: string;
   luz: { color: string; intensidad: number };
   /** Opacidad del brillo de color bajo cada local afiliado (0 = sin brillo). */
@@ -180,14 +180,8 @@ export function pinturaDe(p: Paleta): [capa: string, propiedad: string, valor: u
     ["canchas", "line-color", p.calle],
     ["caminos", "line-color", p.filete],
     ["autodromo", "line-color", p.tinta2],
-    ["arboles-izq", "line-color", p.arbol],
-    ["arboles-der", "line-color", p.arbol],
     ["eje-avenidas", "line-color", p.filete],
-    ["tren-durmientes", "line-color", p.tinta2],
-    ["alumbrado-halo", "line-color", p.faro],
-    ["alumbrado-halo", "line-opacity", p.luces * 0.22],
-    ["alumbrado", "line-color", p.faro],
-    ["alumbrado", "line-opacity", p.luces],
+    ["tren-terraplen", "line-color", p.tinta2],
     ["nombres-agua", "text-color", p.tinta2],
     ["nombres-agua", "text-halo-color", p.calle],
     ["lugares", "text-color", p.tinta],
