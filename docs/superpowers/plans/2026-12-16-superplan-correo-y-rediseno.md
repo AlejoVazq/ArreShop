@@ -4,7 +4,7 @@
 
 **Objetivo:** que un comercio cotice, despache y siga envíos de Correo Argentino desde ArreShop, y que la plataforma deje de parecer papel y plantilla.
 
-**Estado:** esperando dos cosas del dueño: elegir la dirección visual (parte B) y pedir las credenciales al correo (parte A).
+**Estado:** en marcha. Dirección visual elegida el 16/12/2026: **Vidriera**. Credenciales de MiCorreo: solicitud en curso por el dueño.
 
 **Reemplaza:** las tareas 4 y 5 de `2026-12-10-p4-operacion-pedidos.md` y la dirección "Plano del pueblo" de `DESIGN.md`.
 
@@ -43,11 +43,24 @@ Prueba: `https://apitest.correoargentino.com.ar/micorreo/v1`. Producción: `http
 4. El envío se carga con un botón en el pedido, no solo: antes se confirman peso y medidas.
 5. Si la cotización falla o tarda más de 4 segundos, se usa la tarifa fija que ya existe. Sin tarifa fija, no se ofrece correo y se explica.
 
+## Qué se averiguó en internet (16/12/2026)
+Fuentes: preguntas frecuentes de MiCorreo, ayuda de Tiendanube y código público del plugin del correo para WooCommerce.
+
+- **Después de importar:** el comercio paga en la web de MiCorreo y genera el rótulo en "Mis Envíos > Pagados". El número de seguimiento nace **después del pago**. Lo importado y no despachado se cancela a los 30 días.
+- **Armado del paquete** (así lo hace el plugin): se suman los pesos; el alto es la suma del lado menor de cada unidad; largo y ancho son el máximo de los otros dos lados.
+- **Código postal:** solo los 4 números.
+- **Mínimos:** 10 g y 1 cm por lado. Máximos: 50 kg, 200 cm por lado, 300 cm sumados.
+- **Cortes:** hay reportes de respuestas vacías en `/token` y `/rates` durante minutos. El plugin guarda cotizaciones 6 h y sucursales 12 h.
+- **Plazos para el comprador:** en sucursal lo guardan 5 días hábiles.
+- **Seguro:** según Tiendanube, por ahora no ofrece. No prometerlo.
+- **Seguimiento público:** el plugin arma el enlace `https://www.correoargentino.com.ar/formularios/e-commerce?id=` con el número de **pedido**, no el de seguimiento. Probar cuál funciona antes de mostrárselo al comprador.
+- El plugin trae credenciales escritas en su código. **No se usan:** son del correo. ArreShop pide las propias.
+
 ## Qué falta confirmar con el correo
-- [ ] Si una plataforma puede usar una credencial para muchos comercios.
-- [ ] Si el precio incluye IVA y coincide con lo que paga el comercio.
-- [ ] Si después de importar hay que pagar e imprimir en MiCorreo. La API no tiene pago ni etiqueta, así que se asume que sí.
-- [ ] Con qué identificador se consulta el seguimiento de un envío importado.
+- [ ] Si una plataforma puede usar una credencial para muchos comercios. Indicio a favor: el plugin separa la credencial de la API del `customerId` de cada tienda, y un usuario reporta que comparten la misma. Sin confirmación oficial.
+- [ ] Si el precio de `/rates` incluye IVA. Ninguna fuente lo dice.
+- [ ] Con qué identificador se consulta `/shipping/tracking`. Ninguna fuente lo dice.
+- [ ] Cuánto tardan en dar las credenciales: hay un reporte de más de una semana sin respuesta (para PAQ.AR).
 
 ## Entrega A1 · Base de envíos (no necesita credenciales)
 
@@ -55,7 +68,7 @@ Prueba: `https://apitest.correoargentino.com.ar/micorreo/v1`. Producción: `http
 - `Product`: `weightGrams`, `heightCm`, `widthCm`, `lengthCm` (todos opcionales). `Store`: `originPostalCode`, `defaultWeightGrams` (500) y medidas por defecto (10×20×30).
 - `Order`: `shippingStreet`, `shippingNumber`, `shippingFloor`, `shippingApartment`, `shippingProvince`, `shippingPostalCode`, `shippingAgencyCode`, `shippingAgencyName`. `shippingAddress` sigue guardando el texto completo.
 - Crear `src/lib/domain/provinces.ts` (24 códigos del manual) y `src/lib/domain/parcel.ts`: `parcelsFor(lines, defaults): Parcel[]` y `parcelProblem(parcels): string | null`.
-- [ ] Tests: producto sin peso usa el de la tienda; un combo suma sus componentes; más de 50 kg o 300 cm sumados da un motivo en voseo; "B2740" y "2740" son el mismo código postal.
+- [ ] Tests: producto sin peso usa el de la tienda; un combo suma sus componentes; dos remeras de 30×20×3 dan 30×20×6; más de 50 kg o 300 cm sumados da un motivo en voseo; "B2740" y "2740" son el mismo código postal.
 
 ### A1.2 Envíos y seguimiento manual
 - Modelo `Shipment`: `orderId` único, `carrier`, `status` (`DRAFT|IMPORTED|IN_TRANSIT|DELIVERED|FAILED`), `service`, `trackingCode`, `cost`, `error`, `events Json`, `lastCheckedAt`.
@@ -76,7 +89,7 @@ Prueba: `https://apitest.correoargentino.com.ar/micorreo/v1`. Producción: `http
 ### A2.3 Elegir envío al comprar
 - El comprador escribe el código postal y ve "A domicilio" y "A sucursal" con precio y demora. Para sucursal elige de una lista de las que aceptan retiro, ordenada por localidad.
 - Calculadora de envío en la ficha y en el carrito.
-- Las cotizaciones se guardan hasta su `validTo`. Al confirmar, el servidor usa su propia cotización, nunca el precio del navegador; si cambió, avisa y vuelve a mostrar el total.
+- Las cotizaciones se guardan hasta su `validTo`, con 6 horas como máximo; las sucursales, 12 horas. Al confirmar, el servidor usa su propia cotización, nunca el precio del navegador; si cambió, avisa y vuelve a mostrar el total.
 - [ ] Tests: cotización vencida se vuelve a pedir; precio alterado en el navegador se rechaza; envío gratis deja $ 0 al comprador y conserva el costo real para el comercio; caída del correo usa la tarifa fija.
 
 ## Entrega A3 · Despachar y seguir
@@ -102,7 +115,7 @@ Prueba: `https://apitest.correoargentino.com.ar/micorreo/v1`. Producción: `http
 4. **El panel da el mismo peso a 18 secciones.** Todas son la misma caja blanca con borde.
 5. **Las tiendas sin fotos muestran iniciales** ("GC", "AD") y una portada con manchas difusas.
 
-## Direcciones (imágenes en `docs/design/direcciones-2026-12/`)
+## Direcciones: elegida Vidriera (imágenes en `docs/design/direcciones-2026-12/`)
 | | Idea | A favor | Riesgo |
 |---|---|---|---|
 | **Vidriera** (recomendada) | Las tiendas y sus fotos son la marca. El panel toma el color de cada comercio. | Lo más lejos del papel; mejora sola con cada cliente nuevo | Depende de tener buenas fotos |
