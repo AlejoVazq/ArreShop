@@ -10,8 +10,8 @@ import type { LocalMapa } from "@/lib/mapa";
 import { contrastText } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { estiloPlano, type Teselas } from "./estilo";
-import { faseDe, PALETAS, pinturaDe, type Fase, type Paleta } from "./fases";
-import { autos, bordeTablero, metrosAPixeles, nubes, paradaDelRecorrido, rutasDesde, sombras, type Ruta } from "./ambiente";
+import { faseDe, paletaDe, pinturaDe, type Fase, type Paleta } from "./fases";
+import { autos, bordeTablero, metrosAPixeles, mosaicoArboles, nubes, paradaDelRecorrido, rutasDesde, sombras, type Ruta } from "./ambiente";
 import { linkDelLocal } from "@/lib/mapa-link";
 import { piezasDelMapa } from "./modelos";
 
@@ -26,7 +26,6 @@ const ENTRADA_MS = 1500; // vuelo de cámara al tocar un local
 
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Factor de alto por pieza: sube con expo-out escalonado por local, y el resaltado la estira un 15%. */
 /** Todo lo que cambia con la fase: el estilo base, el ambiente y la luz. */
 function aplicarPaleta(m: MLMap, p: Paleta) {
   const extra: [string, string, unknown][] = [
@@ -34,9 +33,9 @@ function aplicarPaleta(m: MLMap, p: Paleta) {
     ["sombra", "circle-opacity", p.sombra],
     ["resplandor", "circle-opacity", p.resplandor],
     ["autos", "line-color", p.auto],
-    ["faros", "circle-color", p.faro ?? p.auto],
-    ["faros", "circle-opacity", p.faro ? 1 : 0],
-    ["nubes", "circle-opacity", p.nubes ? 0.07 : 0],
+    ["faros", "circle-color", p.faro],
+    ["faros", "circle-opacity", p.luces],
+    ["nubes", "circle-opacity", p.nubes],
   ];
   for (const [capa, prop, valor] of [...pinturaDe(p), ...extra]) if (m.getLayer(capa)) m.setPaintProperty(capa, prop as Parameters<MLMap["setPaintProperty"]>[1], valor as Parameters<MLMap["setPaintProperty"]>[2]);
   m.setLight({ anchor: "viewport", color: p.luz.color, intensity: p.luz.intensidad });
@@ -46,6 +45,7 @@ const RECORRIDO_VUELO_MS = 2600;
 const RECORRIDO_PAUSA_MS = 3500;
 const LINEAS_PRINCIPALES = ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]] as FilterSpecification;
 
+/** Factor de alto por pieza: sube con expo-out escalonado por local, y el resaltado la estira un 15%. */
 function factor(t: number, resaltado: string | null): ExpressionSpecification {
   const p: ExpressionSpecification = ["min", 1, ["max", 0, ["/", ["-", t, ["*", ["get", "orden"], ESCALON_S]], SUBIDA_S]]];
   const sube: ExpressionSpecification = ["-", 1, ["^", 2, ["*", -10, p]]];
@@ -62,7 +62,7 @@ export function Mapa3D({
   locales: LocalMapa[];
   modo?: "completo" | "vitrina";
   teselas?: Teselas;
-  /** ?hora=amanecer|dia|atardecer|noche fuerza una fase (para probar). */
+  /** ?hora=amanecer|dia|atardecer|noche o ?hora=19:45 fuerza el momento (para probar). */
   hora?: string | null;
   /** ?local=<id>: el mapa abre encuadrado en ese local. */
   inicial?: string | null;
@@ -117,7 +117,7 @@ export function Mapa3D({
     let raf = 0;
     if (!box.current) return;
     const quieto = reduceMotion();
-    const paleta0 = PALETAS[faseDe(new Date(), hora)];
+    const paleta0 = paletaDe(new Date(), hora);
     let m: MLMap;
     try {
       maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -201,8 +201,26 @@ export function Mapa3D({
     io.observe(box.current);
     let espera = 0;
     let reloj60 = 0;
+    let ponerEnHora = () => undefined as void;
+    const alVerse = () => {
+      if (!document.hidden) ponerEnHora();
+    };
+    document.addEventListener("visibilitychange", alVerse);
 
     m.on("load", () => {
+      m.addImage("arboles", mosaicoArboles(), { pixelRatio: 2 });
+      m.addLayer(
+        {
+          id: "arboleda",
+          type: "fill",
+          source: "osm",
+          "source-layer": "landcover",
+          minzoom: 14,
+          filter: ["any", ["==", ["get", "class"], "wood"], ["==", ["get", "subclass"], "park"]],
+          paint: { "fill-pattern": "arboles" },
+        },
+        "agua",
+      );
       m.addSource("modelos", { type: "geojson", data: piezasDelMapa(locales) });
       const lat = CENTRO[1];
       // Borde del tablero: arriba de calles y edificios, debajo de los nombres.
@@ -236,14 +254,14 @@ export function Mapa3D({
           type: "circle",
           source: "autos",
           filter: ["==", ["geometry-type"], "Point"],
-          paint: { "circle-radius": metrosAPixeles(3.5, lat), "circle-color": paleta0.faro ?? paleta0.auto, "circle-opacity": paleta0.faro ? 1 : 0, "circle-pitch-alignment": "map" },
+          paint: { "circle-radius": metrosAPixeles(3.5, lat), "circle-color": paleta0.faro, "circle-opacity": paleta0.luces, "circle-pitch-alignment": "map" },
         });
         m.addSource("nubes", { type: "geojson", data: nubes(0, CENTRO) });
         m.addLayer({
           id: "nubes",
           type: "circle",
           source: "nubes",
-          paint: { "circle-color": "#1D2A24", "circle-radius": metrosAPixeles(["get", "r"], lat), "circle-blur": 1, "circle-opacity": paleta0.nubes ? 0.07 : 0, "circle-pitch-alignment": "map" },
+          paint: { "circle-color": "#1D2A24", "circle-radius": metrosAPixeles(["get", "r"], lat), "circle-blur": 1, "circle-opacity": paleta0.nubes, "circle-pitch-alignment": "map" },
         });
       }
       m.setLight({ anchor: "viewport", color: paleta0.luz.color, intensity: paleta0.luz.intensidad });
@@ -314,15 +332,19 @@ export function Mapa3D({
       };
       arrancar();
 
-      // La fase se revisa cada minuto: si cambió, se repinta sin recargar el estilo.
-      let faseActual = faseDe(new Date(), hora);
-      reloj60 = window.setInterval(() => {
-        const f = faseDe(new Date(), hora);
-        if (f === faseActual) return;
-        faseActual = f;
-        aplicarPaleta(m, PALETAS[f]);
-        setFase(f);
-      }, 60_000);
+      // Cada minuto, y al volver a la pestaña (en segundo plano el navegador frena los relojes), el mapa se pone en hora sin recargar el estilo.
+      let aplicada = JSON.stringify(paleta0);
+      ponerEnHora = () => {
+        const ahora = new Date();
+        const p = paletaDe(ahora, hora);
+        const clave = JSON.stringify(p);
+        if (clave === aplicada) return;
+        aplicada = clave;
+        aplicarPaleta(m, p);
+        setFase(faseDe(ahora, hora));
+      };
+      ponerEnHora();
+      reloj60 = window.setInterval(ponerEnHora, 60_000);
 
       // Vitrina: recorrido de local en local. Cualquier toque lo corta para siempre.
       let recorrido = vitrina && !quieto && locales.length > 0;
@@ -393,6 +415,7 @@ export function Mapa3D({
       io.disconnect();
       window.clearTimeout(espera);
       window.clearInterval(reloj60);
+      document.removeEventListener("visibilitychange", alVerse);
       mk.clear();
       m.remove();
       map.current = null;

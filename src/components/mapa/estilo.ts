@@ -1,4 +1,4 @@
-import type { StyleSpecification } from "maplibre-gl";
+import type { FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { colorCalle, MAYORES, PALETAS, type Paleta } from "./fases";
 
 /**
@@ -12,6 +12,40 @@ const anchoPorClase = (mayor: number, terciaria: number, menor: number) => {
   const por = (k: number) => ["match", ["get", "class"], MAYORES, mayor * k, ["tertiary"], terciaria * k, menor * k];
   return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
 };
+
+/** Mismo crecimiento con el zoom que las calles, para que lo que va en la vereda no se despegue. */
+const alBorde = (lado: 1 | -1) => {
+  const por = (k: number) => ["match", ["get", "class"], MAYORES, 7.5 * k * lado, ["tertiary"], 6 * k * lado, 5 * k * lado];
+  return ["interpolate", ["exponential", 1.6], ["zoom"], 12, por(0.25), 15, por(1), 18, por(4.5)] as unknown as number;
+};
+const URBANAS = ["in", ["get", "class"], ["literal", ["minor", "tertiary", "secondary", "primary"]]] as unknown as FilterSpecification;
+
+/** Árboles de la vereda: una línea de puntos (trazo de largo 0 con punta redonda) corrida hacia el cordón. */
+const arboles = (id: string, lado: 1 | -1, color: string): LayerSpecification => ({
+  id,
+  type: "line",
+  source: "osm",
+  "source-layer": "transportation",
+  minzoom: 14.5,
+  filter: URBANAS,
+  layout: { "line-cap": "round" },
+  paint: { "line-color": color, "line-width": ancho(4.4), "line-offset": alBorde(lado), "line-dasharray": lado === 1 ? [0, 3.6] : [0, 4.7] },
+});
+
+/** Alumbrado público: se prende con el atardecer (la opacidad sale de la paleta). El halo y el foco comparten separación: 8 × 5 = 2,5 × 16. */
+const alumbrado = (id: string, grosor: number, separacion: number, color: string, opacidad: number): LayerSpecification => ({
+  id,
+  type: "line",
+  source: "osm",
+  "source-layer": "transportation",
+  minzoom: 14,
+  filter: URBANAS,
+  layout: { "line-cap": "round" },
+  paint: { "line-color": color, "line-opacity": opacidad, "line-width": ancho(grosor), "line-offset": alBorde(1), "line-dasharray": [0, separacion] },
+});
+
+/** Lugares públicos que ubican a cualquiera de Arrecifes. Comercios no: en el mapa solo están los de ArreShop. */
+const LUGARES = ["hospital", "fire_station", "police", "town_hall", "museum", "theatre", "castle", "attraction", "monument", "bus", "railway", "park", "place_of_worship", "motor", "stadium", "sports_centre", "campsite"];
 
 export type Teselas = { tiles: string[]; maxzoom: number } | null;
 
@@ -46,7 +80,38 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       paint: { "fill-color": C.verdePlaza, "fill-opacity": 0.7 },
     },
     { id: "agua", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": C.agua } },
+    { id: "orilla", type: "line", source: "osm", "source-layer": "water", minzoom: 13, paint: { "line-color": C.orilla, "line-width": ancho(1.6) } },
     { id: "rio", type: "line", source: "osm", "source-layer": "waterway", paint: { "line-color": C.agua, "line-width": ancho(3) } },
+    {
+      id: "canchas",
+      type: "line",
+      source: "osm",
+      "source-layer": "landuse",
+      minzoom: 14.5,
+      filter: ["==", ["get", "class"], "pitch"],
+      paint: { "line-color": C.calle, "line-width": ancho(1.1) },
+    },
+    {
+      id: "caminos",
+      type: "line",
+      source: "osm",
+      "source-layer": "transportation",
+      minzoom: 14,
+      filter: ["in", ["get", "class"], ["literal", ["path", "track"]]],
+      paint: { "line-color": C.filete, "line-width": ancho(1.6), "line-dasharray": [3, 1.5] },
+    },
+    {
+      id: "autodromo",
+      type: "line",
+      source: "osm",
+      "source-layer": "transportation",
+      filter: ["==", ["get", "class"], "raceway"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": C.tinta2, "line-width": ancho(6), "line-opacity": 0.6 },
+    },
+    // Antes que las calles: así ninguna copa queda parada en el medio de una esquina.
+    arboles("arboles-izq", -1, C.arbol),
+    arboles("arboles-der", 1, C.arbol),
     {
       id: "calles-filete",
       type: "line",
@@ -72,14 +137,34 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
       },
     },
     {
+      id: "eje-avenidas",
+      type: "line",
+      source: "osm",
+      "source-layer": "transportation",
+      minzoom: 15,
+      filter: ["in", ["get", "class"], ["literal", MAYORES]],
+      paint: { "line-color": C.filete, "line-width": ancho(0.9), "line-dasharray": [5, 5] },
+    },
+    {
+      id: "tren-durmientes",
+      type: "line",
+      source: "osm",
+      "source-layer": "transportation",
+      minzoom: 14.5,
+      filter: ["==", ["get", "class"], "rail"],
+      paint: { "line-color": C.tinta2, "line-width": ancho(4), "line-dasharray": [0.25, 1], "line-opacity": 0.5 },
+    },
+    {
       id: "tren",
       type: "line",
       source: "osm",
       "source-layer": "transportation",
       filter: ["==", ["get", "class"], "rail"],
-      paint: { "line-color": C.tinta2, "line-width": 1.2, "line-dasharray": [3, 3] },
+      paint: { "line-color": C.tinta2, "line-width": 1.2 },
     },
     { id: "edificios-base", type: "fill", source: "osm", "source-layer": "building", minzoom: 14, paint: { "fill-color": C.edificio, "fill-outline-color": C.filete } },
+    alumbrado("alumbrado-halo", 8, 5, C.faro, C.luces * 0.22),
+    alumbrado("alumbrado", 2.5, 16, C.faro, C.luces),
     {
       id: "nombres-calle",
       type: "symbol",
@@ -95,6 +180,34 @@ export const estiloPlano = (t: Teselas, C: Paleta = PALETAS.dia): StyleSpecifica
         "text-max-angle": 30,
       },
       paint: { "text-color": C.tinta2, "text-halo-color": C.calle, "text-halo-width": 1.6 },
+    },
+    {
+      id: "nombres-agua",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "waterway",
+      minzoom: 13,
+      filter: ["has", "name"],
+      layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 13, "text-letter-spacing": 0.08, "text-max-angle": 35 },
+      paint: { "text-color": C.tinta2, "text-halo-color": C.calle, "text-halo-width": 1.4 },
+    },
+    {
+      id: "lugares",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "poi",
+      minzoom: 15,
+      // Sin consultorios ni clínicas privadas, que vienen mezclados con los hospitales.
+      filter: ["all", ["has", "name"], ["in", ["get", "class"], ["literal", LUGARES]], ["!", ["in", ["get", "subclass"], ["literal", ["clinic", "doctors", "dentist"]]]]],
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Italic"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 15, 10.5, 18, 13] as unknown as number,
+        "text-max-width": 9,
+        "text-padding": 8,
+        "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+      },
+      paint: { "text-color": C.tinta, "text-halo-color": C.calle, "text-halo-width": 1.5 },
     },
     {
       id: "pueblos",

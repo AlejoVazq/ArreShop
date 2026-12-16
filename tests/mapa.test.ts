@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { faseDe, PALETAS, pinturaDe } from "@/components/mapa/fases";
+import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
+import { contraste, faseDe, momentoDe, PALETAS, paletaDe, pinturaDe, solDe } from "@/components/mapa/fases";
 import { estiloPlano } from "@/components/mapa/estilo";
-import { autos, bordeTablero, nubes, paradaDelRecorrido, puntoEn, rutasDesde } from "@/components/mapa/ambiente";
+import { autos, bordeTablero, mosaicoArboles, nubes, paradaDelRecorrido, puntoEn, rutasDesde } from "@/components/mapa/ambiente";
 import { linkDelLocal } from "@/lib/mapa-link";
 
 const M = 111320; // metros por grado de latitud
@@ -23,7 +24,50 @@ describe("faseDe (hora de Buenos Aires)", () => {
   it("?hora inválida se ignora", () => expect(faseDe(new Date("2026-12-12T15:00:00Z"), "xyz")).toBe("dia"));
 });
 
+describe("el ciclo sigue al sol de cada estación", () => {
+  const verano = new Date("2026-12-15T15:00:00Z");
+  const invierno = new Date("2026-06-21T15:00:00Z");
+  it("sol de verano y de invierno en Arrecifes", () => {
+    expect(solDe(verano).sale).toBeCloseTo(5.73, 0);
+    expect(solDe(verano).pone).toBeCloseTo(20.15, 0);
+    expect(solDe(invierno).sale).toBeCloseTo(8.1, 0);
+    expect(solDe(invierno).pone).toBeCloseTo(17.97, 0);
+  });
+  it("a las 18:10 en verano es de día", () => expect(faseDe(verano, "18:10")).toBe("dia"));
+  it("a las 18:40 en invierno es de noche", () => expect(faseDe(invierno, "18:40")).toBe("noche"));
+  it("a las 7:00 en invierno todavía es de noche", () => expect(faseDe(invierno, "7:00")).toBe("noche"));
+  it("una hora imposible se ignora", () => expect(faseDe(verano, "27:90")).toBe("dia"));
+  it("cruza la medianoche sin cortes", () => {
+    for (const h of ["23:59", "0:00", "0:01"]) expect(momentoDe(verano, h)).toEqual({ desde: "noche", hasta: "noche", k: 0 });
+  });
+  it("no hay saltos de color de un minuto al otro, y las calles se leen siempre", () => {
+    const gris = (hex: string) => parseInt(hex.slice(3, 5), 16);
+    for (const dia of [verano, invierno]) {
+      let antes: number | null = null;
+      for (let min = 0; min < 1440; min++) {
+        const p = paletaDe(dia, `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`);
+        if (antes !== null) expect(Math.abs(gris(p.manzana) - antes), `minuto ${min}`).toBeLessThanOrEqual(6);
+        antes = gris(p.manzana);
+        expect(contraste(p.tinta2, p.calle), `minuto ${min}`).toBeGreaterThanOrEqual(3.5);
+      }
+    }
+  });
+});
+
+describe("mosaicoArboles", () => {
+  it("tiene copas y claros", () => {
+    const { data, width, height } = mosaicoArboles();
+    expect(data).toHaveLength(width * height * 4);
+    const alfas = data.filter((_, i) => i % 4 === 3);
+    expect(alfas.some((a) => a === 0)).toBe(true);
+    expect(alfas.some((a) => a === 70)).toBe(true);
+  });
+});
+
 describe("paletas", () => {
+  it("MapLibre acepta el estilo de cada fase", () => {
+    for (const p of Object.values(PALETAS)) expect(validateStyleMin(estiloPlano(null, p)).map((e) => e.message)).toEqual([]);
+  });
   it("cada capa que pinta la paleta existe en el estilo", () => {
     const capas = new Set(estiloPlano(null).layers.map((l) => l.id));
     for (const [capa] of pinturaDe(PALETAS.noche)) expect(capas.has(capa), capa).toBe(true);

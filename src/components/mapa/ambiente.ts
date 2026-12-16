@@ -158,6 +158,28 @@ export function bordeTablero(centro: LngLat): GeoJSON.FeatureCollection {
   };
 }
 
+/**
+ * Copas vistas desde arriba para plazas y montes: un mosaico transparente que se repite (fill-pattern).
+ * Es un oscurecido suave, así sirve para las cuatro paletas sin regenerarlo.
+ */
+export function mosaicoArboles(lado = 64): { width: number; height: number; data: Uint8Array } {
+  const data = new Uint8Array(lado * lado * 4);
+  const copas = [[12, 14, 8], [40, 8, 6], [54, 32, 8], [28, 36, 9], [8, 50, 6], [46, 54, 7]].map((c) => c.map((v) => (v * lado) / 64));
+  for (let y = 0; y < lado; y++) {
+    for (let x = 0; x < lado; x++) {
+      let alfa = 0;
+      for (const [cx, cy, r] of copas) {
+        // Distancia con vuelta: el mosaico empalma sin costuras.
+        const dx = Math.min(Math.abs(x - cx), lado - Math.abs(x - cx));
+        const dy = Math.min(Math.abs(y - cy), lado - Math.abs(y - cy));
+        alfa = Math.max(alfa, Math.min(1, Math.max(0, r - Math.hypot(dx, dy) + 0.5)));
+      }
+      data.set([30, 62, 40, Math.round(alfa * 70)], (y * lado + x) * 4);
+    }
+  }
+  return { width: lado, height: lado, data };
+}
+
 /** circle-radius en metros reales: píxeles por metro a cada zoom (teselas de 512). */
 export function metrosAPixeles(metros: unknown, lat: number): number {
   const ppm = (z: number) => (512 * 2 ** z) / (40075016.686 * Math.cos((lat * Math.PI) / 180));
