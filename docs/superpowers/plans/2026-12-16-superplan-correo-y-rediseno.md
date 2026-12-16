@@ -125,13 +125,13 @@ Fuentes: preguntas frecuentes de MiCorreo, ayuda de Tiendanube y código públic
 Se descartaron del sorteo de mundos: consola oscura, revista con serifas, risografía, caja de ritmos, tipografía en movimiento y capa textil. Ninguno le habla a un comerciante y dos vuelven al papel.
 
 ## Entrega B1 · Sistema
-- [ ] Colores, letra, radios y profundidad nuevos en `globals.css`, con nombres por función (`superficie`, `texto`, `accion`, `borde`) en lugar de `papel` y `tinta`. Son 479 usos en 58 archivos: se migran todos y no quedan nombres viejos.
-- [ ] Botones, campos, tarjetas, tablas, estados, vacíos y logo. Contraste AA y foco visible.
-- [ ] `DESIGN.md` reescrito. Muestrario en `/dev/ui`.
+- [x] Colores, letra, radios y profundidad nuevos en `globals.css`, con nombres por función (`superficie`, `texto`, `accion`, `borde`) en lugar de `papel` y `tinta`. Son 479 usos en 58 archivos: se migran todos y no quedan nombres viejos.
+- [x] Botones, campos, tarjetas, tablas, estados, vacíos y logo. Contraste AA y foco visible.
+- [x] `DESIGN.md` reescrito. Muestrario en `/dev/ui`.
 
 ## Entrega B2 · Panel: lo de todos los días
-- [ ] **Menú:** Inicio, Pedidos, Productos, Clientes y Tu tienda. Promociones, cupones, colecciones y talles quedan adentro de su sección. Ninguna dirección actual se rompe.
-- [ ] **Inicio:** primero qué hay que hacer; después las ventas. El gráfico aparece solo si hay datos para comparar.
+- [x] **Menú:** Inicio, Pedidos, Productos, Clientes y Tu tienda. Promociones, cupones, colecciones y talles quedan adentro de su sección. Ninguna dirección actual se rompe.
+- [x] **Inicio:** primero qué hay que hacer; después las ventas. El gráfico aparece solo si hay datos para comparar.
 - [ ] **Pedidos:** con foto de lo comprado y la acción siguiente a un toque. El pedido se lee en el orden en que se trabaja: preparar, cobrar, despachar.
 
 ## Entrega B3 · Panel: el resto
@@ -139,7 +139,7 @@ Se descartaron del sorteo de mundos: consola oscura, revista con serifas, risogr
 - [ ] Recorrerlo completo con sesión en una demo: las pantallas de promociones, talles y colecciones nunca se probaron así.
 
 ## Entrega B4 · Portada, ingreso y alta
-- [ ] Portada nueva con tiendas reales al frente, una compra contada de punta a punta, la cuenta del ahorro y los precios. Sin grilla de funciones ni tres pasos numerados.
+- [x] Portada nueva con tiendas reales al frente, una compra contada de punta a punta, la cuenta del ahorro y los precios. Sin grilla de funciones ni tres pasos numerados.
 - [ ] Ingreso, registro, crear tienda y marco del mapa. El mapa 3D no se toca.
 - [ ] Mails con la misma identidad.
 
