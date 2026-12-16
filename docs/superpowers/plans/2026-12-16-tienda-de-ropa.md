@@ -43,10 +43,10 @@
 - `storeStyleVars(color: string, style: string): Record<"--brand"|"--brand-contrast"|"--promo"|"--promo-contrast", string>`
 - Variables CSS `--foto` (proporción de las fotos) y `--promo`.
 
-- [ ] Test: con "moderna", `--brand` y `--promo` son el color de la tienda. Con "urbana", `--brand` es `#111111` y `--promo` el color. Un estilo desconocido se comporta como "moderna".
-- [ ] Implementar. `--foto` vale `1/1` y en Urbana `4/5`; la usan las miniaturas, la galería y el velo +18.
-- [ ] Barra de anuncios en movimiento solo en Urbana; con movimiento reducido queda quieta y completa.
-- [ ] "Urbana" aparece en Diseño, se guarda y la vista previa la muestra.
+- [x] Test: con "moderna", `--brand` y `--promo` son el color de la tienda. Con "urbana", `--brand` es `#111111` y `--promo` el color. Un estilo desconocido se comporta como "moderna".
+- [x] Implementar. `--foto` vale `1/1` y en Urbana `4/5`; la usan las miniaturas, la galería y el velo +18.
+- [x] Barra de anuncios en movimiento solo en Urbana; con movimiento reducido queda quieta y completa.
+- [x] "Urbana" aparece en Diseño, se guarda y la vista previa la muestra.
 
 ### Task 2: Portada Urbana
 
@@ -54,9 +54,9 @@
 
 **Interfaces (Produces):** `Store.bannerMobileUrl String?`; `UrbanHome(props)` recibe los datos ya filtrados por `page.tsx` (no consulta la base).
 
-- [ ] Orden: portada a todo el ancho, beneficios, Novedades (carrusel), categorías con foto grande, Ofertas, Destacados (grilla), texto de marca (`description`), Visitanos.
-- [ ] Portada: `<picture>` con la vertical hasta 767 px. Sin foto, fondo negro, título enorme y un círculo del color de la marca.
-- [ ] Diseño suma "Portada para celular (vertical, 1080 × 1350)".
+- [x] Orden: portada a todo el ancho, beneficios, Novedades (carrusel), categorías con foto grande, Ofertas, Destacados (grilla), texto de marca (`description`), Visitanos.
+- [x] Portada: `<picture>` con la vertical hasta 767 px. Sin foto, fondo negro, título enorme y un círculo del color de la marca.
+- [x] Diseño suma "Portada para celular (vertical, 1080 × 1350)".
 
 ### Task 3: Catálogo, marca SIESTA y demo
 
@@ -67,9 +67,9 @@
 - `demoCatalog(slug: string): Vertical | null`; `addSampleProducts(storeId, verticalId, catalog?: Vertical)`.
 - `ensureRopaDemo(): Promise<boolean>`.
 
-- [ ] Test: Indumentaria trae estilo "urbana", 7 categorías (Remeras, Básicos, Buzos, Pantalones, Camperas, Calzado, Accesorios) y entre 16 y 20 productos. Toda clave de `stock` corresponde a una variante que existe. SIESTA tiene la misma cantidad y las mismas categorías. Los textos no nombran marcas ajenas.
-- [ ] Restablecer la demo SIESTA vuelve al catálogo SIESTA, no al neutro.
-- [ ] Publicar: verificar tipos y pruebas en el VPS, desplegar, crear la demo, mirar portada, catálogo y ficha en 390 y 1280 px. Comprobar `/vivero-de-muestra`, `/rollup` y `/la-esquina`.
+- [x] Test: Indumentaria trae estilo "urbana", 7 categorías (Remeras, Básicos, Buzos, Pantalones, Camperas, Calzado, Accesorios) y entre 16 y 20 productos. Toda clave de `stock` corresponde a una variante que existe. SIESTA tiene la misma cantidad y las mismas categorías. Los textos no nombran marcas ajenas.
+- [x] Restablecer la demo SIESTA vuelve al catálogo SIESTA, no al neutro.
+- [x] Publicar: verificar tipos y pruebas en el VPS, desplegar, crear la demo, mirar portada, catálogo y ficha en 390 y 1280 px. Comprobar `/vivero-de-muestra`, `/rollup` y `/la-esquina`.
 
 # Entrega 2: Elegir bien
 
