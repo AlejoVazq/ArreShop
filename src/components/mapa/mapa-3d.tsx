@@ -663,7 +663,7 @@ export function Mapa3D({
           ) : null}
           <div ref={tira} onScroll={alDeslizar} className="flex snap-x snap-mandatory gap-[10px] overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
             {visibles.map((l, i) => (
-              <div key={l.id} className={cn("rounded-xl bg-superficie flex w-[84vw] max-w-[340px] shrink-0 snap-center items-center gap-1 p-3 shadow-[var(--shadow-lift)]", i === actual && "border-accion")}>
+              <div key={l.id} className={cn("rounded-xl bg-superficie flex w-[84vw] max-w-[340px] shrink-0 snap-center items-center gap-1 p-3 shadow-[var(--shadow-lift)]", i === actual && "ring-2 ring-texto")}>
                 <a
                   href={l.href}
                   onClick={(e) => {

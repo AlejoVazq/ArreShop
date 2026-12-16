@@ -8,6 +8,8 @@ export default defineConfig({
       "server-only": path.resolve(__dirname, "tests/stubs/server-only.ts"),
     },
   },
+  // JSX automático, como en Next (para las pruebas que dibujan pantallas).
+  esbuild: { jsx: "automatic" },
   // Los tests de integración (tests/int) corren aparte con `npm run test:int`.
-  test: { include: ["tests/**/*.test.ts"], exclude: ["tests/int/**", "node_modules/**"] },
+  test: { include: ["tests/**/*.test.{ts,tsx}"], exclude: ["tests/int/**", "node_modules/**"] },
 });
