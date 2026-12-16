@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "../db";
-import { sendEmail } from "../email";
+import { sendEmail, storeSender } from "../email";
 import { formatARS } from "../domain/money";
 import { appUrl } from "../utils";
 import { nextRecoveryStep } from "../domain/cart-recovery";
@@ -34,7 +34,7 @@ export const abandonedCartsJob: Job = {
 
     const carts = await db.cart.findMany({
       where: { status: "ACTIVE", email: { not: null }, remindersSent: { lt: 2 }, lastActivityAt: { lt: new Date(now.getTime() - 3600_000) }, store: { cartRecoveryEnabled: true, status: "ACTIVE" } },
-      include: { store: { select: { id: true, name: true, slug: true, cartRecoveryCouponPercent: true } } },
+      include: { store: { select: { id: true, name: true, slug: true, cartRecoveryCouponPercent: true, primaryColor: true, email: true } } },
       take: 200,
     });
     for (const c of carts) {
@@ -54,7 +54,7 @@ export const abandonedCartsJob: Job = {
         c.email!,
         step.kind === "first" ? `${c.store.name}: te guardamos el carrito` : `${c.store.name}: tu carrito sigue esperándote`,
         recoveryMessage({ storeName: c.store.name, name: c.name, link: recoveryLink(c.store.slug, c.token), subtotal: c.subtotal, coupon }),
-        c.store.name,
+        storeSender(c.store),
       );
       processed++;
     }

@@ -21,6 +21,7 @@ vi.mock("@/lib/db", () => ({
       findFirst: async () => (f.counts[0] ? { id: "o1", contactName: "Marta Gómez" } : null),
     },
     product: { count: async () => f.counts[2] },
+    withdrawal: { count: async () => 0 },
     sizeChart: { count: async () => 1 },
     storeVisit: { aggregate: async () => ({ _sum: { count: 1240 } }) },
   },

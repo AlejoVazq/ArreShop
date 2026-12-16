@@ -3,7 +3,7 @@ import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { hmac } from "./crypto";
-import { sendEmail } from "./email";
+import { sendEmail, storeSender } from "./email";
 import { loyaltyConfig, pointsEarned, type LoyaltyConfig } from "./domain/loyalty";
 
 type Tx = Prisma.TransactionClient;
@@ -38,7 +38,7 @@ const codeHash = (storeId: string, email: string, code: string) => hmac(`loyalty
 /** Manda un código de 6 dígitos (vence en 15 min) a un cliente de la tienda. Responde igual exista o no el cliente. */
 export async function requestLoyaltyCode(storeSlug: string, rawEmail: string): Promise<void> {
   const email = normEmail(rawEmail);
-  const store = await db.store.findUnique({ where: { slug: storeSlug }, select: { id: true, name: true, status: true, loyalty: true } });
+  const store = await db.store.findUnique({ where: { slug: storeSlug }, select: { id: true, name: true, status: true, loyalty: true, primaryColor: true, email: true } });
   if (!store || store.status !== "ACTIVE" || !loyaltyConfig(store.loyalty).enabled) return;
   const customer = await db.customer.findUnique({ where: { storeId_email: { storeId: store.id, email } }, select: { id: true } });
   if (!customer) return;
@@ -47,7 +47,7 @@ export async function requestLoyaltyCode(storeSlug: string, rawEmail: string): P
   await db.loyaltyCode.updateMany({ where: { storeId: store.id, email, usedAt: null }, data: { usedAt: new Date() } });
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.loyaltyCode.create({ data: { storeId: store.id, email, codeHash: codeHash(store.id, email, code), expiresAt: new Date(Date.now() + CODE_TTL) } });
-  await sendEmail(email, `${store.name}: tu código es ${code}`, `Tu código para ver y usar tus puntos en ${store.name} es:\n\n${code}\n\nVence en 15 minutos. Si no lo pediste, ignorá este mensaje.`, store.name);
+  await sendEmail(email, `${store.name}: tu código es ${code}`, `Tu código para ver y usar tus puntos en ${store.name} es:\n\n${code}\n\nVence en 15 minutos. Si no lo pediste, ignorá este mensaje.`, storeSender(store));
 }
 
 function signToken(storeId: string, email: string) {

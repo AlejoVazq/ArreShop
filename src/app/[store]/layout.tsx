@@ -15,6 +15,7 @@ import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
 import { asStoreStyle, storeStyleVars } from "@/lib/store-style";
 import { Marquee } from "@/components/store/marquee";
+import { conNovedades } from "@/lib/novedades";
 import { isReservedSlug } from "@/lib/domain/slug";
 import { BRAND } from "@/lib/brand";
 import { cn, waLink } from "@/lib/utils";
@@ -43,6 +44,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
   const look = asStoreStyle(s.fontStyle);
   const style = storeStyleVars(s.primaryColor, look) as React.CSSProperties;
   const font = `font-store-${look}`;
+  const nuevo = conNovedades(s.slug);
 
   if (s.status === "SUSPENDED")
     return (
@@ -121,6 +123,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
               {s.pages.map((p) => (
                 <li key={p.slug}><Link href={`/${s.slug}/p/${p.slug}`} className="hover:underline">{p.title}</Link></li>
               ))}
+              {nuevo ? <li><Link href={`/${s.slug}/arrepentimiento`} className="font-semibold underline underline-offset-4">Botón de arrepentimiento</Link></li> : null}
             </FooterCol>
           </div>
           <div className="border-t border-t-line py-5 text-center text-[12.5px] text-t-ink-2">
@@ -129,7 +132,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         </footer>
         <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} hasPromos={(await activePromotions(s.id)).length > 0} />
         <RefCapture slug={s.slug} />
-        {wa ? <WhatsAppButton href={wa} /> : null}
+        {wa ? <WhatsAppButton href={wa} quiet={nuevo} /> : null}
       </div>
     </CartProvider>
   );
@@ -139,7 +142,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
   return (
     <div>
       <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{title}</p>
-      <ul className="mt-3 space-y-3 text-[14.5px]">{children}</ul>
+      <ul className="mt-3 space-y-3 text-[14.5px] [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center">{children}</ul>
     </div>
   );
 }

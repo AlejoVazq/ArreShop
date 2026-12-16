@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerAction } from "../actions";
 
 export const metadata = { title: "Crear mi tienda" };
@@ -20,7 +21,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <Input id="email" name="email" type="email" autoComplete="email" required />
         </Field>
         <Field label="Contraseña" htmlFor="password" hint="Mínimo 8 caracteres.">
-          <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
+          <PasswordInput id="password" name="password" autoComplete="new-password" minLength={8} required />
         </Field>
         <SubmitButton size="lg" className="mt-2 w-full" pendingText="Creando cuenta…">
           Continuar

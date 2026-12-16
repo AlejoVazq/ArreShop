@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loginAction } from "../actions";
 import { getUser } from "@/lib/auth";
 
@@ -18,8 +19,9 @@ export default async function LoginPage() {
           <Input id="email" name="email" type="email" autoComplete="email" required />
         </Field>
         <Field label="Contraseña" htmlFor="password">
-          <Input id="password" name="password" type="password" autoComplete="current-password" required />
+          <PasswordInput id="password" name="password" autoComplete="current-password" required />
         </Field>
+        <Link href="/recuperar" className="-mt-1.5 inline-flex min-h-11 items-center self-start text-[15px] font-semibold underline underline-offset-4">Olvidé mi contraseña</Link>
         <SubmitButton size="lg" className="mt-2 w-full" pendingText="Ingresando…">
           Ingresar
         </SubmitButton>

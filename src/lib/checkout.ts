@@ -16,7 +16,7 @@ import { formatARS } from "./domain/money";
 import { cvuAvailableFor, getCvuProvider } from "./payments/cvu";
 import { createMpPreference } from "./payments/mercadopago";
 import { addEvent } from "./orders";
-import { sendEmail } from "./email";
+import { sendEmail, storeSender } from "./email";
 import { appUrl } from "./utils";
 import { token } from "./token";
 import { applyStockChange } from "./stock";
@@ -237,7 +237,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   const link = appUrl(`/${store.slug}/pedido/${order.publicToken}`);
   const itemsText = lines.map((l) => `• ${l.qty} × ${l.variant.product.name}${l.variant.title ? ` (${l.variant.title})` : ""}`).join("\n");
   await sendEmail(order.contactEmail, `${store.name}: recibimos tu pedido #${order.number}`,
-    `¡Gracias ${order.contactName}!\n\nRecibimos tu pedido #${order.number} por ${formatARS(order.total)}.\n\n${itemsText}\n\nVer el pedido y cómo pagar: ${link}\n\n${store.name}`, store.name);
+    `¡Gracias ${order.contactName}!\n\nRecibimos tu pedido #${order.number} por ${formatARS(order.total)}.\n\n${itemsText}\n\nVer el pedido y cómo pagar: ${link}\n\n${store.name}`, storeSender(store));
   const owner = await db.user.findUnique({ where: { id: store.ownerId } }).catch(() => null);
   if (owner) await sendEmail(store.email || owner.email, `Nuevo pedido #${order.number} · ${formatARS(order.total)}`,
     `Entró un pedido de ${order.contactName}.\n\n${itemsText}\n\nTotal: ${formatARS(order.total)}\nEntrega: ${ship.label}\n\nGestionalo: ${appUrl(`/admin/pedidos/${order.id}`)}`);

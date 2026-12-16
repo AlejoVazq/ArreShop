@@ -4,6 +4,7 @@ import { formatARS } from "@/lib/domain/money";
 import { Badge, Card, Input, PageHeader, Select } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import { requireSuperadmin } from "@/lib/auth";
+import { ResetLink } from "./reset-link";
 import { changePlanAction, registerPaymentAction, toggleStoreAction } from "./actions";
 
 const SUB = { TRIAL: { l: "Prueba", t: "kraft" }, ACTIVE: { l: "Al día", t: "ok" }, PAST_DUE: { l: "Vencido", t: "warn" }, CANCELED: { l: "Cancelado", t: "bad" } } as const;
@@ -68,6 +69,7 @@ export default async function SuperadminHome() {
                   <span className="text-[13px] text-texto-2">mes/es</span>
                   <button className="h-9 rounded-lg bg-accion px-3 text-[13px] font-semibold text-white hover:bg-accion-fuerte">Registrar pago</button>
                 </form>
+                <ResetLink storeId={s.id} />
                 <form action={toggleStoreAction}>
                   <input type="hidden" name="id" value={s.id} />
                   <button className="h-9 rounded-lg px-3 text-[13px] font-semibold text-texto-2 hover:bg-fondo hover:text-texto">{s.status === "ACTIVE" ? "Suspender" : "Reactivar"}</button>

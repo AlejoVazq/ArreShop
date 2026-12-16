@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Alegreya, Encode_Sans, Schibsted_Grotesk } from "next/font/google";
 import { BRAND } from "@/lib/brand";
+import { appUrl } from "@/lib/utils";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
@@ -11,6 +12,8 @@ const encode = Encode_Sans({ variable: "--font-encode", subsets: ["latin"], disp
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — Tu tienda online sin comisiones`, template: `%s · ${BRAND.name}` },
   description: BRAND.tagline,
+  metadataBase: new URL(appUrl()),
+  openGraph: { siteName: BRAND.name, locale: "es_AR", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFFFF" };

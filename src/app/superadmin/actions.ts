@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireSuperadmin } from "@/lib/auth";
 import { parseARS } from "@/lib/domain/money";
 import type { ActionResult } from "@/components/ui/action-form";
+import { createResetLink } from "@/lib/password-reset";
 import { str } from "@/lib/utils";
 
 export async function toggleStoreAction(fd: FormData) {
@@ -52,4 +53,15 @@ export async function savePlanAction(_: ActionResult, fd: FormData): Promise<Act
   revalidatePath("/superadmin/planes");
   revalidatePath("/");
   return { ok: true, message: "Plan guardado" };
+}
+
+/** Enlace para que el dueño de una tienda elija otra contraseña. Queda registrado quién lo generó. */
+export async function resetLinkAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const sa = await requireSuperadmin();
+  const s = await db.store.findUnique({ where: { id: str(fd, "id") }, include: { owner: true } });
+  if (!s) return { error: "La tienda no existe" };
+  if (s.owner.role === "SUPERADMIN") return { error: "Esta tienda es de un superadmin" };
+  const link = await createResetLink(s.ownerId, { limited: false });
+  await db.auditLog.create({ data: { actorId: sa.id, action: "owner.reset-link", storeId: s.id } });
+  return { ok: true, message: link ?? undefined };
 }

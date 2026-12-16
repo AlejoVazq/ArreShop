@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="hidden bg-[#1d7a45] p-7 lg:block" aria-hidden>
         <div className="vidrio h-full rounded-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/fotos/vivero-plantas-en-venta.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src="/fotos/vivero-plantas-en-venta.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         </div>
       </div>
     </div>

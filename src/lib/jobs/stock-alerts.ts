@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "../db";
-import { sendEmail } from "../email";
+import { sendEmail, storeSender } from "../email";
 import { appUrl } from "../utils";
 import type { Job } from "./index";
 
@@ -10,7 +10,7 @@ export const stockAlertsJob: Job = {
   async run() {
     const due = await db.stockAlert.findMany({
       where: { notifiedAt: null, variant: { OR: [{ stock: null }, { stock: { gt: 0 } }], product: { published: true } }, store: { status: "ACTIVE" } },
-      include: { variant: { select: { title: true, product: { select: { name: true, slug: true } } } }, store: { select: { name: true, slug: true } } },
+      include: { variant: { select: { title: true, product: { select: { name: true, slug: true } } } }, store: { select: { name: true, slug: true, primaryColor: true, email: true } } },
       take: 500,
     });
     let processed = 0;
@@ -22,7 +22,7 @@ export const stockAlertsJob: Job = {
         a.email,
         `${a.store.name}: volvió ${a.variant.product.name}`,
         `¡Hola!\n\nYa hay stock de ${name}. Lo podés comprar acá:\n${appUrl(`/${a.store.slug}/productos/${a.variant.product.slug}`)}\n\nTe avisamos una sola vez; si se agota rápido, podés volver a anotarte.\n\n${a.store.name}`,
-        a.store.name,
+        storeSender(a.store),
       );
       processed++;
     }

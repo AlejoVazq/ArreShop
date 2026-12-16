@@ -20,7 +20,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { today, from30, monthStart, prevMonthStart, prevMonthSameDay } = salesWindows(now);
   const since = prevMonthStart < from30 ? prevMonthStart : from30;
 
-  const [paid, toPrepare, next, awaitingPayment, recent, productCount, visits30] = await Promise.all([
+  const [paid, toPrepare, next, awaitingPayment, recent, productCount, visits30, withdrawals] = await Promise.all([
     db.order.findMany({
       where: { storeId: store.id, createdAt: { gte: since }, paymentStatus: "APPROVED", status: { not: "CANCELED" } },
       select: { total: true, createdAt: true },
@@ -31,6 +31,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.order.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, take: 6, include: { items: { select: { imageUrl: true, quantity: true } } } }),
     db.product.count({ where: { storeId: store.id } }),
     db.storeVisit.aggregate({ where: { storeId: store.id, day: { gte: from30 } }, _sum: { count: true } }),
+    db.withdrawal.count({ where: { storeId: store.id, resolvedAt: null } }),
   ]);
 
   const sum = (a: { total: number }[]) => a.reduce((s, o) => s + o.total, 0);
@@ -92,6 +93,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           ) : null}
         </div>
       </section>
+
+      {withdrawals > 0 ? (
+        <Link href="/admin/arrepentimientos" className="flex min-h-14 items-center justify-between gap-4 rounded-[14px] bg-warn-soft px-5 py-3 text-[16px] font-semibold text-warn">
+          {withdrawals === 1 ? "Un cliente quiere devolver una compra" : `${withdrawals} clientes quieren devolver una compra`}
+          <span className="shrink-0 underline underline-offset-4">Ver</span>
+        </Link>
+      ) : null}
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[auto_auto_1fr] sm:gap-x-14">
         <Stat label="Vendiste hoy" value={formatARS(sum(todayOrders))} note={`${todayOrders.length} ${todayOrders.length === 1 ? "pedido" : "pedidos"}`} />

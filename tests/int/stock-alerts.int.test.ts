@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 
 const sent: { to: string; text: string }[] = [];
-vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(async (to: string, _s: string, text: string) => { sent.push({ to, text }); }) }));
+vi.mock("@/lib/email", () => ({ storeSender: (s: { name: string }) => ({ name: s.name }), sendEmail: vi.fn(async (to: string, _s: string, text: string) => { sent.push({ to, text }); }) }));
 
 const { subscribeStockAlert } = await import("@/lib/stock-alerts");
 const { stockAlertsJob } = await import("@/lib/jobs/stock-alerts");

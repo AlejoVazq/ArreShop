@@ -2,7 +2,7 @@ import "server-only";
 import type { OrderStatus } from "@prisma/client";
 import { db } from "./db";
 import { applyStockChange } from "./stock";
-import { sendEmail } from "./email";
+import { sendEmail, storeSender } from "./email";
 import { formatARS } from "./domain/money";
 import { appUrl } from "./utils";
 import { ORDER_STATUS } from "./order-status";
@@ -28,7 +28,7 @@ export async function markOrderPaid(orderId: string, by: string) {
     o.contactEmail,
     `${o.store.name}: recibimos tu pago del pedido #${o.number}`,
     `¡Hola ${o.contactName}!\n\nRecibimos tu pago de ${formatARS(o.total)}. Ya estamos preparando tu pedido.\n\nSeguilo acá: ${appUrl(`/${o.store.slug}/pedido/${o.publicToken}`)}\n\n${o.store.name}`,
-    o.store.name,
+    storeSender(o.store),
   );
 }
 
@@ -66,5 +66,5 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
     DELIVERED: `Tu pedido #${o.number} fue entregado. ¡Gracias por tu compra!`,
     CANCELED: `Tu pedido #${o.number} fue cancelado. Si tenés dudas, escribinos.`,
   };
-  if (msg[status]) await sendEmail(o.contactEmail, `${o.store.name}: novedades de tu pedido #${o.number}`, `¡Hola ${o.contactName}!\n\n${msg[status]}\n\nDetalle: ${link}\n\n${o.store.name}`, o.store.name);
+  if (msg[status]) await sendEmail(o.contactEmail, `${o.store.name}: novedades de tu pedido #${o.number}`, `¡Hola ${o.contactName}!\n\n${msg[status]}\n\nDetalle: ${link}\n\n${o.store.name}`, storeSender(o.store));
 }

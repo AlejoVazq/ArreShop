@@ -4,6 +4,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import type { ActionResult } from "@/components/ui/action-form";
+import { createResetLink, resetPassword } from "@/lib/password-reset";
+import { emailConfigured, sendEmail } from "@/lib/email";
+import { BRAND } from "@/lib/brand";
 import { str } from "@/lib/utils";
 
 const registerSchema = z.object({
@@ -32,6 +35,27 @@ export async function loginAction(_: ActionResult, fd: FormData): Promise<Action
   if (!user || !(await verifyPassword(password, user.passwordHash))) return { error: "Email o contraseña incorrectos" };
   await createSession(user.id);
   redirect(user.role === "SUPERADMIN" ? "/superadmin" : "/admin");
+}
+
+/** Siempre responde lo mismo: no revela si el email tiene cuenta. */
+export async function requestResetAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const email = str(fd, "email").toLowerCase();
+  if (!z.string().email().safeParse(email).success) return { error: "El email no parece válido" };
+  if (!emailConfigured()) return { error: "Por ahora no podemos mandarte el enlace por mail. Escribinos y te lo pasamos." };
+  const user = await db.user.findUnique({ where: { email } });
+  const link = user ? await createResetLink(user.id, { limited: true }) : null;
+  if (user && link)
+    await sendEmail(user.email, `${BRAND.name}: elegí una contraseña nueva`, `Hola ${user.name}!\n\nEntrá acá para elegir una contraseña nueva. El enlace sirve una sola vez y vence en una hora:\n${link}\n\nSi no lo pediste vos, ignorá este mail: tu contraseña sigue igual.`);
+  return { ok: true, message: "Si ese email tiene una cuenta, en unos minutos te llega un enlace. Mirá también en spam." };
+}
+
+export async function resetPasswordAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const password = str(fd, "password");
+  if (password.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres" };
+  const r = await resetPassword(str(fd, "token"), password);
+  if (!r) return { error: "Este enlace ya se usó o venció. Pedí uno nuevo." };
+  await createSession(r.userId);
+  redirect("/admin");
 }
 
 export async function logoutAction() {

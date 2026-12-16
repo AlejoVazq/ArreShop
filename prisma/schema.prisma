@@ -68,6 +68,19 @@ model User {
   createdAt    DateTime  @default(now())
   sessions     Session[]
   stores       Store[]
+  resets       PasswordReset[]
+}
+
+/// Enlace para elegir una contraseña nueva: un solo uso, vence en una hora. Se guarda el hash, nunca el enlace.
+model PasswordReset {
+  id        String    @id // hash del token
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Session {
@@ -201,6 +214,24 @@ model Store {
   sizeCharts                SizeChart[]
   promotions                Promotion[]
   collections               Collection[]
+  withdrawals               Withdrawal[]
+}
+
+/// Botón de arrepentimiento: pedido de un comprador para devolver una compra.
+model Withdrawal {
+  id          String    @id @default(cuid())
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  code        String    @unique // código de trámite que ve el comprador
+  name        String
+  email       String
+  phone       String?
+  orderNumber Int?
+  reason      String?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([storeId, resolvedAt, createdAt])
 }
 
 /** Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene. */

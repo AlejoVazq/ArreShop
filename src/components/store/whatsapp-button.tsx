@@ -1,12 +1,41 @@
-/** Botón flotante de WhatsApp. Sube cuando la ficha muestra su barra fija de compra (--buybar). */
-export function WhatsAppButton({ href }: { href: string }) {
+"use client";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Botón flotante de WhatsApp. Sube cuando la ficha muestra su barra fija de compra (--buybar).
+ * `quiet`: en el celular va a la izquierda, lejos del "+" de los productos; se guarda al bajar y no aparece
+ * donde se está por pagar.
+ */
+export function WhatsAppButton({ href, quiet = false }: { href: string; quiet?: boolean }) {
+  const path = usePathname();
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (!quiet) return;
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 12) return;
+      setHidden(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [quiet]);
+  const buying = quiet && /\/(carrito|checkout|arrepentimiento)(\/|$)|\/productos\/./.test(path);
   return (
     <a
       href={href}
       target="_blank"
       rel="noreferrer"
       aria-label="Escribinos por WhatsApp"
-      className="fixed right-4 z-30 grid h-13 w-13 place-items-center rounded-full bg-[#1f8a4c] text-white shadow-[0_8px_20px_-6px_rgb(0_0_0/0.4)] transition-[transform,bottom] duration-200 hover:scale-105 sm:right-5"
+      className={cn(
+        "fixed right-4 z-30 grid h-13 w-13 place-items-center rounded-full bg-[#1f8a4c] text-white shadow-[0_8px_20px_-6px_rgb(0_0_0/0.4)] transition-[transform,bottom,visibility] duration-200 hover:scale-105 sm:right-5",
+        quiet && "max-sm:left-4 max-sm:right-auto max-sm:h-12 max-sm:w-12",
+        hidden && "max-sm:invisible max-sm:translate-y-24",
+        buying && "max-sm:hidden",
+      )}
       style={{ bottom: "calc(1.25rem + var(--buybar, 0px))" }}
     >
       <svg viewBox="0 0 24 24" className="h-6.5 w-6.5" fill="currentColor" aria-hidden>

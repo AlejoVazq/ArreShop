@@ -146,7 +146,7 @@ export default async function Landing() {
             ["¿A qué cuenta me transfieren los clientes?", "A la que vos elijas: tu banco, Mercado Pago, Ualá, Brubank o cualquier billetera. Cargás tu alias o CBU y listo."],
             ["¿Cómo sé qué transferencia corresponde a cada pedido?", "Cada pedido tiene un código, por ejemplo K7QM-4XPA, que el cliente pone en el concepto de la transferencia. Lo ves en el pedido y en tu cuenta, y listo. Con la opción de CVU por pedido, el pago se confirma automáticamente."],
             ["¿Necesito saber de computación?", "No. Si sabés usar WhatsApp, sabés usar tu tienda. Y si querés, te ayudamos a cargar los primeros productos."],
-            ["¿Puedo tener mi propio dominio?", "Sí, con el plan Pro podés usar tu propia dirección, por ejemplo www.tulocal.com.ar."],
+            ["¿Puedo tener mi propio dominio?", "Sí, con el plan Pro podés usar tu propia dirección, por ejemplo www.tulocal.com.ar. La configuramos nosotros: vos registrás el nombre y nos avisás."],
             ["¿Qué pasa si quiero dejar de usarla?", "Das de baja cuando quieras, sin permanencia ni multas."],
           ].map(([q, a]) => (
               <details key={q} className="acordeon">

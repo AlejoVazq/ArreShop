@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "../db";
-import { sendEmail } from "../email";
+import { sendEmail, storeSender } from "../email";
 import { token } from "../token";
 import { appUrl } from "../utils";
 import type { Job } from "./index";
@@ -17,7 +17,7 @@ export const reviewRequestsJob: Job = {
         deliveredAt: { lte: new Date(now.getTime() - 3 * DAY), gte: new Date(now.getTime() - 30 * DAY) },
         store: { reviewsEnabled: true, status: "ACTIVE" },
       },
-      include: { store: { select: { name: true, slug: true } } },
+      include: { store: { select: { name: true, slug: true, primaryColor: true, email: true } } },
       take: 200,
     });
     let processed = 0;
@@ -29,7 +29,7 @@ export const reviewRequestsJob: Job = {
         o.contactEmail,
         `${o.store.name}: ¿qué te pareció tu compra?`,
         `¡Hola ${o.contactName.split(" ")[0]}!\n\n¿Cómo te fue con tu pedido #${o.number}? Contanos qué te pareció, nos ayuda mucho y a otros compradores también. Es un minuto:\n\n${appUrl(`/${o.store.slug}/opinar/${t}`)}\n\n${o.store.name}`,
-        o.store.name,
+        storeSender(o.store),
       );
       processed++;
     }

@@ -7,6 +7,7 @@ export const ADMIN_NAV: NavSection[] = [
   { key: "pedidos", label: "Pedidos", href: "/admin/pedidos", items: [
     { href: "/admin/pedidos", label: "Todos los pedidos" },
     { href: "/admin/carritos", label: "Carritos abandonados" },
+    { href: "/admin/arrepentimientos", label: "Arrepentimientos" },
   ] },
   { key: "productos", label: "Productos", href: "/admin/productos", items: [
     { href: "/admin/productos", label: "Todos los productos" },
