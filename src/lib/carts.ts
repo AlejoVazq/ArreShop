@@ -57,7 +57,7 @@ export async function restoreCart(storeSlug: string, token: string): Promise<{ l
     if (l.variant.stock !== null && l.variant.stock <= 0) { missing.push(label); continue; }
     lines.push({
       variantId: l.variant.id, productId: l.variant.productId, slug: l.variant.product.slug, name: l.variant.product.name, variantTitle: l.variant.title,
-      price: l.unitPrice, image: l.variant.product.images[0]?.url ?? null, qty: Math.min(it.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
+      price: l.unitPrice, image: l.image, qty: Math.min(it.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
     });
   }
   return { lines, missing };

@@ -24,5 +24,12 @@ const SIESTA: Record<string, Pick<SampleProduct, "name" | "desc" | "images">> = 
 export function demoCatalog(slug: string): Vertical | null {
   if (slug !== ROPA_DEMO_SLUG) return null;
   const v = getVertical("indumentaria");
-  return { ...v, samples: v.samples.map((s) => ({ ...s, ...SIESTA[s.name] })) };
+  return {
+    ...v,
+    samples: v.samples.map((s) => ({ ...s, ...SIESTA[s.name] })),
+    demo: v.demo && {
+      ...v.demo,
+      collections: v.demo.collections.map((c) => ({ ...c, name: "Drop 01: Hora de la siesta", description: "De una a cinco no atiende nadie. Cinco estampas y dos abrigos para la única hora en que el barrio es tuyo.", image: F + "hoodie-hora-muerta-negro.jpg" })),
+    },
+  };
 }

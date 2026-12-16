@@ -200,7 +200,18 @@
 @keyframes velo { from { opacity: 0; } }
 .cajon-izq { animation: cajon-izq 260ms var(--ease-out-expo); }
 .cajon-der { animation: cajon-der 260ms var(--ease-out-expo); }
+@keyframes cajon-abajo { from { transform: translateY(100%); } }
+.cajon-hoja { animation: cajon-abajo 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+@media (min-width: 640px) { .cajon-hoja { animation-name: cajon-der; } }
 .velo { animation: velo 200ms ease-out; }
+/* Tienda: los controles responden al toque sin esperar el doble toque y no seleccionan su texto */
+.store-theme :is(a, button, summary, label) { touch-action: manipulation; }
+.store-theme :is(button, summary) { user-select: none; -webkit-user-select: none; }
+/* Acordeones de la ficha */
+.acordeon > summary { list-style: none; cursor: pointer; }
+.acordeon > summary::-webkit-details-marker { display: none; }
+.acordeon > summary .signo { transition: rotate 200ms var(--ease-out-expo); }
+.acordeon[open] > summary .signo { rotate: 45deg; }
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
 .font-store-moderna {

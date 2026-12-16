@@ -2,12 +2,13 @@
  * Crea la demo pública de ropa (SIESTA) si no existe. Se puede correr las veces que haga falta.
  *
  *   npx tsx scripts/demos-ropa.ts
+ *   npx tsx scripts/demos-ropa.ts --restablecer   (vuelve a cargar productos, promos, colecciones y guías de la demo)
  *
  * Necesita las variables del .env (DATABASE_URL).
  */
 import path from "node:path";
 import { db } from "../src/lib/db";
-import { createDemoStore } from "../src/lib/demos";
+import { createDemoStore, resetDemoStore } from "../src/lib/demos";
 import { ROPA_DEMO_SLUG } from "../src/lib/demo-catalogs";
 
 /** Devuelve true si la creó. */
@@ -40,10 +41,21 @@ export async function ensureRopaDemo(): Promise<boolean> {
   return true;
 }
 
+/** Vuelve la demo al catálogo actual del código. Solo toca la demo: resetDemoStore rechaza cualquier otra tienda. */
+export async function refreshRopaDemo() {
+  const s = await db.store.findUniqueOrThrow({ where: { slug: ROPA_DEMO_SLUG }, select: { id: true } });
+  await resetDemoStore(s.id);
+  await db.store.update({ where: { id: s.id }, data: { installments: 3 } });
+}
+
 if (process.argv[1] && path.basename(process.argv[1]).startsWith("demos-ropa")) {
   const base = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const reset = process.argv.includes("--restablecer");
   ensureRopaDemo()
-    .then((made) => console.log(`${made ? "Creada" : "Ya existía (no se tocó)"}: ${base}/${ROPA_DEMO_SLUG}`))
+    .then(async (made) => {
+      if (!made && reset) await refreshRopaDemo();
+      console.log(`${made ? "Creada" : reset ? "Restablecida" : "Ya existía (no se tocó)"}: ${base}/${ROPA_DEMO_SLUG}`);
+    })
     .catch((e) => {
       console.error(e);
       process.exitCode = 1;

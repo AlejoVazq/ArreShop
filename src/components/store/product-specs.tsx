@@ -5,7 +5,7 @@ const ICONS: Record<string, LucideIcon> = { sun: Sun, droplet: Droplets, home: H
 
 /** Ficha del rubro en la página de producto: los campos con ícono van en fichas, el resto en una lista.
  *  Solo muestra claves que el rubro actual conoce (las viejas quedan guardadas pero ocultas). */
-export function ProductSpecsView({ attributes, vertical }: { attributes: unknown; vertical: string | null }) {
+export function ProductSpecsView({ attributes, vertical, plain = false }: { attributes: unknown; vertical: string | null; /** Sin título ni margen: va dentro de un acordeón. */ plain?: boolean }) {
   const v = getVertical(vertical);
   const a = (attributes && typeof attributes === "object" ? attributes : {}) as Record<string, unknown>;
   const rows = v.attributeFields
@@ -15,8 +15,8 @@ export function ProductSpecsView({ attributes, vertical }: { attributes: unknown
   const tiles = rows.filter((r) => r.f.icon && ICONS[r.f.icon]);
   const list = rows.filter((r) => !(r.f.icon && ICONS[r.f.icon]));
   return (
-    <section className="mt-8" aria-labelledby="specs-title">
-      <h2 id="specs-title" className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{v.specsTitle}</h2>
+    <section className={plain ? "-mt-3" : "mt-8"} aria-label={v.specsTitle}>
+      {plain ? null : <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">{v.specsTitle}</h2>}
       {tiles.length ? (
         <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map(({ f, value }) => {

@@ -5,6 +5,8 @@ import bcrypt from "bcryptjs";
 import { token } from "./token";
 import { addSampleProducts, createStoreFor } from "./store-setup";
 import { demoCatalog } from "./demo-catalogs";
+import { getVertical } from "./verticals";
+import { slugify } from "./domain/slug";
 
 /** Email del dueño oculto de una demo. No se muestra ni se usa para entrar: el superadmin entra por impersonación. */
 export const demoOwnerEmail = (slug: string) => `demo+${slug}@mitienda.local`;
@@ -69,11 +71,31 @@ export async function createDemoStore(input: DemoInput): Promise<Store> {
       isDemo: true, demoNote: input.note ?? null, onboardingDone: true,
       transferEnabled: true, transferAlias: "demo.arreshop", transferHolder: input.name, cashEnabled: true,
       pickupEnabled: true, pickupAddress: input.address ?? null, city: input.city ?? null, address: input.address ?? null,
+      installments: getVertical(input.vertical).demo?.installments ?? 0,
       instagram: input.instagram ?? null, pickupHours: input.pickupHours ?? null,
     },
   });
+  await addDemoExtras(store.id, store.slug, store.vertical);
   await addSampleOrders(store.id);
   return updated;
+}
+
+/** Promos y colecciones de muestra del rubro. Solo en demos: buscan los productos por nombre y las categorías por slug. */
+async function addDemoExtras(storeId: string, slug: string, verticalId: string | null) {
+  const v = demoCatalog(slug) ?? getVertical(verticalId);
+  if (!v.demo) return;
+  const cats = await db.category.findMany({ where: { storeId }, select: { id: true, slug: true } });
+  const catId = (i: number) => cats.find((c) => c.slug === slugify(v.categories[i].name))?.id;
+  for (const [i, p] of v.demo.promotions.entries())
+    await db.promotion.create({
+      data: { storeId, name: p.name, type: p.type, buyQty: p.buyQty, payQty: p.payQty ?? null, packPrice: p.packPrice ?? null, categoryIds: p.cats.flatMap((c) => catId(c) ?? []), sortOrder: i },
+    });
+  for (const [i, c] of v.demo.collections.entries()) {
+    const products = await db.product.findMany({ where: { storeId, name: { in: c.samples.map((n) => v.samples[n].name) } }, select: { id: true } });
+    await db.collection.create({
+      data: { storeId, name: c.name, slug: slugify(c.name), description: c.description, imageUrl: c.image ?? null, showInHome: true, showInMenu: !!c.inMenu, sortOrder: i, products: { connect: products } },
+    });
+  }
 }
 
 async function requireDemo(storeId: string) {
@@ -82,7 +104,7 @@ async function requireDemo(storeId: string) {
   return s;
 }
 
-/** Vuelve la demo a su estado inicial: borra pedidos, clientes, cupones, productos y categorías, y recrea muestras y pedidos. */
+/** Vuelve la demo a su estado inicial: borra pedidos, clientes, cupones, promos, colecciones, guías de talles, productos y categorías, y recrea las muestras. */
 export async function resetDemoStore(storeId: string): Promise<void> {
   const s = await requireDemo(storeId);
   await db.$transaction(async (tx) => {
@@ -94,11 +116,15 @@ export async function resetDemoStore(storeId: string): Promise<void> {
     if (cvus.length) await tx.cvuCredit.deleteMany({ where: { cvu: { in: cvus } } });
     await tx.customer.deleteMany({ where: { storeId } });
     await tx.coupon.deleteMany({ where: { storeId } });
+    await tx.promotion.deleteMany({ where: { storeId } });
+    await tx.collection.deleteMany({ where: { storeId } });
     await tx.product.deleteMany({ where: { storeId } }); // variantes, fotos, opciones y movimientos de stock en cascada
     await tx.category.deleteMany({ where: { storeId } });
     await tx.section.deleteMany({ where: { storeId } });
+    await tx.sizeChart.deleteMany({ where: { storeId } });
   });
   await addSampleProducts(storeId, s.vertical, demoCatalog(s.slug));
+  await addDemoExtras(storeId, s.slug, s.vertical);
   await addSampleOrders(storeId);
 }
 

@@ -2,11 +2,20 @@
 import { useEffect, useState, useTransition } from "react";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { subscribeStockAlertAction } from "@/app/[store]/stock-alert-actions";
+import { useChoice } from "./choice";
 import { outlineBtn } from "./styles";
 import { cn } from "@/lib/utils";
 
-/** "Avisame cuando haya stock" para las variantes agotadas del producto. */
+/**
+ * "Avisame cuando haya stock" para las variantes agotadas. Si hay otras con stock queda en una línea, y se abre solo
+ * al elegir una agotada (con esa variante ya puesta).
+ */
 export function StockAlertFormView({ storeSlug, variants }: { storeSlug: string; variants: { id: string; title: string }[] }) {
+  const { variants: all, variant } = useChoice();
+  const everyOut = variants.length >= all.length;
+  const [asked, setAsked] = useState(false);
+  const chosen = variant && variants.some((v) => v.id === variant.id) ? variant.id : null;
+  useEffect(() => { if (chosen) setVariantId(chosen); }, [chosen]);
   const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
   const [email, setEmail] = useState("");
   useEffect(() => {
@@ -17,6 +26,13 @@ export function StockAlertFormView({ storeSlug, variants }: { storeSlug: string;
   const [pending, start] = useTransition();
   if (!variants.length) return null;
   const field = "h-11 min-w-0 rounded-[6px] border border-t-line bg-white px-3 text-[16px] outline-none focus:border-t-ink";
+
+  if (!everyOut && !asked && !chosen && !done)
+    return (
+      <button type="button" onClick={() => setAsked(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 text-left text-[14.5px] underline underline-offset-4">
+        <BellRing className="h-4 w-4 shrink-0" strokeWidth={1.75} /> ¿No está lo que buscás? Te avisamos cuando vuelva
+      </button>
+    );
 
   return (
     <div className="mt-6 rounded-[6px] border border-t-line p-4">

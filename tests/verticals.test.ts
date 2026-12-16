@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { demoCatalog, ROPA_DEMO_SLUG } from "@/lib/demo-catalogs";
+import { parseChart } from "@/lib/domain/size-chart";
+import { normalizeValue } from "@/lib/domain/colors";
 import { attributesSchema, getVertical, listVerticals } from "@/lib/verticals";
 
 describe("registro de rubros", () => {
@@ -134,6 +136,28 @@ describe("rubro indumentaria y demo SIESTA", () => {
       for (const k of Object.keys(s.stock ?? {})) expect(titles, `${s.name}: ${k}`).toContain(k);
       const colors = s.options?.find((o) => o.name === "Color")?.values ?? [];
       for (const i of s.images ?? []) if (i.color) expect(colors, s.name).toContain(i.color);
+    }
+  });
+  it("cada guía es válida y cubre todos los talles de los productos que la usan", () => {
+    for (const { cats: _, ...c } of v.sizeCharts!) expect("value" in parseChart(c), c.name).toBe(true);
+    for (const s of v.samples) {
+      const sizes = s.options?.find((o) => o.name === "Talle")?.values;
+      const chart = s.chart !== undefined ? v.sizeCharts![s.chart] : v.sizeCharts!.find((c) => c.cats.includes(s.cat));
+      if (!sizes || !chart) continue;
+      expect(chart.rows.map((r) => normalizeValue(r.size)), s.name).toEqual(expect.arrayContaining(sizes.map(normalizeValue)));
+    }
+  });
+  it("las promos y colecciones de la demo apuntan a muestras que existen y convienen", () => {
+    for (const cat of [v, siesta]) {
+      for (const p of cat.demo!.promotions) {
+        const list = cat.samples.filter((s) => p.cats.includes(s.cat));
+        expect(list.length, p.name).toBeGreaterThan(0);
+        if (p.packPrice) expect(Math.max(...list.map((s) => s.price)) * p.buyQty, p.name).toBeGreaterThan(p.packPrice);
+      }
+      for (const c of cat.demo!.collections) {
+        for (const i of c.samples) expect(cat.samples[i], `${c.name}: ${i}`).toBeDefined();
+        if (c.image) expect(existsSync(`public${c.image}`), c.image).toBe(true);
+      }
     }
   });
   it("todas las fotos existen en el repo", () => {

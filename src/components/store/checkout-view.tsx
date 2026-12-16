@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronDown, Loader2, Lock } from "lucide-react";
 import { useCart } from "./cart";
 import { formatARS } from "@/lib/domain/money";
-import { computeTotals } from "@/lib/domain/cart";
+import { bestTotals } from "@/lib/domain/cart";
 import { LoyaltyCode, type LoyaltySession } from "./loyalty-code";
 import { refKey } from "./ref-capture";
 import { ProductThumb } from "@/components/product-thumb";
@@ -29,6 +29,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const [coupon, setCoupon] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [attempt, setAttempt] = useState(0); // sube con cada rechazo del servidor: se vuelve a cotizar
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [ref, setRef] = useState("");
   const [loy, setLoy] = useState<(LoyaltySession & { email: string }) | null>(null);
@@ -79,7 +80,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, coupon, ref, storeSlug]);
+  }, [ready, key, coupon, ref, storeSlug, attempt]);
 
   if (!ready || loading) return <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-t-ink-2" /></div>;
   if (!lines.length && !pending)
@@ -93,17 +94,20 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
 
   const shipOpt = quote.shipping.find((o) => o.id === ship);
   const isTransfer = pay === "TRANSFER" || pay === "CVU";
-  const totals = computeTotals({
+  const { uses, totals } = bestTotals({
     items: quote.lines.map((l) => ({ unitPrice: l.price, qty: l.qty })),
-    shippingCost: shipOpt?.price ?? 0,
+    shipping: { withPromo: shipOpt?.price ?? 0, plain: shipOpt?.pricePlain ?? 0 },
+    promoDiscount: quote.promo.discount,
     coupon: quote.coupon ?? (quote.referralOk && quote.loyalty ? { type: "PERCENT", value: quote.loyalty.referredDiscountPercent } : null),
     extraPercentOff: isTransfer ? quote.transferDiscount : 0,
   });
+  const usesPromo = uses === "promo";
+  const promoOff = usesPromo ? quote.promo.discount : 0;
   // Puntos: el saldo se confirmó con el código para este email; el servidor vuelve a validar todo.
   const lc = quote.loyalty;
   const loyOk = !!(lc && loy && loy.email === form.email.trim().toLowerCase());
   const ptsCap = lc && loyOk
-    ? Math.min(loy!.balance, Math.floor((totals.subtotal * lc.maxRedeemPercent) / 100 / lc.pointValueCents), Math.floor((totals.subtotal - totals.discount) / lc.pointValueCents))
+    ? Math.min(loy!.balance, Math.floor(((totals.subtotal - promoOff) * lc.maxRedeemPercent) / 100 / lc.pointValueCents), Math.floor((totals.subtotal - totals.discount) / lc.pointValueCents))
     : 0;
   const pts = lc && usePts && ptsCap >= lc.minRedeem && ptsCap > 0 ? ptsCap : 0;
   if (pts && lc) {
@@ -119,9 +123,10 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     setError(null);
     localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
     start(async () => {
-      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined, loyaltyToken: pts ? loy?.token : undefined, pointsToUse: pts || undefined, referralCode: ref || undefined });
+      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined, loyaltyToken: pts ? loy?.token : undefined, pointsToUse: pts || undefined, referralCode: ref || undefined, promoDiscount: quote?.promo.discount });
       if ("error" in r) {
         setError(r.error);
+        setAttempt((n) => n + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
@@ -185,11 +190,13 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
               <button type="button" onClick={() => setCoupon(couponInput.trim())} className="h-11 shrink-0 rounded-[6px] border-[1.5px] border-t-ink px-4 text-[14px] font-bold hover:bg-t-soft">Aplicar</button>
             </div>
             {quote.couponError ? <p className="mt-2 text-[13.5px] font-medium text-bad">{quote.couponError}</p> : null}
-            {quote.coupon ? <p className="mt-2 text-[13.5px] font-medium text-ok">Cupón {quote.coupon.code} aplicado</p> : null}
-            {!quote.coupon && quote.referralOk && lc ? <p className="mt-2 text-[13.5px] font-medium text-ok">{lc.referredDiscountPercent}% off por invitación, si es tu primera compra</p> : null}
+            {quote.coupon && !usesPromo ? <p className="mt-2 text-[13.5px] font-medium text-ok">Cupón {quote.coupon.code} aplicado</p> : null}
+            {quote.coupon && usesPromo ? <p className="mt-2 text-[13.5px] text-t-ink-2">El cupón {quote.coupon.code} no se suma a las promos. Te dejamos la promo, que te conviene más.</p> : null}
+            {!quote.coupon && !usesPromo && quote.referralOk && lc ? <p className="mt-2 text-[13.5px] font-medium text-ok">{lc.referredDiscountPercent}% off por invitación, si es tu primera compra</p> : null}
             <dl className="tabular mt-4 space-y-2 border-t border-t-line pt-4 text-[15px]">
               <div className="flex justify-between"><dt className="text-t-ink-2">Subtotal</dt><dd>{formatARS(totals.subtotal)}</dd></div>
-              {totals.discount > 0 ? <div className="flex justify-between text-ok"><dt>Descuentos</dt><dd>− {formatARS(totals.discount)}</dd></div> : null}
+              {promoOff ? <div className="flex justify-between gap-4 text-ok"><dt className="min-w-0">{quote.promo.names.join(" + ")}</dt><dd className="shrink-0">− {formatARS(promoOff)}</dd></div> : null}
+              {totals.discount - promoOff > 0 ? <div className="flex justify-between text-ok"><dt>{promoOff ? "Otros descuentos" : "Descuentos"}</dt><dd>− {formatARS(totals.discount - promoOff)}</dd></div> : null}
               <div className="flex justify-between"><dt className="text-t-ink-2">Envío</dt><dd>{shipOpt ? (totals.shipping ? formatARS(totals.shipping) : "Gratis") : "—"}</dd></div>
               <div className="flex justify-between border-t border-t-line pt-3 text-[19px] font-bold"><dt>Total</dt><dd>{formatARS(totals.total)}</dd></div>
             </dl>
@@ -212,7 +219,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
             ) : (
               <div className="flex flex-col gap-2">
                 {quote.shipping.map((o) => (
-                  <Radio key={o.id} name="ship" checked={ship === o.id} onChange={() => setShip(o.id)} title={o.label} detail={o.detail} right={o.price ? formatARS(o.price) : "Gratis"} />
+                  <Radio key={o.id} name="ship" checked={ship === o.id} onChange={() => setShip(o.id)} title={o.label} detail={o.detail} right={(usesPromo ? o.price : o.pricePlain) ? formatARS(usesPromo ? o.price : o.pricePlain) : "Gratis"} />
                 ))}
               </div>
             )}

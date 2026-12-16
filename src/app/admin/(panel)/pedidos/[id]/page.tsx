@@ -137,7 +137,8 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             </ul>
             <dl className="tabular space-y-1.5 border-t border-filete px-5 py-4 text-[14.5px]">
               <Row k="Subtotal" v={formatARS(o.subtotal)} />
-              {o.discount > 0 ? <Row k={`Descuento${o.couponCode ? ` (${o.couponCode})` : ""}`} v={`− ${formatARS(o.discount)}`} /> : null}
+              {o.promoDiscount > 0 ? <Row k={`Promo: ${o.promoName ?? "descuento"}`} v={`− ${formatARS(o.promoDiscount)}`} /> : null}
+              {o.discount - o.promoDiscount > 0 ? <Row k={`Descuento${o.couponCode ? ` (${o.couponCode})` : ""}`} v={`− ${formatARS(o.discount - o.promoDiscount)}`} /> : null}
               <Row k={o.shippingLabel} v={o.shippingCost ? formatARS(o.shippingCost) : "Gratis"} />
               <div className="flex justify-between border-t border-filete pt-2 text-[17px] font-extrabold">
                 <dt>Total</dt>

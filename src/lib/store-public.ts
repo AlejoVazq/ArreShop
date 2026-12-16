@@ -8,6 +8,7 @@ export const getPublicStore = cache(async (slug: string) => {
     include: {
       categories: { orderBy: { sortOrder: "asc" } },
       sections: { orderBy: { sortOrder: "asc" } },
+      collections: { orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], select: { id: true, name: true, slug: true, description: true, imageUrl: true, showInHome: true, showInMenu: true } },
       pages: { where: { published: true }, orderBy: { title: "asc" }, select: { title: true, slug: true } },
       _count: { select: { shippingZones: { where: { active: true } } } },
     },
@@ -25,6 +26,7 @@ export const adultSelect = {
 
 export const productCardInclude = {
   images: { orderBy: { sortOrder: "asc" as const }, take: 2 },
+  options: { orderBy: { sortOrder: "asc" as const }, select: { name: true, values: true } },
   variants: { select: { id: true, title: true, stock: true, price: true } },
   category: adultCategory,
   bundleItems: adultSelect.bundleItems,

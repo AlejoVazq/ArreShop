@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Store, Truck } from "lucide-react";
+import { Plus, Store, Truck } from "lucide-react";
 import { db } from "@/lib/db";
-import { adultSelect, getPublicStore } from "@/lib/store-public";
+import { buyExtras, loadProduct } from "@/lib/product-page";
 import { isAdultProduct } from "@/lib/domain/adult";
 import { formatARS } from "@/lib/domain/money";
 import { ProductBuy } from "@/components/store/product-buy";
@@ -15,41 +15,29 @@ import { relatedProducts } from "@/lib/related";
 import { reviewStats } from "@/lib/reviews";
 import { ReviewsListView } from "@/components/store/reviews-summary";
 import { appUrl } from "@/lib/utils";
-import { bundleStock } from "@/lib/domain/bundles";
+import { ChoiceProvider } from "@/components/store/choice";
+import { getVertical } from "@/lib/verticals";
 import { ProductSpecs, RelatedProducts, ReviewsSummary, StockAlertForm } from "@/components/store/slots";
 import { wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
 
 type P = { params: Promise<{ store: string; slug: string }> };
 
-async function load(storeSlug: string, slug: string) {
-  const s = await getPublicStore(storeSlug);
-  if (!s || s.status !== "ACTIVE") return null;
-  const p = await db.product.findFirst({
-    where: { storeId: s.id, slug, published: true },
-    include: {
-      images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" } }, variants: true, category: { include: { section: { select: { ageRestricted: true } } } },
-      bundleItems: { select: { qty: true, variant: { select: { stock: true, title: true, product: { select: { name: true, slug: true, published: true, ageRestricted: true, category: adultSelect.category } } } } } },
-    },
-  });
-  // Combo: su única variante toma el stock que permiten los componentes.
-  if (p?.kind === "BUNDLE" && p.variants[0]) p.variants[0].stock = bundleStock(p.bundleItems.map((b) => ({ qty: b.qty, stock: b.variant.stock })));
-  return p ? { s, p } : null;
-}
-
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { store, slug } = await params;
-  const r = await load(store, slug);
+  const r = await loadProduct(store, slug);
   if (!r) return {};
   return productMetadata(r.p, isAdultProduct(r.p, r.s.adultOnly), r.s.name);
 }
 
 export default async function ProductPage({ params }: P) {
   const { store, slug } = await params;
-  const r = await load(store, slug);
+  const r = await loadProduct(store, slug);
   if (!r) notFound();
   const { s, p } = r;
   if (await storeLocked(s)) return null; // el layout muestra el aviso +18
+  const extras = await buyExtras(r);
+  const changes = extras.urban ? await db.storePage.findFirst({ where: { storeId: s.id, slug: "cambios", published: true }, select: { title: true, content: true } }) : null;
   const [related, stats, reviews] = await Promise.all([
     relatedProducts(s.id, p.id, 4),
     s.reviewsEnabled ? reviewStats(p.id) : null,
@@ -67,20 +55,34 @@ export default async function ProductPage({ params }: P) {
       : null,
   ].filter((d) => !!d);
 
+  const specs = <ProductSpecs product={ref} attributes={p.attributes} vertical={s.vertical} plain={extras.urban} />;
+  const deliveryRows = delivery.map((d) => (
+    <li key={d.title} className={cn("flex gap-3 py-3.5", !extras.urban && "px-4")}>
+      <d.icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} />
+      <span className="text-[14.5px]">
+        <b className="block">{d.title}</b>
+        <span className="text-t-ink-2">{d.text}</span>
+      </span>
+    </li>
+  ));
+  const hasSpecs = getVertical(s.vertical).attributeFields.some((f) => {
+    const v = (p.attributes as Record<string, unknown> | null)?.[f.key];
+    return v !== undefined && v !== "";
+  });
+
   const content = (
+    <ChoiceProvider key={p.id} options={r.options} variants={r.variants}>
     <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12">
       <div className="md:sticky md:top-32 md:self-start">
-        <Gallery images={p.images.map((i) => i.url)} name={p.name} />
+        <Gallery images={r.buy.images} name={p.name} />
       </div>
       <div className="min-w-0">
         <h1 className="break-words text-[26px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[34px]">{p.name}</h1>
         <ReviewsSummary stats={stats} />
         <ProductBuy
           storeSlug={s.slug}
-          transferPct={transferPct}
-          product={{ id: p.id, slug: p.slug, name: p.name, price: p.price, comparePrice: p.comparePrice, image: p.images[0]?.url ?? null }}
-          options={p.options.map((o) => ({ name: o.name, values: o.values }))}
-          variants={p.variants.map((v) => ({ id: v.id, title: v.title, optionValues: v.optionValues, price: v.price ?? p.price, stock: v.stock }))}
+          product={r.buy}
+          extras={extras}
         />
         {p.kind === "BUNDLE" && p.bundleItems.length ? (
           <div className="mt-6">
@@ -99,28 +101,28 @@ export default async function ProductPage({ params }: P) {
           </div>
         ) : null}
         <StockAlertForm storeSlug={s.slug} variants={p.kind === "BUNDLE" ? [] : p.variants} />
-        {delivery.length ? (
-          <ul className="mt-7 divide-y divide-t-line rounded-[6px] border border-t-line">
-            {delivery.map((d) => (
-              <li key={d.title} className="flex gap-3 px-4 py-3.5">
-                <d.icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} />
-                <span className="text-[14.5px]">
-                  <b className="block">{d.title}</b>
-                  <span className="text-t-ink-2">{d.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {p.description ? (
-          <section className="mt-8">
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Descripción</h2>
-            <p className="mt-3 max-w-[65ch] whitespace-pre-line break-words text-[15.5px] leading-relaxed">{p.description}</p>
-          </section>
-        ) : null}
-        <ProductSpecs product={ref} attributes={p.attributes} vertical={s.vertical} />
+        {extras.urban ? (
+          <div className="mt-8 border-b border-t-line">
+            {p.description ? <Fold title="Descripción" open><p className="max-w-[65ch] whitespace-pre-line break-words text-[15.5px] leading-relaxed">{p.description}</p></Fold> : null}
+            {hasSpecs ? <Fold title={getVertical(s.vertical).specsTitle}>{specs}</Fold> : null}
+            {delivery.length ? <Fold title="Envíos y retiro"><ul className="-my-3.5 divide-y divide-t-line">{deliveryRows}</ul></Fold> : null}
+            {changes ? <Fold title={changes.title}><p className="max-w-[65ch] whitespace-pre-line break-words text-[15px] leading-relaxed">{changes.content}</p></Fold> : null}
+          </div>
+        ) : (
+          <>
+            {delivery.length ? <ul className="mt-7 divide-y divide-t-line rounded-[6px] border border-t-line">{deliveryRows}</ul> : null}
+            {p.description ? (
+              <section className="mt-8">
+                <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-t-ink-2">Descripción</h2>
+                <p className="mt-3 max-w-[65ch] whitespace-pre-line break-words text-[15.5px] leading-relaxed">{p.description}</p>
+              </section>
+            ) : null}
+            {specs}
+          </>
+        )}
       </div>
     </div>
+    </ChoiceProvider>
   );
 
   return (
@@ -147,6 +149,16 @@ export default async function ProductPage({ params }: P) {
       ) : null}
       <RelatedProducts storeSlug={s.slug} products={related} transferPct={transferPct} />
     </div>
+  );
+}
+
+/** Acordeón de la ficha (estilo Urbana). <details> nativo: funciona sin JavaScript y el buscador del navegador lo abre. */
+function Fold({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="acordeon border-t border-t-line" open={open}>
+      <summary className="flex min-h-13 items-center justify-between gap-4 py-3 text-[16px] font-bold">{title}<Plus aria-hidden className="signo h-5 w-5 shrink-0" strokeWidth={1.75} /></summary>
+      <div className="pb-6 pt-1">{children}</div>
+    </details>
   );
 }
 

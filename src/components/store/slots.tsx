@@ -13,8 +13,8 @@ import { ReviewsSummaryView } from "./reviews-summary";
 
 type ProductRef = { id: string; storeId: string };
 
-export function ProductSpecs({ attributes, vertical }: { product: ProductRef; attributes: unknown; vertical: string | null }) {
-  return <ProductSpecsView attributes={attributes} vertical={vertical} />;
+export function ProductSpecs({ attributes, vertical, plain }: { product: ProductRef; attributes: unknown; vertical: string | null; plain?: boolean }) {
+  return <ProductSpecsView attributes={attributes} vertical={vertical} plain={plain} />;
 }
 
 /** Estrellas junto al título: solo si la tienda tiene reseñas activas y hay alguna publicada. */

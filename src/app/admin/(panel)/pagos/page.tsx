@@ -1,6 +1,6 @@
 import { Banknote, Landmark, ScanLine, Wallet } from "lucide-react";
 import { requireStore } from "@/lib/auth";
-import { Badge, Card, Field, Input, PageHeader, Toggle } from "@/components/ui";
+import { Badge, Card, Field, Input, PageHeader, Select, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { cvuAvailableFor, cvuProviderInfo } from "@/lib/payments/cvu";
 import { savePaymentsAction } from "../settings-actions";
@@ -79,6 +79,12 @@ export default async function PaymentsPage() {
               </Field>
               <Field label="Public Key (opcional)" htmlFor="mpPublicKey">
                 <Input id="mpPublicKey" name="mpPublicKey" defaultValue={s.mpPublicKey ?? ""} autoComplete="off" />
+              </Field>
+              <Field label="Anunciar cuotas sin interés" htmlFor="installments" hint="Solo muestra “3 cuotas sin interés de $X” en los productos. Las cuotas se activan en tu cuenta de Mercado Pago: elegí acá lo mismo que tengas ahí.">
+                <Select id="installments" name="installments" defaultValue={String(s.installments)}>
+                  <option value="0">No mostrar</option>
+                  {[2, 3, 6, 9, 12].map((n) => <option key={n} value={n}>{n} cuotas</option>)}
+                </Select>
               </Field>
             </div>
           </Section>

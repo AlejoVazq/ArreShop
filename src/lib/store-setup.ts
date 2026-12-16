@@ -60,12 +60,18 @@ export async function addSampleProducts(storeId: string, verticalId: string | nu
     });
     sections.set(sec.slug, row.id);
   }
+  const charts: string[] = [];
+  for (const { cats: _, ...c } of v.sizeCharts ?? []) {
+    const had = await db.sizeChart.findFirst({ where: { storeId, name: c.name }, select: { id: true } });
+    charts.push((had ?? (await db.sizeChart.create({ data: { storeId, ...c }, select: { id: true } }))).id);
+  }
+  const chartOfCat = (i: number) => charts[(v.sizeCharts ?? []).findIndex((c) => c.cats.includes(i))] ?? null;
   const cats = [];
   for (const [i, c] of v.categories.entries())
     cats.push(await db.category.upsert({
       where: { storeId_slug: { storeId, slug: slugify(c.name) } },
       update: {},
-      create: { storeId, name: c.name, slug: slugify(c.name), sortOrder: i, ageRestricted: c.ageRestricted ?? false, sectionId: (c.section && sections.get(c.section)) || null },
+      create: { storeId, name: c.name, slug: slugify(c.name), sortOrder: i, ageRestricted: c.ageRestricted ?? false, sectionId: (c.section && sections.get(c.section)) || null, sizeChartId: chartOfCat(i) },
     }));
   const created: { variants: { id: string }[] }[] = [];
   for (const [i, it] of v.samples.entries()) {
@@ -76,7 +82,8 @@ export async function addSampleProducts(storeId: string, verticalId: string | nu
       data: {
         storeId, name: it.name, slug: await uniqueProductSlug(storeId, it.name), description: it.desc, price: it.price,
         comparePrice: it.compare ?? null, categoryId: cats[it.cat]?.id, featured: ownFeatured ? !!it.featured : i < 8,
-        attributes: it.attributes ?? {}, images: { create: (it.images ?? (it.image ? [{ url: it.image }] : [])).map((x, j) => ({ url: x.url, sortOrder: j })) },
+        attributes: it.attributes ?? {}, images: { create: (it.images ?? (it.image ? [{ url: it.image }] : [])).map((x, j) => ({ url: x.url, color: x.color ?? null, sortOrder: j })) },
+        sizeChartId: it.chart === undefined ? null : (charts[it.chart] ?? null),
         ageRestricted: v.categories[it.cat]?.ageRestricted ?? false,
         options: { create: options.map((o, j) => ({ name: o.name, values: o.values, sortOrder: j })) },
         variants: { create: combos.map((c, j) => ({ title: c.join(" / "), optionValues: c, stock: it.stock?.[c.join(" / ")] ?? 10, barcode: j === 0 ? (it.barcode ?? null) : null })) },

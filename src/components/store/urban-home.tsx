@@ -3,6 +3,7 @@ import { ArrowRight, type LucideIcon } from "lucide-react";
 import { ProductThumb } from "@/components/product-thumb";
 import { AdultBlur } from "./adult";
 import { Carousel } from "./carousel";
+import { CollectionBanner, type CollectionCard } from "./collection-banner";
 import { Grid, SectionHead } from "./home-parts";
 import { ProductCard, type CardProduct } from "./product-card";
 import { wrap } from "./styles";
@@ -15,10 +16,12 @@ type Category = { id: string; name: string; slug: string; image: string | null; 
  * Portada del estilo Urbana: imagen a todo el ancho, novedades, categorías con foto grande, ofertas, destacados y
  * texto de marca. Recibe todo ya filtrado (stock, +18) desde la página: acá no se consulta la base.
  */
-export function UrbanHome({ store, benefits, latest, categories, offers, combos, featured, transferPct, visit }: {
+export function UrbanHome({ store, benefits, latest, promos, collections, categories, offers, combos, featured, transferPct, visit }: {
   store: { slug: string; name: string; title: string; text: string | null; description: string | null; bannerUrl: string | null; bannerMobileUrl: string | null };
   benefits: { icon: LucideIcon; title: string; text: string }[];
   latest: Product[];
+  promos: { id: string; name: string; label: string }[];
+  collections: CollectionCard[];
   categories: Category[];
   offers: Product[];
   /** Bloque de combos ya armado (o null). */
@@ -60,6 +63,30 @@ export function UrbanHome({ store, benefits, latest, categories, offers, combos,
       ) : (
         <p className={cn(wrap, "py-16 text-center text-t-ink-2")}>{store.name} está cargando sus productos. Volvé en unos días.</p>
       )}
+
+      {promos.length ? (
+        <section className="mt-14 bg-[var(--promo)] text-[var(--promo-contrast)] sm:mt-20" aria-label="Promociones">
+          <ul className={cn(wrap, "divide-y divide-current/25 sm:flex sm:divide-x sm:divide-y-0")}>
+            {promos.map((x) => (
+              <li key={x.id} className="min-w-0 flex-1 sm:first:-ml-6 sm:last:-mr-6">
+                <Link href={`${all}?promo=${x.id}`} className="group flex h-full items-center justify-between gap-5 py-7 sm:px-6 sm:py-12">
+                  <span className="min-w-0">
+                    <span className="titulo-urbano tabular block text-[clamp(36px,10vw,44px)] leading-[0.95] sm:text-[clamp(38px,4.6vw,62px)]">{x.label}</span>
+                    <span className="mt-2 block text-[16px] font-semibold sm:text-[18px]">{x.name}</span>
+                  </span>
+                  <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {collections.length ? (
+        <section className={cn("flex flex-col gap-px", promos.length ? "" : "mt-14 sm:mt-20")} aria-label="Colecciones">
+          {collections.map((c) => <CollectionBanner key={c.id} storeSlug={store.slug} c={c} />)}
+        </section>
+      ) : null}
 
       {categories.length > 1 ? (
         <section className="mt-14 sm:mt-20" aria-label="Categorías">

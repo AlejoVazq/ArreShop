@@ -10,7 +10,8 @@ import { trapTab } from "@/lib/focus-trap";
 export function Drawer({ open, onClose, side = "right", title, children, footer }: {
   open: boolean;
   onClose: () => void;
-  side?: "left" | "right";
+  /** "sheet": desde abajo en celular, cajón derecho en pantallas más grandes. */
+  side?: "left" | "right" | "sheet";
   title: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -41,8 +42,10 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          "absolute top-0 flex h-full w-[min(420px,88vw)] flex-col bg-white text-t-ink outline-none",
-          side === "right" ? "cajon-der right-0 border-l border-t-line" : "cajon-izq left-0 border-r border-t-line",
+          "absolute flex flex-col bg-white text-t-ink outline-none",
+          side === "sheet" ? "cajon-hoja inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[14px] sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:w-[460px] sm:rounded-none sm:border-l sm:border-t-line" : "top-0 h-full w-[min(420px,88vw)]",
+          side === "right" && "cajon-der right-0 border-l border-t-line",
+          side === "left" && "cajon-izq left-0 border-r border-t-line",
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-t-line px-5">
@@ -51,7 +54,7 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
         {footer ? <div className="shrink-0 border-t border-t-line p-5">{footer}</div> : null}
       </div>
     </div>,

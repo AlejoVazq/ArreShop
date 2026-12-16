@@ -2,7 +2,10 @@ import "server-only";
 import type { PaymentMethod, ShippingType } from "@prisma/client";
 import { z } from "zod";
 import { db } from "./db";
-import { computeTotals } from "./domain/cart";
+import { bestTotals } from "./domain/cart";
+import { variantImage } from "./domain/colors";
+import { applyPromotions } from "./domain/promotions";
+import { activePromotions, promoLines } from "./promotions";
 import { bundleStock } from "./domain/bundles";
 import { isAdultProduct } from "./domain/adult";
 import { adultSelect } from "./store-public";
@@ -42,6 +45,8 @@ export const checkoutSchema = z.object({
   pointsToUse: z.number().int().min(0).max(100_000_000).optional(),
   /** Código del link de referido (?ref=). */
   referralCode: z.string().trim().toUpperCase().max(20).optional(),
+  /** Descuento de promos que vio el comprador: si ya no es ese, se le avisa antes de confirmar. */
+  promoDiscount: z.number().int().min(0).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
@@ -54,7 +59,7 @@ export async function priceCart(storeId: string, items: { variantId: string; qty
     include: {
       product: {
         include: {
-          images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: adultSelect.category,
+          images: { orderBy: { sortOrder: "asc" } }, options: { orderBy: { sortOrder: "asc" }, select: { name: true } }, category: adultSelect.category,
           bundleItems: { select: { variantId: true, qty: true, variant: { select: { stock: true, product: { select: { ageRestricted: true, category: adultSelect.category } } } } } },
         },
       },
@@ -66,7 +71,7 @@ export async function priceCart(storeId: string, items: { variantId: string; qty
   const lines = items.flatMap((i) => {
     const v = variants.find((x) => x.id === i.variantId);
     if (!v) return [];
-    return [{ variant: v, qty: i.qty, unitPrice: v.price ?? v.product.price }];
+    return [{ variant: v, qty: i.qty, unitPrice: v.price ?? v.product.price, image: variantImage(v.product.images, v.product.options, v.optionValues) }];
   });
   return lines;
 }
@@ -84,6 +89,9 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   if (input.adultConfirmed !== true && lines.some((l) => isAdultProduct(l.variant.product, store.adultOnly)))
     throw new CheckoutError("Tenés que confirmar que sos mayor de 18 para comprar estos productos");
 
+  const promo = applyPromotions(promoLines(lines), await activePromotions(store.id));
+  if (input.promoDiscount !== undefined && input.promoDiscount !== promo.discount)
+    throw new CheckoutError("Cambió una promoción mientras comprabas. Revisá el total y confirmá de nuevo.");
   const subtotalPre = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
 
   // Cupón
@@ -96,7 +104,9 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   }
 
   // Envío
+  // El envío gratis se mide después de la promo: cada camino (con y sin promo) tiene su costo.
   const options = quoteShipping(store, store.shippingZones, subtotalPre);
+  const promoOptions = quoteShipping(store, store.shippingZones, subtotalPre - promo.discount);
   const ship = options.find((o) => o.id === input.shippingOptionId);
   if (!ship) throw new CheckoutError("Elegí una forma de entrega válida");
   if (ship.needsAddress && !input.address) throw new CheckoutError("Poné la dirección de entrega");
@@ -122,12 +132,16 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   }
 
   const isTransfer = method === "TRANSFER" || method === "CVU";
-  const totals = computeTotals({
+  const { uses, totals } = bestTotals({
     items: lines.map((l) => ({ unitPrice: l.unitPrice, qty: l.qty })),
-    shippingCost: ship.price,
+    shipping: { plain: ship.price, withPromo: promoOptions.find((o) => o.id === ship.id)?.price ?? ship.price },
+    promoDiscount: promo.discount,
     coupon: coupon ?? (referralCode ? { type: "PERCENT", value: loyalty.referredDiscountPercent } : null),
     extraPercentOff: isTransfer ? store.transferDiscount : 0,
   });
+  // Ganó la promo: el cupón y el referido no se usan (ni se gastan).
+  if (uses === "promo") { coupon = null; referralCode = null; }
+  const promoUsed = uses === "promo" ? promo.discount : 0;
 
   // Puntos: el token prueba que el comprador confirmó su email con el código.
   let points = 0;
@@ -136,7 +150,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
     const email = loyalty.enabled ? verifyRedeemToken(input.loyaltyToken, store.id) : null;
     if (!email || email !== input.email) throw new CheckoutError("Para usar tus puntos, confirmá tu email con el código otra vez");
     const acc = await db.loyaltyAccount.findFirst({ where: { storeId: store.id, customer: { email } } });
-    const cap = Math.min(maxRedeemablePoints(acc?.balance ?? 0, totals.subtotal, loyalty), Math.floor((totals.subtotal - totals.discount) / loyalty.pointValueCents));
+    const cap = Math.min(maxRedeemablePoints(acc?.balance ?? 0, totals.subtotal - promoUsed, loyalty), Math.floor((totals.subtotal - totals.discount) / loyalty.pointValueCents));
     if (!acc || input.pointsToUse > cap) throw new CheckoutError(cap > 0 ? `Podés usar hasta ${cap} puntos en esta compra` : "No te alcanzan los puntos para esta compra");
     points = input.pointsToUse;
     pointsAccountId = acc.id;
@@ -167,12 +181,12 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         shippingCity: ship.needsAddress ? input.city : null, shippingNotes: input.shippingNotes || null,
         subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
         pointsRedeemed: points, pointsDiscount: points ? redeemValueCents(points, loyalty) : 0, referralCode,
-        couponCode: coupon?.code, paymentMethod: method, paymentRef: method === "TRANSFER" ? transferRef() : null,
+        couponCode: coupon?.code, promoDiscount: promoUsed, promoName: promoUsed ? promo.applied.map((a) => a.name).join(" + ") : null, paymentMethod: method, paymentRef: method === "TRANSFER" ? transferRef() : null,
         customerNote: input.note || null,
         items: {
           create: lines.map((l) => ({
             productId: l.variant.productId, variantId: l.variant.id, name: l.variant.product.name, variantTitle: l.variant.title || null,
-            imageUrl: l.variant.product.images[0]?.url ?? null, unitPrice: l.unitPrice, quantity: l.qty,
+            imageUrl: l.image, unitPrice: l.unitPrice, quantity: l.qty,
           })),
         },
         events: { create: { type: "created", message: "Pedido recibido" } },

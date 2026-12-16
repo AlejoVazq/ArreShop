@@ -152,6 +152,7 @@ model Store {
   transferHolder   String?
   transferBank     String?
   transferDiscount Int     @default(0) // % de descuento por transferencia
+  installments     Int     @default(0) // cuotas sin interés que se anuncian (0 = no mostrar)
   cashEnabled      Boolean @default(true)
   cvuEnabled       Boolean @default(false)
   mpEnabled        Boolean @default(false)
@@ -197,6 +198,9 @@ model Store {
   reviews                   Review[]
   adultOnly                 Boolean          @default(false) // pide +18 antes de mostrar cualquier página de la tienda
   sections                  Section[]
+  sizeCharts                SizeChart[]
+  promotions                Promotion[]
+  collections               Collection[]
 }
 
 /** Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene. */
@@ -235,6 +239,8 @@ model Category {
   ageRestricted Boolean   @default(false)
   sectionId     String?
   section       Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  sizeChartId   String?
+  sizeChart     SizeChart? @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, slug])
   @@index([sectionId])
@@ -264,6 +270,9 @@ model Product {
   reviews       Review[]
   kind          ProductKind     @default(SIMPLE)
   bundleItems   BundleItem[]    @relation("BundleItems")
+  sizeChartId   String? // guía propia; null = la de la categoría
+  sizeChart     SizeChart?      @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
+  collections   Collection[]
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -275,6 +284,7 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   sortOrder Int     @default(0)
+  color     String? // valor de la opción Color que muestra; null = todas
 }
 
 model ProductOption {
@@ -385,6 +395,8 @@ model Order {
   shippingCost Int     @default(0)
   total        Int
   couponCode   String?
+  promoName     String? // promociones aplicadas, p. ej. "2x1 en remeras"
+  promoDiscount Int     @default(0) // parte de discount que viene de promociones
 
   paymentMethod  PaymentMethod
   paymentStatus  PaymentStatus @default(PENDING)
@@ -632,4 +644,63 @@ model BundleItem {
 
   @@unique([bundleId, variantId])
   @@index([variantId])
+}
+
+/// Guía de talles: tabla de medidas asignada a categorías o a un producto
+model SizeChart {
+  id         String     @id @default(cuid())
+  storeId    String
+  store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String
+  note       String?
+  columns    String[] // medidas: "Ancho (cm)", "Largo (cm)"
+  rows       Json // {size, values[]}[]
+  createdAt  DateTime   @default(now())
+  categories Category[]
+  products   Product[]
+
+  @@index([storeId])
+}
+
+enum PromotionType {
+  N_FOR_M
+  N_FOR_PRICE
+}
+
+/// "Llevá N, pagá M" o "Llevá N por $X" (reglas en src/lib/domain/promotions.ts)
+model Promotion {
+  id          String        @id @default(cuid())
+  storeId     String
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  type        PromotionType
+  buyQty      Int
+  payQty      Int?
+  packPrice   Int? // centavos
+  categoryIds String[]
+  productIds  String[]
+  active      Boolean       @default(true)
+  endsAt      DateTime?
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  @@index([storeId, active])
+}
+
+/// Grupo de productos con página propia ("Drop 01")
+model Collection {
+  id          String    @id @default(cuid())
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String?
+  imageUrl    String?
+  showInHome  Boolean   @default(true)
+  showInMenu  Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+
+  @@unique([storeId, slug])
 }

@@ -75,6 +75,7 @@ export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise
     where: { id: store.id },
     data: {
       transferEnabled, transferAlias: alias, transferCbu: cbu, transferHolder: optStr(fd, "transferHolder"), transferBank: optStr(fd, "transferBank"),
+      installments: [2, 3, 6, 9, 12].includes(Number(str(fd, "installments"))) ? Number(str(fd, "installments")) : 0,
       transferDiscount: Math.min(50, Math.max(0, isNaN(disc) ? 0 : disc)),
       cashEnabled: cash, cvuEnabled: cvu, mpEnabled, mpAccessToken, mpPublicKey: optStr(fd, "mpPublicKey"),
     },

@@ -5,16 +5,19 @@ import { cartSuggestionsAction, type Suggestion } from "@/app/[store]/related-ac
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "./cart";
 import { Drawer } from "./drawer";
+import { PromoHint, PromoRow, useCartPromo } from "./cart-promo";
 import { QtyStepper } from "./controls";
 import { brandBtn } from "./styles";
 import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
 import { cn } from "@/lib/utils";
 
-export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string; freeShippingFrom: number | null }) {
+export function CartDrawer({ storeSlug, freeShippingFrom, hasPromos }: { storeSlug: string; freeShippingFrom: number | null; hasPromos: boolean }) {
   const { lines, subtotal, setQty, remove, drawerOpen, setDrawerOpen } = useCart();
   const close = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
-  const missing = freeShippingFrom ? freeShippingFrom - subtotal : 0;
+  const promo = useCartPromo(storeSlug, hasPromos && drawerOpen);
+  const afterPromo = subtotal - (promo?.discount ?? 0);
+  const missing = freeShippingFrom ? freeShippingFrom - afterPromo : 0;
   const [suggest, setSuggest] = useState<Suggestion[]>([]);
   const productKey = lines.map((l) => l.productId).join(",");
   useEffect(() => {
@@ -37,9 +40,10 @@ export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string;
                 {missing > 0 ? <>Te faltan <b className="tabular text-t-ink">{formatARS(missing)}</b> para el envío gratis.</> : <b className="text-t-ink">Tenés envío gratis.</b>}
               </p>
             ) : null}
+            <PromoRow promo={promo} />
             <div className="flex items-baseline justify-between">
               <span className="text-[15px]">Subtotal</span>
-              <span className="tabular text-[19px] font-bold">{formatARS(subtotal)}</span>
+              <span className="tabular text-[19px] font-bold">{formatARS(afterPromo)}</span>
             </div>
             <Link href={`/${storeSlug}/checkout`} onClick={close} className={cn(brandBtn, "mt-4 w-full")}>Iniciar compra</Link>
             <Link href={`/${storeSlug}/carrito`} onClick={close} className="mt-2 flex h-11 items-center justify-center text-[14.5px] font-semibold underline underline-offset-4">
@@ -49,6 +53,7 @@ export function CartDrawer({ storeSlug, freeShippingFrom }: { storeSlug: string;
         ) : null
       }
     >
+      {lines.length ? <PromoHint promo={promo} onLeave={close} /> : null}
       {lines.length ? (
         <ul className="divide-y divide-t-line px-5">
           {lines.map((l) => (

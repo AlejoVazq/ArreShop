@@ -151,7 +151,8 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
         </ul>
         <dl className="tabular space-y-1.5 border-t border-t-line pt-3 text-[15px]">
           <div className="flex justify-between"><dt className="text-t-ink-2">Subtotal</dt><dd>{formatARS(o.subtotal)}</dd></div>
-          {o.discount ? <div className="flex justify-between"><dt className="text-t-ink-2">Descuentos</dt><dd>− {formatARS(o.discount)}</dd></div> : null}
+          {o.promoDiscount ? <div className="flex justify-between gap-4"><dt className="text-t-ink-2">{o.promoName ?? "Promo"}</dt><dd className="shrink-0">− {formatARS(o.promoDiscount)}</dd></div> : null}
+          {o.discount - o.promoDiscount > 0 ? <div className="flex justify-between"><dt className="text-t-ink-2">{o.promoDiscount ? "Otros descuentos" : "Descuentos"}</dt><dd>− {formatARS(o.discount - o.promoDiscount)}</dd></div> : null}
           <div className="flex justify-between"><dt className="text-t-ink-2">{o.shippingLabel}</dt><dd>{o.shippingCost ? formatARS(o.shippingCost) : "Gratis"}</dd></div>
           <div className="flex justify-between border-t border-t-line pt-2 text-[18px] font-bold"><dt>Total</dt><dd>{formatARS(o.total)}</dd></div>
         </dl>

@@ -11,6 +11,9 @@ import { ComboCard } from "@/components/store/combo-card";
 import { formatARS } from "@/lib/domain/money";
 import { ProductCard } from "@/components/store/product-card";
 import { Grid, SectionHead } from "@/components/store/home-parts";
+import { CollectionBanner } from "@/components/store/collection-banner";
+import { activePromotions } from "@/lib/promotions";
+import { promoLabel } from "@/lib/domain/promotions";
 import { UrbanHome } from "@/components/store/urban-home";
 import { asStoreStyle } from "@/lib/store-style";
 import { ProductThumb } from "@/components/product-thumb";
@@ -66,6 +69,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
           <Carousel wide label="Combos" slides={combos.map((p) => ({ key: p.id, tags: [], node: <ComboCard storeSlug={s.slug} p={p} /> }))} />
         </section>
       ) : null;
+  const promos = (await activePromotions(s.id)).map((x) => ({ id: x.id, name: x.name, label: promoLabel(x) }));
+  const shownCollections = s.collections.filter((c) => c.showInHome);
   const visit = place || s.pickupHours || wa ? (
         <section className={cn(wrap, "mt-16")}>
           <div className="grid gap-6 rounded-[6px] border border-t-line p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-8">
@@ -90,6 +95,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         benefits={benefits}
         latest={latest}
         categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, image: c.products[0]?.images[0]?.url ?? null, blur: blurCat(c) }))}
+        promos={promos}
+        collections={shownCollections}
         offers={offers}
         combos={comboBlock}
         featured={featured}
@@ -142,6 +149,18 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {promos.length || shownCollections.length ? (
+        <section className={cn(wrap, "mt-10 flex flex-col gap-3")} aria-label="Promos y colecciones">
+          {promos.map((x) => (
+            <Link key={x.id} href={`/${s.slug}/productos?promo=${x.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[6px] bg-[var(--promo)] px-5 py-4 text-[var(--promo-contrast)]">
+              <span className="tabular text-[24px] font-bold leading-none">{x.label}</span><span className="text-[16px] font-semibold">{x.name}</span>
+              <span className="ml-auto inline-flex items-center gap-1 text-[14.5px] font-semibold">Ver productos <ArrowRight className="h-4 w-4" /></span>
+            </Link>
+          ))}
+          {shownCollections.map((c) => <CollectionBanner key={c.id} storeSlug={s.slug} c={c} />)}
         </section>
       ) : null}
 

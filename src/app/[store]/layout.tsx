@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getPublicStore } from "@/lib/store-public";
+import { activePromotions } from "@/lib/promotions";
 import { CartProvider } from "@/components/store/cart";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
@@ -60,6 +61,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         slug={s.slug} name={s.name} logoUrl={s.logoUrl}
         categories={s.categories.map((c) => ({ name: c.name, slug: c.slug, sectionId: c.sectionId }))}
         sections={s.sections.map((x) => ({ id: x.id, name: x.name, slug: x.slug, ageRestricted: x.ageRestricted }))}
+        collections={s.collections.filter((c) => c.showInMenu).map((c) => ({ name: c.name, slug: c.slug }))}
       />
     </Suspense>
   );
@@ -125,7 +127,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
             Tienda hecha con <Link href="/" className="font-semibold underline-offset-4 hover:underline">{BRAND.name}</Link>
           </div>
         </footer>
-        <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} />
+        <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} hasPromos={(await activePromotions(s.id)).length > 0} />
         <RefCapture slug={s.slug} />
         {wa ? <WhatsAppButton href={wa} /> : null}
       </div>

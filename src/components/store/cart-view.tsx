@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "./cart";
+import { PromoHint, PromoRow, useCartPromo } from "./cart-promo";
 import { QtyStepper } from "./controls";
 import { brandBtn, wrap } from "./styles";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,8 @@ import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
 import { quoteCartAction } from "@/app/[store]/checkout-actions";
 
-export function CartView({ storeSlug }: { storeSlug: string }) {
+export function CartView({ storeSlug, hasPromos }: { storeSlug: string; hasPromos: boolean }) {
+  const promo = useCartPromo(storeSlug, hasPromos);
   const { lines, ready, setQty, remove, subtotal, replace } = useCart();
   const synced = useRef(false);
 
@@ -38,6 +40,8 @@ export function CartView({ storeSlug }: { storeSlug: string }) {
     <div className={cn(wrap, "max-w-5xl py-8 sm:py-10")}>
       <h1 className="border-b border-t-line pb-4 text-[28px] font-bold tracking-[-0.02em] sm:text-[34px]">Tu carrito</h1>
       <div className="mt-2 grid gap-8 md:grid-cols-[1fr_340px]">
+        <div>
+        {promo?.hint ? <div className="mt-4"><PromoHint promo={promo} /></div> : null}
         <ul className="divide-y divide-t-line">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-4 py-5">
@@ -63,12 +67,14 @@ export function CartView({ storeSlug }: { storeSlug: string }) {
             </li>
           ))}
         </ul>
+        </div>
         <aside className="self-start rounded-[6px] border border-t-line p-5 md:sticky md:top-32 md:mt-5">
+          <PromoRow promo={promo} />
           <div className="flex items-baseline justify-between">
             <span className="text-[16px]">Subtotal</span>
-            <span className="tabular text-[20px] font-bold">{formatARS(subtotal)}</span>
+            <span className="tabular text-[20px] font-bold">{formatARS(subtotal - (promo?.discount ?? 0))}</span>
           </div>
-          <p className="mt-1 text-[13.5px] text-t-ink-2">El envío y los descuentos se calculan en el siguiente paso.</p>
+          <p className="mt-1 text-[13.5px] text-t-ink-2">{hasPromos ? "El envío y los demás descuentos" : "El envío y los descuentos"} se calculan en el siguiente paso.</p>
           <Link href={`/${storeSlug}/checkout`} className={cn(brandBtn, "mt-5 w-full")}>Iniciar compra</Link>
           <Link href={`/${storeSlug}/productos`} className="mt-2 flex h-11 items-center justify-center text-[14.5px] font-semibold underline underline-offset-4">
             Seguir comprando

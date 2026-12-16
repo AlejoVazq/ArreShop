@@ -6,11 +6,14 @@ import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2, X
 import type { VerticalForForm } from "@/lib/verticals";
 import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonClass } from "@/components/ui";
 import type { ActionResult } from "@/components/ui/action-form";
+import { isColorOption, normalizeValue } from "@/lib/domain/colors";
 import { centsToInput, parseARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
 import { BundleEditor, type BundleOption, type BundleRow } from "./bundle-editor";
 
 type Variant = { id?: string; optionValues: string[]; price: string; stock: string; sku: string; barcode: string; stockOriginal?: number | null };
+/** color null = la foto sirve para todos los colores. */
+type FormImage = { url: string; color: string | null };
 type Option = { name: string; values: string[] };
 export type ProductFormInitial = {
   id?: string;
@@ -21,7 +24,8 @@ export type ProductFormInitial = {
   categoryId: string | null;
   published: boolean;
   featured: boolean;
-  images: string[];
+  images: FormImage[];
+  sizeChartId?: string | null;
   options: Option[];
   variants: { id?: string; optionValues: string[]; price: number | null; stock: number | null; sku: string | null; barcode: string | null }[];
   attributes: Record<string, string | boolean>;
@@ -47,12 +51,14 @@ export function ProductForm({
   vertical,
   action,
   bundleOptions = [],
+  sizeCharts = [],
 }: {
   initial: ProductFormInitial;
   categories: { id: string; name: string }[];
   vertical: VerticalForForm;
   /** Variantes de productos simples de la tienda, para armar combos. */
   bundleOptions?: BundleOption[];
+  sizeCharts?: { id: string; name: string }[];
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -75,7 +81,8 @@ export function ProductForm({
     initial.bundleItems?.length ? initial.bundleItems.map((b) => ({ variantId: b.variantId, qty: String(b.qty) })) : [{ variantId: "", qty: "1" }],
   );
   const setAttr = (k: string, v: string | boolean) => setAttributes((a) => ({ ...a, [k]: v }));
-  const [images, setImages] = useState<string[]>(initial.images);
+  const [images, setImages] = useState<FormImage[]>(initial.images);
+  const [sizeChartId, setSizeChartId] = useState(initial.sizeChartId ?? "");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [hasVariants, setHasVariants] = useState(initial.options.length > 0);
@@ -87,6 +94,7 @@ export function ProductForm({
 
   // Variantes derivadas de las opciones, conservando datos cargados
   const activeOptions = hasVariants ? options.filter((o) => o.name.trim() && o.values.length) : [];
+  const colors = isBundle ? [] : (activeOptions.find((o) => isColorOption(o.name))?.values ?? []);
   const rows: Variant[] = useMemo(() => {
     const keys = activeOptions.length ? combos(activeOptions) : [[]];
     return keys.map((k) => {
@@ -113,7 +121,7 @@ export function ProductForm({
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) setUploadError(json.error || "No se pudo subir la imagen");
-      else setImages((p) => [...p, ...json.urls]);
+      else setImages((p) => [...p, ...(json.urls as string[]).map((url) => ({ url, color: null }))]);
     } catch {
       setUploadError("No se pudo subir la imagen. Revisá tu conexión.");
     } finally {
@@ -132,6 +140,7 @@ export function ProductForm({
     published,
     featured,
     images,
+    sizeChartId: sizeChartId || null,
     attributes,
     ageRestricted,
     kind: isBundle ? "BUNDLE" : "SIMPLE",
@@ -171,11 +180,12 @@ export function ProductForm({
           </Card>
 
           <Card>
-            <CardHeader title="Fotos" description="La primera es la portada. Hasta 10 fotos." />
+            <CardHeader title="Fotos" description={colors.length > 1 ? "La primera es la portada. Elegí qué color muestra cada foto: al elegirlo, la tienda salta a esa." : "La primera es la portada. Hasta 10 fotos."} />
             <div className="p-5">
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                {images.map((url, i) => (
-                  <div key={url} className="group relative aspect-square overflow-hidden rounded-[4px] bg-papel-2">
+                {images.map(({ url, color }, i) => (
+                  <div key={url} className="flex min-w-0 flex-col gap-1.5">
+                  <div className="group relative aspect-square overflow-hidden rounded-[4px] bg-papel-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="h-full w-full object-cover" />
                     {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-[4px] bg-tinta/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Portada</span> : null}
@@ -192,6 +202,18 @@ export function ProductForm({
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconBtn>
                     </div>
+                  </div>
+                  {colors.length > 1 ? (
+                    <select
+                      aria-label={`Color de la foto ${i + 1}`}
+                      value={colors.find((c) => color && normalizeValue(c) === normalizeValue(color)) ?? ""}
+                      onChange={(e) => setImages((p) => p.map((x, j) => (j === i ? { ...x, color: e.target.value || null } : x)))}
+                      className="h-9 w-full min-w-0 rounded-[4px] border border-filete-fuerte bg-white px-1.5 text-[13.5px] focus:border-verde focus:outline-none"
+                    >
+                      <option value="">Todos los colores</option>
+                      {colors.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  ) : null}
                   </div>
                 ))}
                 {images.length < 10 ? (
@@ -364,6 +386,18 @@ export function ProductForm({
               </Link>
             </div>
           </Card>
+          {sizeCharts.length && !isBundle ? (
+            <Card>
+              <CardHeader title="Guía de talles" />
+              <div className="p-5">
+                <Select value={sizeChartId} onChange={(e) => setSizeChartId(e.target.value)} aria-label="Guía de talles">
+                  <option value="">La de su categoría</option>
+                  {sizeCharts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+                <Link href="/admin/talles" className="mt-2 inline-block text-[13px] font-semibold text-verde hover:underline">Administrar guías</Link>
+              </div>
+            </Card>
+          ) : null}
         </div>
       </div>
 

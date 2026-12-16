@@ -4,13 +4,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { trapTab } from "@/lib/focus-trap";
 import {
-  Home, ShoppingBag, ShoppingCart, Award, MessageSquareText, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
+  BadgePercent, Layers, Ruler, Home, ShoppingBag, ShoppingCart, Award, MessageSquareText, Package, Tags, Users, TicketPercent, Palette, Truck, Wallet, FileText, Settings, CreditCard, ExternalLink, LogOut, MoreHorizontal, X,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
-type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; badge?: boolean };
+type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; badge?: boolean; /** Solo en rubros con talles (o si la tienda ya tiene guías). */ sizes?: boolean };
 
 const groups: { title: string; items: Item[] }[] = [
   { title: "Vender", items: [
@@ -18,10 +18,13 @@ const groups: { title: string; items: Item[] }[] = [
     { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag, badge: true },
     { href: "/admin/carritos", label: "Carritos abandonados", icon: ShoppingCart },
     { href: "/admin/cupones", label: "Cupones", icon: TicketPercent },
+    { href: "/admin/promociones", label: "Promociones", icon: BadgePercent },
   ] },
   { title: "Catálogo", items: [
     { href: "/admin/productos", label: "Productos", icon: Package },
     { href: "/admin/categorias", label: "Categorías", icon: Tags },
+    { href: "/admin/colecciones", label: "Colecciones", icon: Layers },
+    { href: "/admin/talles", label: "Guías de talles", icon: Ruler, sizes: true },
   ] },
   { title: "Clientes", items: [
     { href: "/admin/clientes", label: "Clientes", icon: Users },
@@ -48,7 +51,7 @@ const mobileTabs: Item[] = [
 
 const isActive = (pathname: string, it: Item) => (it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(it.href + "/"));
 
-export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { storeName: string; storeSlug: string; pendingOrders: number; userName: string }) {
+export function Sidebar({ storeName, storeSlug, pendingOrders, userName, sizes = false }: { storeName: string; storeSlug: string; pendingOrders: number; userName: string; sizes?: boolean }) {
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
@@ -79,7 +82,7 @@ export function Sidebar({ storeName, storeSlug, pendingOrders, userName }: { sto
         <div key={g.title}>
           <p className="font-rotulo px-3 pb-1.5 text-[11.5px] text-tinta-2">{g.title}</p>
           <ul className="flex flex-col gap-px">
-            {g.items.map((it) => {
+            {g.items.filter((it) => !it.sizes || sizes).map((it) => {
               const active = isActive(pathname, it);
               const Icon = it.icon;
               return (

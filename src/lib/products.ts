@@ -5,6 +5,7 @@ import { applyStockEdit } from "./stock";
 import { stockEdit } from "./domain/stock-edit";
 import { uniqueProductSlug } from "./store-setup";
 import { attributesSchema, getVertical } from "./verticals";
+import { isColorOption, normalizeValue } from "./domain/colors";
 
 const variantSchema = z.object({
   id: z.string().optional(),
@@ -25,7 +26,10 @@ const schema = z.object({
   categoryId: z.string().nullable(),
   published: z.boolean(),
   featured: z.boolean(),
-  images: z.array(z.string()).max(10, "Máximo 10 fotos"),
+  /** Texto = solo la dirección. `color`: valor de la opción Color que muestra la foto (vacío = todas). */
+  images: z.array(z.union([z.string(), z.object({ url: z.string(), color: z.string().nullish() })])).max(10, "Máximo 10 fotos"),
+  /** Guía de talles propia. null = la de la categoría. */
+  sizeChartId: z.string().nullish(),
   options: z.array(z.object({ name: z.string().trim().min(1), values: z.array(z.string().trim().min(1)).min(1) })).max(3),
   variants: z.array(variantSchema).min(1),
   /** Ficha del rubro. "" = sacar ese dato. */
@@ -88,6 +92,8 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
   if (p.comparePrice !== null && p.comparePrice <= p.price) p.comparePrice = null;
   if (p.categoryId && !(await db.category.findFirst({ where: { id: p.categoryId, storeId: store.id } }))) p.categoryId = null;
 
+  if (p.sizeChartId && !(await db.sizeChart.findFirst({ where: { id: p.sizeChartId, storeId: store.id }, select: { id: true } }))) p.sizeChartId = null;
+
   if (!id) {
     const max = store.subscription?.plan.maxProducts;
     if (max != null && (await db.product.count({ where: { storeId: store.id } })) >= max)
@@ -112,6 +118,14 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
   if (conflict) return { error: conflict };
   const attributes = attrs.value as Prisma.InputJsonObject;
 
+  // El color de una foto solo vale si sigue siendo un valor de la opción Color.
+  const colors = p.options.find((o) => isColorOption(o.name))?.values ?? [];
+  const images = p.images.map((im, i) => {
+    const { url, color } = typeof im === "string" ? { url: im, color: null } : im;
+    return { url, sortOrder: i, color: (color && colors.find((c) => normalizeValue(c) === normalizeValue(color))) || null };
+  });
+  const sizeChartId = p.sizeChartId ?? null;
+
   const variantTitle = (vals: string[]) => vals.join(" / ");
   if (id && existing) {
     const keepIds = new Set(p.variants.map((v) => v.id).filter(Boolean) as string[]);
@@ -120,14 +134,14 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
         where: { id },
         data: {
           name: p.name, description: p.description, price: p.price, comparePrice: p.comparePrice, categoryId: p.categoryId,
-          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted, kind: p.kind,
+          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted, kind: p.kind, sizeChartId,
           slug: existing.name === p.name ? existing.slug : await uniqueProductSlug(store.id, p.name, id),
         },
       }),
       db.bundleItem.deleteMany({ where: { bundleId: id } }),
       db.bundleItem.createMany({ data: bundleItems.map((b) => ({ bundleId: id, ...b })) }),
       db.productImage.deleteMany({ where: { productId: id } }),
-      db.productImage.createMany({ data: p.images.map((url, i) => ({ productId: id, url, sortOrder: i })) }),
+      db.productImage.createMany({ data: images.map((im) => ({ productId: id, ...im })) }),
       db.productOption.deleteMany({ where: { productId: id } }),
       db.productOption.createMany({ data: p.options.map((o, i) => ({ productId: id, name: o.name, values: o.values, sortOrder: i })) }),
       db.variant.deleteMany({ where: { productId: id, id: { notIn: [...keepIds] } } }),
@@ -146,8 +160,8 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
     data: {
       storeId: store.id, name: p.name, slug: await uniqueProductSlug(store.id, p.name), description: p.description, price: p.price,
       comparePrice: p.comparePrice, categoryId: p.categoryId, published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted,
-      kind: p.kind, bundleItems: { create: bundleItems },
-      images: { create: p.images.map((url, i) => ({ url, sortOrder: i })) },
+      kind: p.kind, sizeChartId, bundleItems: { create: bundleItems },
+      images: { create: images },
       options: { create: p.options.map((o, i) => ({ name: o.name, values: o.values, sortOrder: i })) },
       variants: { create: p.variants.map((v) => ({ optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode ?? null })) },
     },

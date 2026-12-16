@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { activeFilters, relevantFilterFields } from "@/lib/catalog-filters";
+import { activeFilters, filterValues, relevantFilterFields } from "@/lib/catalog-filters";
 import { getVertical } from "@/lib/verticals";
 
 const v = getVertical("vivero-growshop");
@@ -14,6 +14,16 @@ describe("filtros del catálogo por ficha", () => {
   it("ignora arrays, vacíos y rubros sin campos", () => {
     expect(activeFilters(v, { luz: ["Sombra", "Sol pleno"] as unknown as string, mascotas: "" })).toEqual([]);
     expect(activeFilters(getVertical("general"), { luz: "Sombra" })).toEqual([]);
+  });
+});
+
+describe("género en indumentaria", () => {
+  const ropa = getVertical("indumentaria");
+  it("lo Unisex aparece en Hombre y en Mujer, pero no en Niños", () => {
+    expect(filterValues(ropa, { key: "genero", value: "Hombre" })).toEqual(["Hombre", "Unisex"]);
+    expect(filterValues(ropa, { key: "genero", value: "Mujer" })).toEqual(["Mujer", "Unisex"]);
+    expect(filterValues(ropa, { key: "genero", value: "Niños" })).toEqual(["Niños"]);
+    expect(filterValues(ropa, { key: "genero", value: "Unisex" })).toEqual(["Unisex"]);
   });
 });
 

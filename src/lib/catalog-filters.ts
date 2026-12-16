@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import type { AttributeField, Vertical } from "./verticals";
 
 export type ActiveFilter = { key: string; value: string | boolean };
@@ -13,6 +14,17 @@ export function activeFilters(v: Vertical, sp: Record<string, string | string[] 
     if (f.type === "boolean" && raw === "si") out.push({ key: f.key, value: true });
   }
   return out;
+}
+
+/** Valores de la ficha que cumplen un filtro: "Hombre" también trae lo Unisex. */
+export function filterValues(v: Vertical, f: ActiveFilter): (string | boolean)[] {
+  const field = v.attributeFields.find((x) => x.key === f.key);
+  const all = field?.type === "select" ? field.matchAll : undefined;
+  return all && all.in.includes(String(f.value)) ? [f.value, all.value] : [f.value];
+}
+
+export function filterWhere(v: Vertical, f: ActiveFilter): Prisma.ProductWhereInput {
+  return { OR: filterValues(v, f).map((value) => ({ attributes: { path: [f.key], equals: value } })) };
 }
 
 /**

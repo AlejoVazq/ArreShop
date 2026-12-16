@@ -7,6 +7,8 @@ import { saveCartDraft } from "@/lib/carts";
 import { quoteShipping } from "@/lib/domain/shipping";
 import { validateCoupon } from "@/lib/domain/coupons";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
+import { applyPromotions } from "@/lib/domain/promotions";
+import { activePromotions, promoLines } from "@/lib/promotions";
 import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { LoyaltyError, requestLoyaltyCode, verifyLoyaltyCode } from "@/lib/loyalty";
 
@@ -14,7 +16,8 @@ export type Quote = {
   lines: { variantId: string; productId: string; slug: string; name: string; variantTitle: string; price: number; image: string | null; qty: number; maxStock: number | null; adult: boolean }[];
   removed: number;
   subtotal: number;
-  shipping: { id: string; label: string; detail: string | null; price: number; needsAddress: boolean }[];
+  /** price: con las promos aplicadas. pricePlain: si se usa el cupón en lugar de la promo. */
+  shipping: { id: string; label: string; detail: string | null; price: number; pricePlain: number; needsAddress: boolean }[];
   payments: { id: "TRANSFER" | "CVU" | "CASH" | "MERCADOPAGO"; label: string; detail: string }[];
   transferDiscount: number;
   coupon: { code: string; type: "PERCENT" | "FIXED" | "FREE_SHIPPING"; value: number } | null;
@@ -23,6 +26,7 @@ export type Quote = {
   loyalty: { pointValueCents: number; minRedeem: number; maxRedeemPercent: number; referredDiscountPercent: number } | null;
   /** El código de referido existe en esta tienda (el descuento se confirma al pedir, si es la primera compra). */
   referralOk: boolean;
+  promo: { discount: number; names: string[] };
 };
 
 /** Revalida el carrito contra la base: precios actuales, stock y opciones de entrega/pago. */
@@ -30,11 +34,12 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
   const store = await db.store.findUnique({ where: { slug: storeSlug }, include: { shippingZones: true } });
   if (!store || store.status !== "ACTIVE") return null;
   const priced = await priceCart(store.id, items.slice(0, 50));
-  const lines = priced
-    .filter((l) => l.variant.stock === null || l.variant.stock > 0)
+  const available = priced.filter((l) => l.variant.stock === null || l.variant.stock > 0);
+  const promo = applyPromotions(promoLines(available), await activePromotions(store.id));
+  const lines = available
     .map((l) => ({
       variantId: l.variant.id, productId: l.variant.productId, slug: l.variant.product.slug, name: l.variant.product.name, variantTitle: l.variant.title,
-      price: l.unitPrice, image: l.variant.product.images[0]?.url ?? null, qty: Math.min(l.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
+      price: l.unitPrice, image: l.image, qty: Math.min(l.qty, l.variant.stock ?? 99), maxStock: l.variant.stock,
       adult: isAdultProduct(l.variant.product, store.adultOnly),
     }));
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
@@ -54,9 +59,11 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
     payments.push({ id: "TRANSFER", label: store.cvuEnabled ? "Transferencia al alias del local" : "Transferencia", detail: `Transferí desde cualquier banco o billetera.${store.transferDiscount ? ` ${store.transferDiscount}% off.` : ""}` });
   if (store.mpEnabled && store.mpAccessToken) payments.push({ id: "MERCADOPAGO", label: "Mercado Pago", detail: "Tarjeta de crédito, débito o dinero en cuenta." });
   if (store.cashEnabled) payments.push({ id: "CASH", label: "Efectivo", detail: "Pagás al retirar o al recibir el pedido." });
+  const plainShipping = quoteShipping(store, store.shippingZones, subtotal);
   return {
     lines, removed: items.length - lines.length, subtotal,
-    shipping: quoteShipping(store, store.shippingZones, subtotal).map(({ id, label, detail, price, needsAddress }) => ({ id, label, detail, price, needsAddress })),
+    promo: { discount: promo.discount, names: promo.applied.map((a) => a.name) },
+    shipping: quoteShipping(store, store.shippingZones, subtotal - promo.discount).map(({ id, label, detail, price, needsAddress }) => ({ id, label, detail, price, pricePlain: plainShipping.find((o) => o.id === id)?.price ?? price, needsAddress })),
     payments, transferDiscount: store.transferDiscount, coupon, couponError,
     ...loyaltyQuote(store, referralCode ? await db.loyaltyAccount.count({ where: { storeId: store.id, referralCode: referralCode.trim().toUpperCase().slice(0, 20) } }) : 0),
   };
