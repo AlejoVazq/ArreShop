@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { demoSlugs } from "@/lib/demo-slugs";
 import { isAdultProduct } from "@/lib/domain/adult";
 import { adultSelect } from "@/lib/store-public";
 import { appUrl } from "@/lib/utils";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 /** Lo que Google puede mostrar: tiendas reales y activas, sin demostraciones ni nada para mayores de 18. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const stores = await db.store.findMany({
-    where: { status: "ACTIVE", isDemo: false, adultOnly: false },
+    where: { status: "ACTIVE", isDemo: false, adultOnly: false, slug: { notIn: demoSlugs() } },
     select: {
       slug: true,
       pages: { where: { published: true }, select: { slug: true } },

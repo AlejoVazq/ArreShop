@@ -17,6 +17,7 @@ import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
 import { asStoreStyle, storeStyleVars } from "@/lib/store-style";
 import { Marquee } from "@/components/store/marquee";
+import { esInventada } from "@/lib/demo-slugs";
 import { conNovedades } from "@/lib/novedades";
 import { isReservedSlug } from "@/lib/domain/slug";
 import { BRAND } from "@/lib/brand";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: { default: s.name, template: `%s · ${s.name}` },
     description: s.description ?? s.bannerText ?? `Comprá online en ${s.name}`,
     // Las demostraciones no tienen que aparecer en Google como si fueran comercios.
-    ...(s.isDemo ? { robots: { index: false } } : {}),
+    ...(esInventada(s) ? { robots: { index: false } } : {}),
     openGraph: { title: s.name, description: s.description ?? undefined, images: s.bannerUrl ? [s.bannerUrl] : s.logoUrl ? [s.logoUrl] : undefined },
   };
 }
