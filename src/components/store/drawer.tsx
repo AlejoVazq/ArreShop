@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNovedades } from "./novedades";
 import { trapTab } from "@/lib/focus-trap";
 
 /** Cajón lateral con velo, montado al final de la tienda (#store-root, fuera del header sticky: así ningún sticky/fixed le pasa por encima).
@@ -17,6 +18,15 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
   footer?: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const nuevo = useNovedades();
+  // Queda montado mientras se va.
+  const [montado, setMontado] = useState(open);
+  if (open && !montado) setMontado(true);
+  useEffect(() => {
+    if (open) return;
+    const t = setTimeout(() => setMontado(false), nuevo ? 280 : 0);
+    return () => clearTimeout(t);
+  }, [open, nuevo]);
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -31,21 +41,25 @@ export function Drawer({ open, onClose, side = "right", title, children, footer 
       prev?.focus?.();
     };
   }, [open, onClose]);
-  if (!open) return null;
+  if (!open && (!montado || !nuevo)) return null;
+  const cierra = !open || undefined;
   return createPortal(
-    <div className="fixed inset-0 z-50">
-      <div className="velo absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
+    <div className={cn("fixed inset-0 z-50", cierra && "pointer-events-none")} inert={cierra}>
+      <div data-cierra={cierra} className={cn("absolute inset-0 bg-black/40", nuevo ? "velo-nuevo" : "velo")} onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
+        data-cierra={cierra}
+        data-lado={side === "left" ? "izq" : side === "right" ? "der" : "abajo"}
         className={cn(
           "absolute flex flex-col bg-white text-t-ink outline-none",
-          side === "sheet" ? "cajon-hoja inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[14px] sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:w-[460px] sm:rounded-none sm:border-l sm:border-t-line" : "top-0 h-full w-[min(420px,88vw)]",
-          side === "right" && "cajon-der right-0 border-l border-t-line",
-          side === "left" && "cajon-izq left-0 border-r border-t-line",
+          nuevo ? "cajon" : side === "sheet" ? "cajon-hoja" : side === "right" ? "cajon-der" : "cajon-izq",
+          side === "sheet" ? "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[14px] sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:w-[460px] sm:rounded-none sm:border-l sm:border-t-line" : "top-0 h-full w-[min(420px,88vw)]",
+          side === "right" && "right-0 border-l border-t-line",
+          side === "left" && "left-0 border-r border-t-line",
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-t-line px-5">

@@ -1,4 +1,5 @@
 "use client";
+import { desplazar } from "@/lib/movimiento";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -127,7 +128,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
       if ("error" in r) {
         setError(r.error);
         setAttempt((n) => n + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: desplazar() });
         return;
       }
       clear();

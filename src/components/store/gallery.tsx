@@ -1,14 +1,20 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Maximize2 } from "lucide-react";
 import { ProductThumb } from "@/components/product-thumb";
 import { imageIndexForColor } from "@/lib/domain/colors";
 import { cn } from "@/lib/utils";
 import { useChoice } from "./choice";
+import { useNovedades } from "./novedades";
+import { Visor } from "./visor";
+import { desplazar } from "@/lib/movimiento";
 
 /** Galería deslizable (scroll-snap) con miniaturas; en celular se pasa con el dedo. Al elegir un color, salta a su foto. */
 export function Gallery({ images, name }: { images: { url: string; color: string | null }[]; name: string }) {
   const { color } = useChoice();
   const [i, setI] = useState(0);
+  const nuevo = useNovedades();
+  const [visor, setVisor] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -22,7 +28,7 @@ export function Gallery({ images, name }: { images: { url: string; color: string
   if (!images.length) return <ProductThumb name={name} />;
   const go = (j: number) => {
     const el = track.current;
-    if (el) el.scrollTo({ left: j * el.clientWidth, behavior: "smooth" });
+    if (el) el.scrollTo({ left: j * el.clientWidth, behavior: desplazar() });
     setI(j);
   };
   return (
@@ -41,9 +47,13 @@ export function Gallery({ images, name }: { images: { url: string; color: string
         >
           {images.map((im, j) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={im.url} src={im.url} alt={[name, im.color, j ? `foto ${j + 1}` : null].filter(Boolean).join(", ")} className="aspect-[var(--foto,1/1)] w-full shrink-0 snap-center object-cover" loading={j === 0 ? "eager" : "lazy"} />
+            <img key={im.url} src={im.url} onClick={nuevo ? () => setVisor(true) : undefined} alt={[name, im.color, j ? `foto ${j + 1}` : null].filter(Boolean).join(", ")} className={cn(nuevo && "cursor-zoom-in", "aspect-[var(--foto,1/1)] w-full shrink-0 snap-center object-cover")} loading={j === 0 ? "eager" : "lazy"} />
           ))}
         </div>
+        {nuevo ? (
+          <button type="button" onClick={() => setVisor(true)} aria-label="Ver la foto a pantalla completa" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/90 transition-transform active:scale-95"><Maximize2 className="h-4.5 w-4.5" /></button>
+        ) : null}
+        {visor ? <Visor images={images} name={name} desde={i} onClose={(j) => { setVisor(false); const el = track.current; if (el) el.scrollLeft = j * el.clientWidth; }} /> : null}
         {images.length > 1 ? (
           <span className="tabular absolute bottom-3 right-3 rounded-[3px] bg-white/90 px-2 py-1 text-[12.5px] font-semibold md:hidden">
             {i + 1} / {images.length}

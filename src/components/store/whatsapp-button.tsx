@@ -23,7 +23,7 @@ export function WhatsAppButton({ href, quiet = false }: { href: string; quiet?: 
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [quiet]);
-  const buying = quiet && /\/(carrito|checkout|arrepentimiento)(\/|$)|\/productos\/./.test(path);
+  const buying = quiet && /\/(carrito|checkout|arrepentimiento|pedido)(\/|$)|\/productos\/./.test(path);
   return (
     <a
       href={href}

@@ -1,6 +1,7 @@
 "use client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { desplazar } from "@/lib/movimiento";
 import { cn } from "@/lib/utils";
 
 export type Slide = { key: string; tags: string[]; node: ReactNode };
@@ -34,7 +35,7 @@ export function Carousel({ label, slides, tabs, wide = false }: { label: string;
 
   const go = (dir: 1 | -1) => {
     const el = track.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: desplazar() });
   };
 
   const arrow = "grid h-10 w-10 place-items-center rounded-full border border-t-line bg-white transition-[opacity,border-color,transform] hover:border-t-ink active:scale-95 disabled:pointer-events-none disabled:opacity-30";
@@ -66,7 +67,7 @@ export function Carousel({ label, slides, tabs, wide = false }: { label: string;
           <button type="button" className={arrow} onClick={() => go(1)} disabled={pos.end} aria-label="Siguientes"><ArrowRight className="h-4 w-4" /></button>
         </div>
       </div>
-      <div ref={track} onScroll={measure} className="sin-barra -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:gap-5 sm:px-0">
+      <div ref={track} onScroll={measure} className="sin-barra -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:gap-5 sm:px-0">
         {shown.map((s) => (
           <div key={s.key} className={cn("carrusel-item shrink-0 snap-start", wide ? "w-[82%] sm:w-[48%] lg:w-[32%]" : "w-[46%] sm:w-[31%] lg:w-[23.2%]")}>
             {s.node}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Buscador } from "./buscador";
+import { useNovedades } from "./novedades";
 import { useCart } from "./cart";
 import { Drawer } from "./drawer";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,7 @@ export function StoreHeader({ slug, name, logoUrl, categories, sections = [], co
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const count = mounted ? cartCount : 0;
+  const Caja = useNovedades() ? Buscador : SearchBox;
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [bump, setBump] = useState(false);
@@ -50,7 +53,7 @@ export function StoreHeader({ slug, name, logoUrl, categories, sections = [], co
             <span className="truncate text-[19px] font-bold tracking-[-0.01em]">{name}</span>
           )}
         </Link>
-        <SearchBox slug={slug} className="mx-6 hidden max-w-sm flex-1 md:flex" />
+        <Caja slug={slug} className="mx-6 hidden max-w-sm flex-1 md:flex" />
         <div className="ml-auto flex items-center">
           <button className="grid h-11 w-11 place-items-center rounded-[6px] hover:bg-t-soft md:hidden" onClick={() => setSearch((v) => !v)} aria-label="Buscar" aria-expanded={search}>
             {search ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
@@ -83,7 +86,7 @@ export function StoreHeader({ slug, name, logoUrl, categories, sections = [], co
           ))}
         </nav>
       ) : null}
-      {search ? <SearchBox slug={slug} autoFocus className="px-4 pb-3 md:hidden" /> : null}
+      {search ? <Caja slug={slug} autoFocus className="px-4 pb-3 md:hidden" /> : null}
       <Drawer open={menu} onClose={closeMenu} side="left" title={name}>
         <nav className="flex flex-col p-2" aria-label="Categorías" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) closeMenu(); }}>
           <Link href={`/${slug}`} className="rounded-[6px] px-3 py-3.5 text-[16px] font-semibold hover:bg-t-soft">Inicio</Link>

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import { ProductThumb } from "@/components/product-thumb";
@@ -7,6 +8,7 @@ import { CollectionBanner, type CollectionCard } from "./collection-banner";
 import { Grid, SectionHead } from "./home-parts";
 import { ProductCard, type CardProduct } from "./product-card";
 import { wrap } from "./styles";
+import type { HomeBlockId } from "@/lib/domain/home-blocks";
 import { cn } from "@/lib/utils";
 
 type Product = CardProduct & { id: string };
@@ -16,7 +18,7 @@ type Category = { id: string; name: string; slug: string; image: string | null; 
  * Portada del estilo Urbana: imagen a todo el ancho, novedades, categorías con foto grande, ofertas, destacados y
  * texto de marca. Recibe todo ya filtrado (stock, +18) desde la página: acá no se consulta la base.
  */
-export function UrbanHome({ store, benefits, latest, promos, collections, categories, offers, combos, featured, transferPct, visit }: {
+export function UrbanHome({ store, benefits, latest, promos, collections, categories, offers, combos, featured, transferPct, visit, orden }: {
   store: { slug: string; name: string; title: string; text: string | null; description: string | null; bannerUrl: string | null; bannerMobileUrl: string | null };
   benefits: { icon: LucideIcon; title: string; text: string }[];
   latest: Product[];
@@ -30,17 +32,16 @@ export function UrbanHome({ store, benefits, latest, promos, collections, catego
   transferPct: number;
   /** Bloque "Visitanos" ya armado (o null). */
   visit: React.ReactNode;
+  /** Bloques a mostrar, en orden. */
+  orden: HomeBlockId[];
 }) {
   const all = `/${store.slug}/productos`;
   // De a 4 por fila, salvo que así quede una sola colgando (5, 9) o dos filas desparejas (6): ahí van de a 3.
   const n = categories.length;
   const tile = n % 4 === 1 || n === 6 ? "sm:basis-[30%]" : "sm:basis-[23%]";
   const slides = (list: Product[]) => list.map((p) => ({ key: p.id, tags: [], node: <ProductCard storeSlug={store.slug} p={p} transferPct={transferPct} /> }));
-  return (
-    <>
-      <UrbanHero store={store} href={all} />
-
-      {benefits.length ? (
+  const bloques: Partial<Record<HomeBlockId, React.ReactNode>> = {
+    beneficios: benefits.length ? (
         <section className="border-b border-t-line" aria-label="Beneficios">
           <ul className={cn(wrap, "grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]")}>
             {benefits.map((b) => (
@@ -53,17 +54,17 @@ export function UrbanHome({ store, benefits, latest, promos, collections, catego
             ))}
           </ul>
         </section>
-      ) : null}
-
-      {latest.length ? (
+      ) : null,
+    nuevos: latest.length ? (
         <section className={cn(wrap, "mt-12 sm:mt-16")}>
           <SectionHead title="Lo nuevo" href={all} link="Ver todo" />
           <Carousel label="Lo nuevo" slides={slides(latest)} />
         </section>
       ) : (
         <p className={cn(wrap, "py-16 text-center text-t-ink-2")}>{store.name} está cargando sus productos. Volvé en unos días.</p>
-      )}
-
+      ),
+    promos: (
+      <>
       {promos.length ? (
         <section className="mt-14 bg-[var(--promo)] text-[var(--promo-contrast)] sm:mt-20" aria-label="Promociones">
           <ul className={cn(wrap, "divide-y divide-current/25 sm:flex sm:divide-x sm:divide-y-0")}>
@@ -81,14 +82,14 @@ export function UrbanHome({ store, benefits, latest, promos, collections, catego
           </ul>
         </section>
       ) : null}
-
       {collections.length ? (
         <section className={cn("flex flex-col gap-px", promos.length ? "" : "mt-14 sm:mt-20")} aria-label="Colecciones">
           {collections.map((c) => <CollectionBanner key={c.id} storeSlug={store.slug} c={c} />)}
         </section>
       ) : null}
-
-      {categories.length > 1 ? (
+      </>
+    ),
+    categorias: categories.length > 1 ? (
         <section className="mt-14 sm:mt-20" aria-label="Categorías">
           {/* En celular, de a 2 (la primera ocupa el ancho si son impares). En pantallas grandes la última fila se estira para no dejar huecos. */}
           <div className="grid grid-cols-2 gap-px bg-white sm:flex sm:flex-wrap">
@@ -111,33 +112,34 @@ export function UrbanHome({ store, benefits, latest, promos, collections, catego
             ))}
           </div>
         </section>
-      ) : null}
-
-      {offers.length ? (
+      ) : null,
+    ofertas: offers.length ? (
         <section className={cn(wrap, "mt-14 sm:mt-20")}>
           <SectionHead title="Ofertas" />
           <Carousel label="Ofertas" slides={slides(offers)} />
         </section>
-      ) : null}
-
-      {combos}
-
-      {featured.length ? (
+      ) : null,
+    combos: combos,
+    destacados: featured.length ? (
         <section className={cn(wrap, "mt-14 sm:mt-20")}>
           <SectionHead title="Destacados" href={all} link="Ver todo" />
           <Grid>{featured.slice(0, 8).map((p) => <ProductCard key={p.id} storeSlug={store.slug} p={p} transferPct={transferPct} />)}</Grid>
         </section>
-      ) : null}
-
-      {store.description ? (
+      ) : null,
+    marca: store.description ? (
         <section className="mt-16 bg-t-ink text-white sm:mt-24" aria-label={`Sobre ${store.name}`}>
           <div className={cn(wrap, "py-16 sm:py-24")}>
             <p className="titulo-urbano max-w-[24ch] text-balance text-[28px] leading-[1.08] sm:text-[48px]">{store.description}</p>
           </div>
         </section>
-      ) : null}
+      ) : null,
+    visita: visit,
+  };
+  return (
+    <>
+      <UrbanHero store={store} href={all} />
 
-      {visit}
+      {orden.map((id) => <Fragment key={id}>{bloques[id]}</Fragment>)}
     </>
   );
 }

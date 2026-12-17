@@ -8,6 +8,7 @@ import { CopyField } from "@/components/store/copy-field";
 import { AutoRefresh } from "@/components/store/auto-refresh";
 import { simulationAllowed } from "@/lib/payments/cvu";
 import { cn, formatDateTime, waLink } from "@/lib/utils";
+import { conNovedades } from "@/lib/novedades";
 import { brandBtn } from "@/components/store/styles";
 import { payWithMpAction, retryCvuAction, simulateCvuTransferAction } from "./actions";
 
@@ -32,6 +33,12 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
       {(o.paymentMethod === "CVU" || o.paymentMethod === "MERCADOPAGO") && pending ? <AutoRefresh /> : null}
+      {conNovedades(s.slug) && o.status !== "CANCELED" && Date.now() - o.createdAt.getTime() < 10 * 60_000 ? (
+        <div className="mb-7 flex items-center gap-5 rounded-[6px] bg-[var(--brand)] p-5 text-[var(--brand-contrast)] sm:p-7">
+          <svg viewBox="0 0 48 48" className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 25.5 19 36.5 40 12" pathLength={1} className="tilde" /></svg>
+          <p className="text-[21px] font-bold leading-tight sm:text-[26px]">Listo, {o.contactName.trim().split(/\s+/)[0]}. {s.name} ya tiene tu pedido.</p>
+        </div>
+      ) : null}
       <div className="border-b border-t-line pb-6">
         <p className="tabular text-[14px] text-t-ink-2">Pedido #{o.number} · {formatDateTime(o.createdAt)}</p>
         <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-[-0.02em]">{pending ? "¡Pedido recibido!" : o.status === "CANCELED" ? "Pedido cancelado" : "¡Gracias por tu compra!"}</h1>

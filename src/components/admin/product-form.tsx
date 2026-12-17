@@ -1,4 +1,5 @@
 "use client";
+import { desplazar } from "@/lib/movimiento";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
@@ -65,7 +66,7 @@ export function ProductForm({
   const errorRef = useRef<HTMLDivElement>(null);
   // El error se muestra arriba y el botón de guardar está abajo: lo traemos a la vista.
   useEffect(() => {
-    if (state?.error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (state?.error) errorRef.current?.scrollIntoView({ behavior: desplazar(), block: "center" });
   }, [state]);
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);

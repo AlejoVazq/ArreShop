@@ -45,13 +45,13 @@
 - [x] Alta: al terminar, "Tu tienda está abierta" con festejo, enlace y compartir.
 
 ## Entrega 3 · Tiendas
-- [ ] Cajón con salida animada, quitar del carrito con cierre, total que cambia con un pulso.
-- [ ] Pedido confirmado con festejo.
-- [ ] Producto sin foto: color de la tienda y nombre, sin iniciales. Portada sin manchas.
-- [ ] Zoom de fotos a pantalla completa.
-- [ ] Buscador con sugerencias y filtro por precio.
-- [ ] Portada por bloques: el comercio los ordena y apaga (`Store.homeBlocks Json?`).
-- [ ] `loading.tsx` y `error.tsx` de la tienda.
+- [x] Cajón con salida animada, quitar del carrito con cierre, total que cambia con un pulso.
+- [x] Pedido confirmado con festejo.
+- [x] Producto sin foto: color de la tienda y nombre, sin iniciales. Portada sin manchas.
+- [x] Zoom de fotos a pantalla completa.
+- [x] Buscador con sugerencias y filtro por precio.
+- [x] Portada por bloques: el comercio los ordena y apaga (`Store.homeBlocks Json?`).
+- [x] `loading.tsx` en la lista de productos. `error.tsx` de tienda **descartado**: hacía que React redibujara la página en 1 de cada 4 cargas (error #418); queda la pantalla de error general.
 
 ## Entrega 4 · El trabajo de todos los días
 - [ ] Pedidos con foto de lo comprado y la acción siguiente a un toque.

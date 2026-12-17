@@ -193,6 +193,38 @@
 .cajon-hoja { animation: cajon-abajo 320ms cubic-bezier(0.32, 0.72, 0, 1); }
 @media (min-width: 640px) { .cajon-hoja { animation-name: cajon-der; } }
 .velo { animation: velo 200ms ease-out; }
+/* Aspecto nuevo: el cajón usa transiciones, así también se anima al cerrar y se puede interrumpir */
+.cajon { transition: transform var(--t-medio) var(--ease-out-expo); }
+.cajon[data-lado="izq"] { --fuera: translateX(-100%); }
+.cajon[data-lado="der"] { --fuera: translateX(100%); }
+.cajon[data-lado="abajo"] { --fuera: translateY(100%); }
+@media (min-width: 640px) { .cajon[data-lado="abajo"] { --fuera: translateX(100%); } }
+.cajon[data-cierra] { transform: var(--fuera); }
+.velo-nuevo { transition: opacity var(--t-medio) var(--ease-out-expo); }
+.velo-nuevo[data-cierra] { opacity: 0; }
+@starting-style {
+  .cajon { transform: var(--fuera); }
+  .velo-nuevo { opacity: 0; }
+}
+/* Fila que se va del carrito */
+.cierra { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms var(--ease-out-expo), opacity var(--t-rapido) ease; }
+.cierra[data-sale] { grid-template-rows: 0fr; opacity: 0; }
+@keyframes pulso { 40% { transform: scale(1.08); } }
+.pulso { animation: pulso var(--t-medio) var(--ease-out-expo); }
+/* Fotos a pantalla completa */
+.visor { transition: opacity var(--t-medio) var(--ease-out-expo); }
+@starting-style { .visor[open] { opacity: 0; } }
+/* Compra terminada: la tilde se dibuja una vez */
+@keyframes tilde { from { stroke-dashoffset: 1; } }
+.tilde { stroke-dasharray: 1; animation: tilde var(--t-largo) var(--ease-out-expo) 200ms both; }
+/* Producto sin foto: el nombre sobre el color de la tienda; muy chico, solo el color */
+.sin-foto { background: color-mix(in srgb, var(--brand, #151515) 16%, white); }
+.sin-foto-nombre { display: none; font-size: 11cqw; }
+@container (min-width: 7rem) { .sin-foto-nombre { display: -webkit-box; } }
+.sin-foto-iniciales { display: none; }
+.store-theme:not([data-nuevo]) .sin-foto { background: rgb(0 0 0 / 0.045); }
+.store-theme:not([data-nuevo]) .sin-foto-nombre { display: none; }
+.store-theme:not([data-nuevo]) .sin-foto-iniciales { display: inline; }
 /* Tienda: los controles responden al toque sin esperar el doble toque y no seleccionan su texto */
 .store-theme :is(a, button, summary, label) { touch-action: manipulation; }
 .store-theme :is(button, summary) { user-select: none; -webkit-user-select: none; }

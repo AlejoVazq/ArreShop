@@ -37,3 +37,4 @@
 - Lo que se usa muchas veces por día en el panel no se anima. El festejo (`.persiana`) aparece una sola vez, al terminar el alta.
 - El contenido se ve aunque no haya animación ni JavaScript. Con movimiento reducido no hay desplazamientos.
 - Una demostración avanza sola una vez y se detiene; después la maneja quien mira.
+- Tiendas: el aspecto nuevo depende de `conNovedades(slug)` (atributo `data-nuevo`, `useNovedades()`). Roll Up! queda afuera hasta que su dueño lo apruebe.

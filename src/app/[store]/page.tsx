@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Banknote, MapPin, Store as StoreIcon, Truck } from "lucide-react";
@@ -15,6 +16,8 @@ import { CollectionBanner } from "@/components/store/collection-banner";
 import { activePromotions } from "@/lib/promotions";
 import { promoLabel } from "@/lib/domain/promotions";
 import { UrbanHome } from "@/components/store/urban-home";
+import { homeBlocks, type HomeBlockId } from "@/lib/domain/home-blocks";
+import { conNovedades } from "@/lib/novedades";
 import { asStoreStyle } from "@/lib/store-style";
 import { ProductThumb } from "@/components/product-thumb";
 import { brandBtn, outlineBtn, wrap } from "@/components/store/styles";
@@ -61,6 +64,7 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
   const maps = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${place}`)}` : null;
   const wa = waLink(s.whatsapp, `Hola ${s.name}! Vengo de la tienda online.`);
   const title = s.bannerTitle || s.name;
+  const heroFotos = [...new Set([...featured, ...latest].flatMap((p) => (p.images[0] ? [p.images[0].url] : [])))].slice(0, 3);
 
   const comboBlock = combos.length ? (
         <section className={cn(wrap, "revelar mt-14")}>
@@ -88,6 +92,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         </section>
       ) : null;
 
+  const orden = homeBlocks(s.homeBlocks, asStoreStyle(s.fontStyle)).filter((b) => b.on).map((b) => b.id);
+
   if (asStoreStyle(s.fontStyle) === "urbana")
     return (
       <UrbanHome
@@ -102,41 +108,12 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
         featured={featured}
         transferPct={transferPct}
         visit={visit}
+        orden={orden}
       />
     );
 
-  return (
-    <>
-      {s.bannerUrl ? (
-        <section className={cn(wrap, "pt-4 sm:pt-8")}>
-          <div className="grid overflow-hidden rounded-[6px] border border-t-line md:grid-cols-[1fr_1.15fr]">
-            <div className="hero-entra order-2 flex flex-col justify-center p-6 sm:p-10 md:order-1">
-              <h1 className="max-w-[16ch] text-balance text-[32px] font-bold leading-[1.05] tracking-[-0.025em] sm:text-[46px]">{title}</h1>
-              {s.bannerText ? <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-t-ink-2 sm:text-[17px]">{s.bannerText}</p> : null}
-              <Link href={`/${s.slug}/productos`} className={cn(brandBtn, "mt-6 self-start")}>Ver productos <ArrowRight className="h-4 w-4" /></Link>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.bannerUrl} alt="" className="order-1 aspect-[4/3] h-full w-full object-cover md:order-2 md:aspect-auto md:min-h-[420px]" />
-          </div>
-        </section>
-      ) : (
-        <section className="relative isolate overflow-hidden bg-[var(--brand)] text-[var(--brand-contrast)]">
-          <span aria-hidden className="hero-mancha -right-24 -top-28 h-80 w-80 sm:h-[30rem] sm:w-[30rem]" />
-          <span aria-hidden className="hero-mancha hero-mancha-2 -bottom-32 right-1/3 h-64 w-64" />
-          <div className={cn(wrap, "hero-entra relative py-12 sm:py-20")}>
-            <h1 className="max-w-[18ch] text-balance text-[36px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[60px]">{title}</h1>
-            {s.bannerText || s.description ? <p className="mt-4 max-w-[50ch] text-[16.5px] leading-relaxed opacity-90 sm:text-[18px]">{s.bannerText || s.description}</p> : null}
-            <Link
-              href={`/${s.slug}/productos`}
-              className="mt-7 inline-flex h-12 items-center gap-2 rounded-[6px] bg-[var(--brand-contrast)] px-6 text-[15.5px] font-bold text-[var(--brand)] transition-transform active:translate-y-px"
-            >
-              Ver productos <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-      )}
-
-      {benefits.length ? (
+  const bloques: Partial<Record<HomeBlockId, React.ReactNode>> = {
+    beneficios: benefits.length ? (
         <section className={cn(wrap, "mt-6")}>
           <ul className={cn("grid divide-y divide-t-line rounded-[6px] border border-t-line sm:divide-x sm:divide-y-0", benefits.length === 3 ? "sm:grid-cols-3" : benefits.length === 2 ? "sm:grid-cols-2" : "")}>
             {benefits.map((b) => (
@@ -150,9 +127,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
             ))}
           </ul>
         </section>
-      ) : null}
-
-      {promos.length || shownCollections.length ? (
+      ) : null,
+    promos: promos.length || shownCollections.length ? (
         <section className={cn(wrap, "mt-10 flex flex-col gap-3")} aria-label="Promos y colecciones">
           {promos.map((x) => (
             <Link key={x.id} href={`/${s.slug}/productos?promo=${x.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[6px] bg-[var(--promo)] px-5 py-4 text-[var(--promo-contrast)]">
@@ -162,26 +138,22 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
           ))}
           {shownCollections.map((c) => <CollectionBanner key={c.id} storeSlug={s.slug} c={c} />)}
         </section>
-      ) : null}
-
-      {secs.length ? (
+      ) : null,
+    secciones: secs.length ? (
         <section className={cn(wrap, "revelar mt-10")} aria-label="Secciones">
           <div className="grid gap-3 sm:grid-cols-2">
             {secs.map((x) => <SectionCard key={x.id} storeSlug={s.slug} sec={x} blur={x.ageRestricted && !s.adultOnly} />)}
           </div>
         </section>
-      ) : null}
-
-      {offers.length ? (
+      ) : null,
+    ofertas: offers.length ? (
         <section className={cn(wrap, "revelar mt-14")}>
           <SectionHead title="Ofertas" />
           <Carousel label="Ofertas" slides={offers.map((p) => ({ key: p.id, tags: [], node: <ProductCard storeSlug={s.slug} p={p} transferPct={transferPct} /> }))} />
         </section>
-      ) : null}
-
-      {comboBlock}
-
-      {categories.length > 1 ? (
+      ) : null,
+    combos: comboBlock,
+    categorias: categories.length > 1 ? (
         <section className={cn(wrap, "revelar mt-14")}>
           <SectionHead title="Categorías" href={`/${s.slug}/productos`} link="Ver todo" />
           {catGroups.map((g) => (
@@ -207,9 +179,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
           </div>
           ))}
         </section>
-      ) : null}
-
-      {featured.length ? (
+      ) : null,
+    destacados: featured.length ? (
         <section className={cn(wrap, "revelar mt-14")}>
           <SectionHead title="Destacados" href={`/${s.slug}/productos`} link="Ver todo" />
           <Carousel
@@ -218,9 +189,8 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
             slides={featured.map((p) => ({ key: p.id, tags: p.category?.sectionId ? [p.category.sectionId] : [], node: <ProductCard storeSlug={s.slug} p={p} transferPct={transferPct} /> }))}
           />
         </section>
-      ) : null}
-
-      <section className={cn(wrap, "revelar mt-14")}>
+      ) : null,
+    nuevos: <section className={cn(wrap, "revelar mt-14")}>
         <SectionHead title="Lo último que entró" href={latest.length ? `/${s.slug}/productos` : undefined} link="Ver todo" />
         {latest.length ? (
           <Grid>{latest.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} transferPct={transferPct} />)}</Grid>
@@ -229,9 +199,53 @@ export default async function StoreHome({ params }: { params: Promise<{ store: s
             {s.name} está cargando sus productos. Volvé en unos días{wa ? " o escribinos por WhatsApp" : ""}.
           </p>
         )}
-      </section>
+      </section>,
+    visita: visit,
+  };
 
-      {visit}
+  return (
+    <>
+      {s.bannerUrl ? (
+        <section className={cn(wrap, "pt-4 sm:pt-8")}>
+          <div className="grid overflow-hidden rounded-[6px] border border-t-line md:grid-cols-[1fr_1.15fr]">
+            <div className="hero-entra order-2 flex flex-col justify-center p-6 sm:p-10 md:order-1">
+              <h1 className="max-w-[16ch] text-balance text-[32px] font-bold leading-[1.05] tracking-[-0.025em] sm:text-[46px]">{title}</h1>
+              {s.bannerText ? <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-t-ink-2 sm:text-[17px]">{s.bannerText}</p> : null}
+              <Link href={`/${s.slug}/productos`} className={cn(brandBtn, "mt-6 self-start")}>Ver productos <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.bannerUrl} alt="" className="order-1 aspect-[4/3] h-full w-full object-cover md:order-2 md:aspect-auto md:min-h-[420px]" />
+          </div>
+        </section>
+      ) : (
+        <section className="relative isolate overflow-hidden bg-[var(--brand)] text-[var(--brand-contrast)]">
+          {conNovedades(s.slug) ? (
+            heroFotos.length === 3 ? (
+              <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[44%] grid-cols-[1.6fr_1fr] gap-1 lg:grid">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {heroFotos.map((u, i) => <img key={u} src={u} alt="" className={cn("h-full min-h-0 w-full object-cover", i === 0 && "row-span-2")} />)}
+              </div>
+            ) : null
+          ) : (
+            <>
+              <span aria-hidden className="hero-mancha -right-24 -top-28 h-80 w-80 sm:h-[30rem] sm:w-[30rem]" />
+              <span aria-hidden className="hero-mancha hero-mancha-2 -bottom-32 right-1/3 h-64 w-64" />
+            </>
+          )}
+          <div className={cn(wrap, "hero-entra relative py-12 sm:py-20")}>
+            <h1 className="max-w-[18ch] text-balance text-[36px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[60px]">{title}</h1>
+            {s.bannerText || s.description ? <p className="mt-4 max-w-[50ch] text-[16.5px] leading-relaxed opacity-90 sm:text-[18px]">{s.bannerText || s.description}</p> : null}
+            <Link
+              href={`/${s.slug}/productos`}
+              className="mt-7 inline-flex h-12 items-center gap-2 rounded-[6px] bg-[var(--brand-contrast)] px-6 text-[15.5px] font-bold text-[var(--brand)] transition-transform active:translate-y-px"
+            >
+              Ver productos <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {orden.map((id) => <Fragment key={id}>{bloques[id]}</Fragment>)}
     </>
   );
 }

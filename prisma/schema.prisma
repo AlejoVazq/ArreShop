@@ -157,6 +157,7 @@ model Store {
   primaryColor String  @default("#1F6F5C")
   fontStyle    String  @default("moderna") // moderna | clasica | redondeada
   announcement String?
+  homeBlocks   Json? // orden de la portada (src/lib/domain/home-blocks.ts); null = el del estilo
 
   // pagos
   transferEnabled  Boolean @default(true)

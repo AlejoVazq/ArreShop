@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { homeBlocks } from "@/lib/domain/home-blocks";
 import { requireStore } from "@/lib/auth";
 import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
@@ -53,6 +55,17 @@ export async function saveDesignAction(_: ActionResult, fd: FormData): Promise<A
   });
   done(store.slug);
   return ok("Diseño guardado. Mirá cómo quedó en tu tienda.");
+}
+
+export async function saveHomeBlocksAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { store } = await requireStore();
+  let sent: unknown;
+  try { sent = JSON.parse(str(fd, "blocks")); } catch { return { error: "No pudimos leer el orden. Recargá la página y probá de nuevo." }; }
+  const blocks = homeBlocks(sent, asStoreStyle(store.fontStyle));
+  if (!blocks.some((b) => b.on)) return { error: "Dejá al menos un bloque a la vista" };
+  await db.store.update({ where: { id: store.id }, data: { homeBlocks: blocks as unknown as Prisma.InputJsonValue } });
+  done(store.slug);
+  return ok("Listo, tu portada quedó con ese orden.");
 }
 
 export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise<ActionResult> {

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getPublicStore } from "@/lib/store-public";
 import { activePromotions } from "@/lib/promotions";
+import { NovedadesProvider } from "@/components/store/novedades";
 import { CartProvider } from "@/components/store/cart";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { StoreHeader } from "@/components/store/header";
@@ -77,8 +78,9 @@ export default async function StoreLayout({ params, children }: P & { children: 
   ].filter((x): x is { label: string; value: string; href: string | null } => !!x);
 
   return (
+    <NovedadesProvider value={nuevo}>
     <CartProvider storeSlug={s.slug}>
-      <div id="store-root" className={cn("store-theme flex min-h-dvh flex-col bg-white text-t-ink", font)} style={style}>
+      <div id="store-root" data-nuevo={nuevo || undefined} className={cn("store-theme flex min-h-dvh flex-col bg-white text-t-ink", font)} style={style}>
         {s.isDemo ? (
           <div className="border-b border-t-line bg-t-soft px-4 py-1.5 text-center text-[12.5px] text-t-ink-2">Tienda de demostración · los pedidos no son reales</div>
         ) : null}
@@ -135,6 +137,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         {wa ? <WhatsAppButton href={wa} quiet={nuevo} /> : null}
       </div>
     </CartProvider>
+    </NovedadesProvider>
   );
 }
 

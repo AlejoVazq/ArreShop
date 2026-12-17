@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "./cart";
 import { PromoHint, PromoRow, useCartPromo } from "./cart-promo";
+import { FilaCarrito, Pulso } from "./salida";
 import { QtyStepper } from "./controls";
 import { brandBtn, wrap } from "./styles";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function CartView({ storeSlug, hasPromos }: { storeSlug: string; hasPromo
         {promo?.hint ? <div className="mt-4"><PromoHint promo={promo} /></div> : null}
         <ul className="divide-y divide-t-line">
           {lines.map((l) => (
-            <li key={l.variantId} className="flex gap-4 py-5">
+            <FilaCarrito key={l.variantId} className="flex gap-4 py-5" onQuitar={() => remove(l.variantId)}>{(quitar) => (<>
               <Link href={`/${storeSlug}/productos/${l.slug}`} className="w-20 shrink-0 sm:w-24">
                 <ProductThumb url={l.image} name={l.name} rounded="rounded-[4px]" />
               </Link>
@@ -59,12 +60,12 @@ export function CartView({ storeSlug, hasPromos }: { storeSlug: string; hasPromo
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-3">
                   <QtyStepper size="sm" qty={l.qty} max={l.maxStock} onChange={(q) => setQty(l.variantId, q)} />
-                  <button onClick={() => remove(l.variantId)} className="flex h-10 items-center gap-1.5 px-1 text-[14px] text-t-ink-2 hover:text-t-ink">
+                  <button onClick={quitar} className="flex h-10 items-center gap-1.5 px-1 text-[14px] text-t-ink-2 hover:text-t-ink">
                     <Trash2 className="h-4 w-4" /> Quitar
                   </button>
                 </div>
               </div>
-            </li>
+            </>)}</FilaCarrito>
           ))}
         </ul>
         </div>
@@ -72,7 +73,7 @@ export function CartView({ storeSlug, hasPromos }: { storeSlug: string; hasPromo
           <PromoRow promo={promo} />
           <div className="flex items-baseline justify-between">
             <span className="text-[16px]">Subtotal</span>
-            <span className="tabular text-[20px] font-bold">{formatARS(subtotal - (promo?.discount ?? 0))}</span>
+            <Pulso className="tabular text-[20px] font-bold">{formatARS(subtotal - (promo?.discount ?? 0))}</Pulso>
           </div>
           <p className="mt-1 text-[13.5px] text-t-ink-2">{hasPromos ? "El envío y los demás descuentos" : "El envío y los descuentos"} se calculan en el siguiente paso.</p>
           <Link href={`/${storeSlug}/checkout`} className={cn(brandBtn, "mt-5 w-full")}>Iniciar compra</Link>

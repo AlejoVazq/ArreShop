@@ -6,6 +6,7 @@ import { ShoppingBag } from "lucide-react";
 import { useCart } from "./cart";
 import { Drawer } from "./drawer";
 import { PromoHint, PromoRow, useCartPromo } from "./cart-promo";
+import { FilaCarrito, Pulso } from "./salida";
 import { QtyStepper } from "./controls";
 import { brandBtn } from "./styles";
 import { formatARS } from "@/lib/domain/money";
@@ -43,7 +44,7 @@ export function CartDrawer({ storeSlug, freeShippingFrom, hasPromos }: { storeSl
             <PromoRow promo={promo} />
             <div className="flex items-baseline justify-between">
               <span className="text-[15px]">Subtotal</span>
-              <span className="tabular text-[19px] font-bold">{formatARS(afterPromo)}</span>
+              <Pulso className="tabular text-[19px] font-bold">{formatARS(afterPromo)}</Pulso>
             </div>
             <Link href={`/${storeSlug}/checkout`} onClick={close} className={cn(brandBtn, "mt-4 w-full")}>Iniciar compra</Link>
             <Link href={`/${storeSlug}/carrito`} onClick={close} className="mt-2 flex h-11 items-center justify-center text-[14.5px] font-semibold underline underline-offset-4">
@@ -57,7 +58,7 @@ export function CartDrawer({ storeSlug, freeShippingFrom, hasPromos }: { storeSl
       {lines.length ? (
         <ul className="divide-y divide-t-line px-5">
           {lines.map((l) => (
-            <li key={l.variantId} className="flex gap-3 py-4">
+            <FilaCarrito key={l.variantId} className="flex gap-3 py-4" onQuitar={() => remove(l.variantId)}>{(quitar) => (<>
               <Link href={`/${storeSlug}/productos/${l.slug}`} onClick={close} className="w-18 shrink-0">
                 <ProductThumb url={l.image} name={l.name} rounded="rounded-[4px]" />
               </Link>
@@ -69,10 +70,10 @@ export function CartDrawer({ storeSlug, freeShippingFrom, hasPromos }: { storeSl
                 {l.variantTitle ? <p className="text-[13px] text-t-ink-2">{l.variantTitle}</p> : null}
                 <div className="mt-2 flex items-center justify-between">
                   <QtyStepper size="sm" qty={l.qty} max={l.maxStock} onChange={(q) => setQty(l.variantId, q)} />
-                  <button onClick={() => remove(l.variantId)} className="h-10 px-1 text-[13.5px] text-t-ink-2 underline underline-offset-4 hover:text-t-ink">Quitar</button>
+                  <button onClick={quitar} className="h-10 px-1 text-[13.5px] text-t-ink-2 underline underline-offset-4 hover:text-t-ink">Quitar</button>
                 </div>
               </div>
-            </li>
+            </>)}</FilaCarrito>
           ))}
           {suggest.length ? (
             <li className="py-5">
