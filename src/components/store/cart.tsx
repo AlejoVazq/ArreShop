@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { medir } from "@/lib/medir";
 
 export type CartLine = { variantId: string; productId: string; slug: string; name: string; variantTitle: string; price: number; image: string | null; qty: number; maxStock: number | null };
 
@@ -63,7 +64,8 @@ export function CartProvider({ storeSlug, children }: { storeSlug: string; child
       return [...prev, { ...l, qty: clamp(qty, l.maxStock) }];
     });
     setLastAdded(Date.now());
-  }, []);
+    medir(storeSlug, { que: "agregar", total: l.price * qty, items: [{ id: l.variantId, name: l.name, price: l.price, qty }] });
+  }, [storeSlug]);
   const setQty = useCallback((id: string, q: number) => setLines((p) => p.map((l) => (l.variantId === id ? { ...l, qty: clamp(q, l.maxStock) } : l))), []);
   const remove = useCallback((id: string) => setLines((p) => p.filter((l) => l.variantId !== id)), []);
   // Vaciar después de comprar: el próximo carrito es otro (el anterior quedó convertido en pedido).

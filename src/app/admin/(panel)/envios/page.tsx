@@ -1,6 +1,7 @@
 import { MapPinned, Store, Trash2, Truck } from "lucide-react";
 import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { CARRIERS } from "@/lib/domain/tracking";
 import { centsToInput, formatARS } from "@/lib/domain/money";
 import { Card, CardHeader, Field, Input, MoneyInput, PageHeader, Select, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -45,10 +46,7 @@ export default async function ShippingPage() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Empresa" htmlFor="carrierName">
                   <Select id="carrierName" name="carrierName" defaultValue={s.carrierName ?? "Correo Argentino"}>
-                    <option>Correo Argentino</option>
-                    <option>Andreani</option>
-                    <option>OCA</option>
-                    <option>Otro</option>
+                    {Object.keys(CARRIERS).map((c) => <option key={c}>{c}</option>)}
                   </Select>
                 </Field>
                 <Field label="Costo fijo" htmlFor="carrierFlatRate">
@@ -56,6 +54,12 @@ export default async function ShippingPage() {
                 </Field>
                 <Field label="Demora" htmlFor="carrierDays">
                   <Input id="carrierDays" name="carrierDays" defaultValue={s.carrierDays ?? ""} placeholder="3 a 6 días hábiles" />
+                </Field>
+                <Field label="Código postal de donde despachás" htmlFor="originPostalCode">
+                  <Input id="originPostalCode" name="originPostalCode" defaultValue={s.originPostalCode ?? ""} placeholder="2740" maxLength={8} className="tabular" />
+                </Field>
+                <Field label="Peso por defecto (gramos)" htmlFor="defaultWeightGrams" hint="Para los productos que no tienen su peso cargado.">
+                  <Input id="defaultWeightGrams" name="defaultWeightGrams" inputMode="numeric" defaultValue={s.defaultWeightGrams} className="tabular" />
                 </Field>
               </div>
             </div>

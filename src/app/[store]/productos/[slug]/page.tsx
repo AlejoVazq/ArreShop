@@ -15,6 +15,7 @@ import { relatedProducts } from "@/lib/related";
 import { reviewStats } from "@/lib/reviews";
 import { ReviewsListView } from "@/components/store/reviews-summary";
 import { appUrl } from "@/lib/utils";
+import { MedirVista } from "@/components/store/medicion";
 import { ChoiceProvider } from "@/components/store/choice";
 import { getVertical } from "@/lib/verticals";
 import { ProductSpecs, RelatedProducts, ReviewsSummary, StockAlertForm } from "@/components/store/slots";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { store, slug } = await params;
   const r = await loadProduct(store, slug);
   if (!r) return {};
-  return productMetadata(r.p, isAdultProduct(r.p, r.s.adultOnly), r.s.name);
+  return { ...productMetadata(r.p, isAdultProduct(r.p, r.s.adultOnly), r.s.name), alternates: { canonical: `/${store}/productos/${slug}` } };
 }
 
 export default async function ProductPage({ params }: P) {
@@ -72,6 +73,7 @@ export default async function ProductPage({ params }: P) {
 
   const content = (
     <ChoiceProvider key={p.id} options={r.options} variants={r.variants}>
+    <MedirVista slug={s.slug} id={p.id} name={p.name} price={p.price} />
     <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12">
       <div className="md:sticky md:top-32 md:self-start">
         <Gallery images={r.buy.images} name={p.name} />

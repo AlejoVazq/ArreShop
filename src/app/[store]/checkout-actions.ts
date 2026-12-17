@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdultProduct } from "@/lib/domain/adult";
-import { CheckoutError, checkoutSchema, placeOrder, priceCart } from "@/lib/checkout";
+import { CheckoutError, asksPostal, checkoutSchema, placeOrder, priceCart } from "@/lib/checkout";
 import { saveCartDraft } from "@/lib/carts";
 import { quoteShipping } from "@/lib/domain/shipping";
 import { validateCoupon } from "@/lib/domain/coupons";
@@ -17,7 +17,7 @@ export type Quote = {
   removed: number;
   subtotal: number;
   /** price: con las promos aplicadas. pricePlain: si se usa el cupón en lugar de la promo. */
-  shipping: { id: string; label: string; detail: string | null; price: number; pricePlain: number; needsAddress: boolean }[];
+  shipping: { id: string; label: string; detail: string | null; price: number; pricePlain: number; needsAddress: boolean; askPostal: boolean }[];
   payments: { id: "TRANSFER" | "CVU" | "CASH" | "MERCADOPAGO"; label: string; detail: string }[];
   transferDiscount: number;
   coupon: { code: string; type: "PERCENT" | "FIXED" | "FREE_SHIPPING"; value: number } | null;
@@ -63,7 +63,7 @@ export async function quoteCartAction(storeSlug: string, items: { variantId: str
   return {
     lines, removed: items.length - lines.length, subtotal,
     promo: { discount: promo.discount, names: promo.applied.map((a) => a.name) },
-    shipping: quoteShipping(store, store.shippingZones, subtotal - promo.discount).map(({ id, label, detail, price, needsAddress }) => ({ id, label, detail, price, pricePlain: plainShipping.find((o) => o.id === id)?.price ?? price, needsAddress })),
+    shipping: quoteShipping(store, store.shippingZones, subtotal - promo.discount).map(({ id, type, label, detail, price, needsAddress }) => ({ id, askPostal: asksPostal(store.slug, type), label, detail, price, pricePlain: plainShipping.find((o) => o.id === id)?.price ?? price, needsAddress })),
     payments, transferDiscount: store.transferDiscount, coupon, couponError,
     ...loyaltyQuote(store, referralCode ? await db.loyaltyAccount.count({ where: { storeId: store.id, referralCode: referralCode.trim().toUpperCase().slice(0, 20) } }) : 0),
   };
@@ -109,12 +109,12 @@ export async function saveCartDraftAction(storeSlug: string, token: string, data
   }
 }
 
-export async function placeOrderAction(storeSlug: string, raw: unknown): Promise<{ error: string } | { url: string; external: boolean }> {
+export async function placeOrderAction(storeSlug: string, raw: unknown): Promise<{ error: string } | { url: string; external: boolean; ref: string }> {
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   try {
     const r = await placeOrder(storeSlug, parsed.data);
-    return { url: r.redirectUrl, external: r.external };
+    return { url: r.redirectUrl, external: r.external, ref: r.ref };
   } catch (e) {
     if (e instanceof CheckoutError) return { error: e.message };
     console.error("[checkout]", e);

@@ -26,7 +26,8 @@ export function SalesChart({ data, width = 720 }: { data: { day: string; label: 
   const top = nice[3];
   const plotW = W - padL, plotH = H - padB - padT;
   const slot = plotW / data.length;
-  const barW = Math.max(4, slot - 4);
+  const barW = slot > 12 ? slot - 4 : slot * 0.7;
+  const every = Math.max(1, Math.round(data.length / (W < 500 ? 4 : 6)));
   const y = (v: number) => padT + plotH - (v / top) * plotH;
   const h = hover !== null ? data[hover] : null;
 
@@ -54,7 +55,7 @@ export function SalesChart({ data, width = 720 }: { data: { day: string; label: 
                   fill={hover === null || hover === i ? "#151515" : "#bdbdbd"}
                 />
               ) : null}
-              {(i % 5 === 0 && i < data.length - 3) || i === data.length - 1 ? (
+              {(i % every === 0 && i < data.length - every * 0.6) || i === data.length - 1 ? (
                 <text x={i === data.length - 1 ? x + barW : x + barW / 2} y={H - 8} textAnchor={i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="#5a5a5a">
                   {d.label}
                 </text>

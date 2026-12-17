@@ -196,6 +196,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <CardHeader title="Ventas por día" description={<><span className="sm:hidden">Últimas 2 semanas</span><span className="max-sm:hidden">Últimos 30 días</span></>} />
           <div className="px-3 pb-4 pt-5 sm:hidden"><SalesChart data={byDay.slice(-14)} width={340} /></div>
           <div className="px-5 pb-4 pt-5 max-sm:hidden"><SalesChart data={byDay} /></div>
+          <p className="border-t border-borde px-5 py-3.5"><Link href="/admin/reportes" className="font-semibold underline underline-offset-4">Ver reportes</Link></p>
         </Card>
       ) : null}
 

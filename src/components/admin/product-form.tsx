@@ -3,7 +3,8 @@ import { desplazar } from "@/lib/movimiento";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import { AlertCircle, ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import type { VerticalForForm } from "@/lib/verticals";
 import { Card, CardHeader, Field, Input, MoneyInput, Select, Textarea, buttonClass } from "@/components/ui";
 import type { ActionResult } from "@/components/ui/action-form";
@@ -16,6 +17,9 @@ type Variant = { id?: string; optionValues: string[]; price: string; stock: stri
 /** color null = la foto sirve para todos los colores. */
 type FormImage = { url: string; color: string | null };
 type Option = { name: string; values: string[] };
+const SIZE = { weightGrams: "Peso (gramos)", heightCm: "Alto (cm)", widthCm: "Ancho (cm)", lengthCm: "Largo (cm)" } as const;
+type SizeKey = keyof typeof SIZE;
+const SIZE_KEYS = Object.keys(SIZE) as SizeKey[];
 export type ProductFormInitial = {
   id?: string;
   name: string;
@@ -31,6 +35,7 @@ export type ProductFormInitial = {
   variants: { id?: string; optionValues: string[]; price: number | null; stock: number | null; sku: string | null; barcode: string | null }[];
   attributes: Record<string, string | boolean>;
   ageRestricted: boolean;
+  size?: Record<SizeKey, number | null>;
   kind?: "SIMPLE" | "BUNDLE";
   bundleItems?: { variantId: string; qty: number }[];
 };
@@ -53,6 +58,7 @@ export function ProductForm({
   action,
   bundleOptions = [],
   sizeCharts = [],
+  describe,
 }: {
   initial: ProductFormInitial;
   categories: { id: string; name: string }[];
@@ -60,6 +66,8 @@ export function ProductForm({
   /** Variantes de productos simples de la tienda, para armar combos. */
   bundleOptions?: BundleOption[];
   sizeCharts?: { id: string; name: string }[];
+  /** Escribir la descripción con ayuda. Sin esto, el botón no aparece. */
+  describe?: (p: { name: string; category?: string; details?: string; options?: string; image?: string }) => Promise<{ text: string } | { error: string }>;
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -84,6 +92,7 @@ export function ProductForm({
   const setAttr = (k: string, v: string | boolean) => setAttributes((a) => ({ ...a, [k]: v }));
   const [images, setImages] = useState<FormImage[]>(initial.images);
   const [sizeChartId, setSizeChartId] = useState(initial.sizeChartId ?? "");
+  const [size, setSize] = useState<Record<SizeKey, string>>(() => Object.fromEntries(SIZE_KEYS.map((k) => [k, initial.size?.[k]?.toString() ?? ""])) as Record<SizeKey, string>);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [hasVariants, setHasVariants] = useState(initial.options.length > 0);
@@ -131,6 +140,21 @@ export function ProductForm({
     }
   }
 
+  const [writing, setWriting] = useState(false);
+  async function write() {
+    setWriting(true);
+    const r = await describe!({
+      name, category: categories.find((c) => c.id === categoryId)?.name, image: images[0]?.url,
+      details: [description, ...vertical.attributeFields.map((f) => { const v = attributes[f.key]; return v === undefined || v === "" ? "" : `${f.label}: ${v === true ? "sí" : v === false ? "no" : v}`; })].filter(Boolean).join(". "),
+      options: activeOptions.map((o) => `${o.name}: ${o.values.join(", ")}`).join(". "),
+    }).catch(() => ({ error: "No pudimos escribirla ahora. Probá más tarde." }));
+    setWriting(false);
+    if ("error" in r) return void toast.error(r.error, { duration: 9000 });
+    const before = description;
+    setDescription(r.text);
+    toast.success("Descripción lista. Leela antes de guardar.", before.trim() ? { action: { label: "Deshacer", onClick: () => setDescription(before) }, duration: 10_000 } : undefined);
+  }
+
   const priceCents = parseARS(price);
   const payload = JSON.stringify({
     name,
@@ -144,6 +168,7 @@ export function ProductForm({
     sizeChartId: sizeChartId || null,
     attributes,
     ageRestricted,
+    ...Object.fromEntries(SIZE_KEYS.map((k) => [k, parseInt(size[k], 10) || null])),
     kind: isBundle ? "BUNDLE" : "SIMPLE",
     bundleItems: isBundle ? bundleRows.filter((b) => b.variantId).map((b) => ({ variantId: b.variantId, qty: parseInt(b.qty, 10) || 0 })) : [],
     options: activeOptions,
@@ -167,8 +192,8 @@ export function ProductForm({
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}
         </div>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <div className="flex flex-col gap-4 p-5">
               <Field label="Nombre" htmlFor="name">
@@ -177,6 +202,11 @@ export function ProductForm({
               <Field label="Descripción" htmlFor="desc" hint="Contá materiales, medidas, cuidados. Ayuda a vender.">
                 <Textarea id="desc" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />
               </Field>
+              {describe ? (
+                <button type="button" onClick={write} disabled={writing} className={buttonClass("secondary", "md", "self-start")}>
+                  {writing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {writing ? "Escribiendo…" : description.trim() ? "Mejorar la descripción" : "Escribirla por mí"}
+                </button>
+              ) : null}
             </div>
           </Card>
 
@@ -358,9 +388,20 @@ export function ProductForm({
               </div>
             </div>
           </Card>
+
+          <Card>
+            <CardHeader title="Para el envío" description="Embalado, como lo mandarías. Te ayuda a calcular el costo en el correo. Si no lo sabés, dejalo vacío." />
+            <div className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
+              {SIZE_KEYS.map((k) => (
+                <Field key={k} label={SIZE[k]} htmlFor={k}>
+                  <Input id={k} inputMode="numeric" className="tabular" value={size[k]} onChange={(e) => setSize((s) => ({ ...s, [k]: e.target.value.replace(/\D/g, "").slice(0, 6) }))} />
+                </Field>
+              ))}
+            </div>
+          </Card>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <CardHeader title="Visibilidad" />
             <div className="flex flex-col gap-3 p-5">

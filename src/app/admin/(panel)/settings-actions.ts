@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { homeBlocks } from "@/lib/domain/home-blocks";
 import { requireStore } from "@/lib/auth";
+import { postalCode } from "@/lib/domain/provinces";
 import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
 import { saveUpload } from "@/lib/upload";
@@ -105,12 +106,16 @@ export async function saveShippingAction(_: ActionResult, fd: FormData): Promise
   const flat = parseARS(str(fd, "carrierFlatRate"));
   if (carrierEnabled && flat === null) return { error: "Poné el costo del envío por correo" };
   const free = parseARS(str(fd, "freeShippingFrom"));
+  const origin = postalCode(str(fd, "originPostalCode"));
+  if (str(fd, "originPostalCode") && !origin) return { error: "Revisá el código postal: son 4 números" };
+  const weight = Math.round(Number(str(fd, "defaultWeightGrams")));
+  if (!(weight >= 1 && weight <= 100_000)) return { error: "El peso por defecto va en gramos, por ejemplo 500" };
   await db.store.update({
     where: { id: store.id },
     data: {
       pickupEnabled, pickupAddress: optStr(fd, "pickupAddress"), pickupHours: optStr(fd, "pickupHours"),
       freeShippingFrom: free && free > 0 ? free : null,
-      carrierEnabled, carrierName: optStr(fd, "carrierName"), carrierFlatRate: flat, carrierDays: optStr(fd, "carrierDays"),
+      carrierEnabled, carrierName: optStr(fd, "carrierName"), carrierFlatRate: flat, carrierDays: optStr(fd, "carrierDays"), originPostalCode: origin, defaultWeightGrams: weight,
     },
   });
   done(store.slug);

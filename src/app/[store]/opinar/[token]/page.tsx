@@ -6,7 +6,7 @@ import { wrap } from "@/components/store/styles";
 import { cn } from "@/lib/utils";
 import { ReviewForm } from "./review-form";
 
-export const metadata = { title: "Contanos qué te pareció", robots: { index: false } };
+export const metadata = { title: "Contanos qué te pareció", robots: { index: false }, referrer: "origin" as const };
 export const dynamic = "force-dynamic";
 
 export default async function ReviewPage({ params }: { params: Promise<{ store: string; token: string }> }) {

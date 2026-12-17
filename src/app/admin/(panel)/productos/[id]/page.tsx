@@ -5,8 +5,9 @@ import { db } from "@/lib/db";
 import { PageHeader, buttonClass } from "@/components/ui";
 import { ProductForm } from "@/components/admin/product-form";
 import { verticalForForm } from "@/lib/verticals";
+import { canDescribe } from "@/lib/describe";
 import { bundleOptionsFor } from "@/lib/products";
-import { deleteProductAction, saveProductAction } from "../actions";
+import { deleteProductAction, describeAction, saveProductAction } from "../actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 
 export const metadata = { title: "Editar producto" };
@@ -52,6 +53,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       ) : null}
       <ProductForm
         action={saveProductAction}
+        describe={canDescribe() ? describeAction : undefined}
         categories={categories}
         vertical={verticalForForm(store.vertical)}
         bundleOptions={bundleOptions}
@@ -71,6 +73,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           variants: p.variants.map((v) => ({ id: v.id, optionValues: v.optionValues, price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode })),
           attributes: (p.attributes ?? {}) as Record<string, string | boolean>,
           ageRestricted: p.ageRestricted,
+          size: { weightGrams: p.weightGrams, heightCm: p.heightCm, widthCm: p.widthCm, lengthCm: p.lengthCm },
           kind: p.kind,
           bundleItems: p.bundleItems,
         }}

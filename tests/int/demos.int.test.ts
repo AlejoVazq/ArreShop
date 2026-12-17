@@ -21,7 +21,8 @@ describe("demos gestionadas", () => {
     expect(saved.isDemo).toBe(true);
     expect(saved.demoNote).toBe("Reunión con Roll Up");
     expect(saved.owner.email).toBe(`demo+${s.slug}@mitienda.local`);
-    expect(saved._count.products).toBe(getVertical("vivero-growshop").samples.length);
+    const v = getVertical("vivero-growshop");
+    expect(saved._count.products).toBe(v.samples.length + (v.sampleBundles?.length ?? 0));
     expect(saved._count.orders).toBe(3);
     const statuses = (await db.order.findMany({ where: { storeId: s.id } })).map((o) => o.status);
     expect(new Set(statuses).size).toBe(3);

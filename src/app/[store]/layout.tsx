@@ -11,6 +11,7 @@ import { StoreHeader } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
 import { StoreAgeGate } from "@/components/store/store-age-gate";
 import { adultConfirmed } from "@/lib/adult-consent-server";
+import { Medicion } from "@/components/store/medicion";
 import { RefCapture } from "@/components/store/ref-capture";
 import { loyaltyConfig } from "@/lib/domain/loyalty";
 import { wrap } from "@/components/store/styles";
@@ -33,6 +34,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: { default: s.name, template: `%s · ${s.name}` },
     description: s.description ?? s.bannerText ?? `Comprá online en ${s.name}`,
+    // Las demostraciones no tienen que aparecer en Google como si fueran comercios.
+    ...(s.isDemo ? { robots: { index: false } } : {}),
     openGraph: { title: s.name, description: s.description ?? undefined, images: s.bannerUrl ? [s.bannerUrl] : s.logoUrl ? [s.logoUrl] : undefined },
   };
 }
@@ -134,6 +137,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         </footer>
         <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} hasPromos={(await activePromotions(s.id)).length > 0} />
         <RefCapture slug={s.slug} />
+        {s.metaPixelId || s.googleTagId ? <Medicion slug={s.slug} pixel={s.metaPixelId} google={s.googleTagId} /> : null}
         {wa ? <WhatsAppButton href={wa} quiet={nuevo} /> : null}
       </div>
     </CartProvider>

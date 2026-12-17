@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPublicStore } from "@/lib/store-public";
 
+export async function generateMetadata({ params }: { params: Promise<{ store: string; slug: string }> }) {
+  const { store, slug } = await params;
+  const page = await db.storePage.findFirst({ where: { store: { slug: store }, slug, published: true }, select: { title: true, content: true } });
+  return page ? { title: page.title, description: page.content.slice(0, 160), alternates: { canonical: `/${store}/p/${slug}` } } : {};
+}
+
 export default async function InfoPage({ params }: { params: Promise<{ store: string; slug: string }> }) {
   const { store, slug } = await params;
   const s = await getPublicStore(store);

@@ -3,9 +3,12 @@ export type NavItem = { href: string; label: string; /** Solo en rubros con tall
 export type NavSection = { key: "inicio" | "pedidos" | "productos" | "clientes" | "tienda"; label: string; href: string; items: NavItem[] };
 
 export const ADMIN_NAV: NavSection[] = [
-  { key: "inicio", label: "Inicio", href: "/admin", items: [] },
+  { key: "inicio", label: "Inicio", href: "/admin", items: [
+    { href: "/admin/reportes", label: "Reportes" },
+  ] },
   { key: "pedidos", label: "Pedidos", href: "/admin/pedidos", items: [
     { href: "/admin/pedidos", label: "Todos los pedidos" },
+    { href: "/admin/vender", label: "Cargar una venta" },
     { href: "/admin/carritos", label: "Carritos abandonados" },
     { href: "/admin/arrepentimientos", label: "Arrepentimientos" },
   ] },
@@ -14,8 +17,10 @@ export const ADMIN_NAV: NavSection[] = [
     { href: "/admin/categorias", label: "Categorías" },
     { href: "/admin/colecciones", label: "Colecciones" },
     { href: "/admin/talles", label: "Guías de talles", sizes: true },
+    { href: "/admin/precios", label: "Cambiar precios" },
     { href: "/admin/promociones", label: "Promociones" },
     { href: "/admin/cupones", label: "Cupones" },
+    { href: "/admin/planilla", label: "Planilla de Excel" },
   ] },
   { key: "clientes", label: "Clientes", href: "/admin/clientes", items: [
     { href: "/admin/clientes", label: "Todos los clientes" },
@@ -26,6 +31,7 @@ export const ADMIN_NAV: NavSection[] = [
     { href: "/admin/diseno", label: "Diseño" },
     { href: "/admin/pagos", label: "Medios de pago" },
     { href: "/admin/envios", label: "Envíos" },
+    { href: "/admin/difusion", label: "Google y redes" },
     { href: "/admin/paginas", label: "Páginas" },
     { href: "/admin/configuracion", label: "Datos del local" },
     { href: "/admin/plan", label: "Mi plan" },

@@ -25,6 +25,7 @@ export const storeSender = (s: { name: string; primaryColor: string; email: stri
 
 /** Envía un email. Sin SMTP configurado lo muestra en la consola. Nunca rompe el flujo. */
 export async function sendEmail(to: string, subject: string, text: string, sender: Sender = { name: BRAND.name }) {
+  if (!to) return; // venta de mostrador sin email
   // Direcciones inventadas (pruebas y datos de muestra): rebotarían y ensuciarían la reputación del remitente.
   const fake = /@((example|ejemplo)\.(com|org|net)|.*\.(local|test|example|invalid))$/i.test(to);
   const t = fake ? null : getTransport();

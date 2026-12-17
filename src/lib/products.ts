@@ -35,6 +35,11 @@ const schema = z.object({
   /** Ficha del rubro. "" = sacar ese dato. */
   attributes: z.record(z.string(), z.union([z.string(), z.boolean()])).default({}),
   ageRestricted: z.boolean().default(false),
+  /** Para el envío. null = lo que diga la tienda. */
+  weightGrams: z.number().int().min(1, "El peso tiene que ser mayor a cero").max(100_000, "El peso va en gramos y hasta 100.000").nullable().default(null),
+  heightCm: z.number().int().min(1).max(300).nullable().default(null),
+  widthCm: z.number().int().min(1).max(300).nullable().default(null),
+  lengthCm: z.number().int().min(1).max(300).nullable().default(null),
   /** Combo: se vende como un producto y descuenta el stock de sus componentes. */
   kind: z.enum(["SIMPLE", "BUNDLE"]).default("SIMPLE"),
   bundleItems: z.array(z.object({ variantId: z.string().min(1), qty: z.number().int().min(1, "Cada producto del combo lleva al menos 1 unidad").max(99) })).max(20).default([]),
@@ -126,6 +131,8 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
   });
   const sizeChartId = p.sizeChartId ?? null;
 
+  const size = { weightGrams: p.weightGrams, heightCm: p.heightCm, widthCm: p.widthCm, lengthCm: p.lengthCm };
+
   const variantTitle = (vals: string[]) => vals.join(" / ");
   if (id && existing) {
     const keepIds = new Set(p.variants.map((v) => v.id).filter(Boolean) as string[]);
@@ -134,7 +141,7 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
         where: { id },
         data: {
           name: p.name, description: p.description, price: p.price, comparePrice: p.comparePrice, categoryId: p.categoryId,
-          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted, kind: p.kind, sizeChartId,
+          published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted, kind: p.kind, sizeChartId, ...size,
           slug: existing.name === p.name ? existing.slug : await uniqueProductSlug(store.id, p.name, id),
         },
       }),
@@ -160,7 +167,7 @@ export async function saveProduct(store: StoreRef, id: string | null, raw: unkno
     data: {
       storeId: store.id, name: p.name, slug: await uniqueProductSlug(store.id, p.name), description: p.description, price: p.price,
       comparePrice: p.comparePrice, categoryId: p.categoryId, published: p.published, featured: p.featured, attributes, ageRestricted: p.ageRestricted,
-      kind: p.kind, sizeChartId, bundleItems: { create: bundleItems },
+      kind: p.kind, sizeChartId, ...size, bundleItems: { create: bundleItems },
       images: { create: images },
       options: { create: p.options.map((o, i) => ({ name: o.name, values: o.values, sortOrder: i })) },
       variants: { create: p.variants.map((v) => ({ optionValues: v.optionValues, title: variantTitle(v.optionValues), price: v.price, stock: v.stock, sku: v.sku, barcode: v.barcode ?? null })) },

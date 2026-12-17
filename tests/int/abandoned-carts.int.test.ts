@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 
 const sent: { to: string; subject: string; text: string }[] = [];
 vi.mock("@/lib/email", () => ({
+  storeSender: (s: { name: string }) => ({ name: s.name }),
   sendEmail: vi.fn(async (to: string, subject: string, text: string) => {
     await new Promise((r) => setTimeout(r, 20));
     sent.push({ to, subject, text });

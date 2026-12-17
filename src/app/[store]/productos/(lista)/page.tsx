@@ -25,8 +25,10 @@ const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" },
 const PAGE = 24;
 const MAX_SHOWN = 480;
 
-export async function generateMetadata() {
-  return { title: "Productos" };
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ store: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { cat } = await searchParams;
+  // Los filtros y el orden son la misma página para Google; una categoría es otra.
+  return { title: "Productos", alternates: { canonical: `/${(await params).store}/productos${typeof cat === "string" && /^[a-z0-9-]+$/.test(cat) ? `?cat=${cat}` : ""}` } };
 }
 
 export default async function Catalog({ params, searchParams }: { params: Promise<{ store: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

@@ -13,7 +13,7 @@ export const reviewRequestsJob: Job = {
   async run(now) {
     const due = await db.order.findMany({
       where: {
-        status: "DELIVERED", reviewRequestedAt: null,
+        status: "DELIVERED", reviewRequestedAt: null, contactEmail: { not: "" },
         deliveredAt: { lte: new Date(now.getTime() - 3 * DAY), gte: new Date(now.getTime() - 30 * DAY) },
         store: { reviewsEnabled: true, status: "ACTIVE" },
       },

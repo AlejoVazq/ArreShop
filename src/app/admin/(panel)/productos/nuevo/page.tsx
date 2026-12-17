@@ -3,8 +3,9 @@ import { db } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { ProductForm } from "@/components/admin/product-form";
 import { verticalForForm } from "@/lib/verticals";
+import { canDescribe } from "@/lib/describe";
 import { bundleOptionsFor } from "@/lib/products";
-import { saveProductAction } from "../actions";
+import { describeAction, saveProductAction } from "../actions";
 
 export const metadata = { title: "Nuevo producto" };
 
@@ -20,6 +21,7 @@ export default async function NewProductPage() {
       <PageHeader title="Nuevo producto" back={{ href: "/admin/productos", label: "Productos" }} />
       <ProductForm
         action={saveProductAction}
+        describe={canDescribe() ? describeAction : undefined}
         categories={categories}
         vertical={verticalForForm(store.vertical)}
         bundleOptions={bundleOptions}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +23,10 @@ import { asStoreStyle } from "@/lib/store-style";
 import { ProductThumb } from "@/components/product-thumb";
 import { brandBtn, outlineBtn, wrap } from "@/components/store/styles";
 import { cn, waLink } from "@/lib/utils";
+
+export async function generateMetadata({ params }: { params: Promise<{ store: string }> }): Promise<Metadata> {
+  return { alternates: { canonical: `/${(await params).store}` } };
+}
 
 export default async function StoreHome({ params }: { params: Promise<{ store: string }> }) {
   const { store: slug } = await params;

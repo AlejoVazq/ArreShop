@@ -1,16 +1,18 @@
 "use client";
 import { desplazar } from "@/lib/movimiento";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronDown, Loader2, Lock } from "lucide-react";
 import { useCart } from "./cart";
 import { formatARS } from "@/lib/domain/money";
+import { PROVINCES } from "@/lib/domain/provinces";
 import { bestTotals } from "@/lib/domain/cart";
 import { LoyaltyCode, type LoyaltySession } from "./loyalty-code";
 import { refKey } from "./ref-capture";
 import { ProductThumb } from "@/components/product-thumb";
 import { placeOrderAction, quoteCartAction, saveCartDraftAction, type Quote } from "@/app/[store]/checkout-actions";
+import { medir, mideTienda } from "@/lib/medir";
 import { cn } from "@/lib/utils";
 import { brandBtn, wrap } from "./styles";
 
@@ -23,7 +25,7 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
   const [adultOk, setAdultOk] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", shippingNotes: "", note: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", province: "", postalCode: "", shippingNotes: "", note: "" });
   const [ship, setShip] = useState("");
   const [pay, setPay] = useState<Quote["payments"][number]["id"] | "">("");
   const [couponInput, setCouponInput] = useState("");
@@ -83,6 +85,13 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, key, coupon, ref, storeSlug, attempt]);
 
+  const medido = useRef(false);
+  useEffect(() => {
+    if (!quote?.lines.length || medido.current) return;
+    medido.current = true;
+    medir(storeSlug, { que: "iniciar", total: quote.subtotal, items: quote.lines.map((l) => ({ id: l.variantId, name: l.name, price: l.price, qty: l.qty })) });
+  }, [quote, storeSlug]);
+
   if (!ready || loading) return <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-t-ink-2" /></div>;
   if (!lines.length && !pending)
     return (
@@ -115,14 +124,14 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     totals.discount += pts * lc.pointValueCents;
     totals.total -= pts * lc.pointValueCents;
   }
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const needsAdult = quote.lines.some((l) => l.adult);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
+    localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city, province: form.province, postalCode: form.postalCode }));
     start(async () => {
       const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined, loyaltyToken: pts ? loy?.token : undefined, pointsToUse: pts || undefined, referralCode: ref || undefined, promoDiscount: quote?.promo.discount });
       if ("error" in r) {
@@ -131,8 +140,14 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
         window.scrollTo({ top: 0, behavior: desplazar() });
         return;
       }
+      const mide = mideTienda(storeSlug);
+      medir(storeSlug, { que: "comprar", total: totals.total, pedido: r.ref, items: quote!.lines.map((l) => ({ id: l.variantId, name: l.name, price: l.price, qty: l.qty })) });
       clear();
-      if (r.external) window.location.href = r.url;
+      if (mide) {
+        // Se deja salir la medición y se entra al pedido con una carga nueva: su dirección es privada y no se mide.
+        await new Promise((ok) => setTimeout(ok, 500));
+        window.location.href = r.url;
+      } else if (r.external) window.location.href = r.url;
       else router.push(r.url);
     });
   }
@@ -227,7 +242,18 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
             {shipOpt?.needsAddress ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="sm:col-span-2"><span className={lbl}>Dirección (calle, número, piso)</span><input className={input} value={form.address} onChange={set("address")} autoComplete="street-address" required /></label>
-                <label><span className={lbl}>Localidad</span><input className={input} value={form.city} onChange={set("city")} autoComplete="address-level2" /></label>
+                <label><span className={lbl}>Localidad</span><input className={input} value={form.city} onChange={set("city")} autoComplete="address-level2" required={shipOpt.askPostal} /></label>
+                {shipOpt.askPostal ? (
+                  <>
+                    <label><span className={lbl}>Código postal</span><input className={cn(input, "tabular")} value={form.postalCode} onChange={set("postalCode")} autoComplete="postal-code" maxLength={8} placeholder="2740" required /></label>
+                    <label><span className={lbl}>Provincia</span>
+                      <select className={input} value={form.province} onChange={set("province")} required>
+                        <option value="" disabled>Elegí tu provincia</option>
+                        {Object.entries(PROVINCES).sort((a, b) => a[1].localeCompare(b[1], "es")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      </select>
+                    </label>
+                  </>
+                ) : null}
                 <label><span className={lbl}>Indicaciones (opcional)</span><input className={input} value={form.shippingNotes} onChange={set("shippingNotes")} placeholder="Timbre, entre calles…" /></label>
               </div>
             ) : null}

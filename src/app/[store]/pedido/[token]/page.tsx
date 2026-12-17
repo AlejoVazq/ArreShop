@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Check, MessageCircle, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
+import { fullAddress } from "@/lib/domain/provinces";
+import { trackingPage } from "@/lib/domain/tracking";
 import { ORDER_STATUS, PAYMENT_METHOD } from "@/lib/order-status";
 import { ProductThumb } from "@/components/product-thumb";
 import { CopyField } from "@/components/store/copy-field";
@@ -12,7 +14,7 @@ import { conNovedades } from "@/lib/novedades";
 import { brandBtn } from "@/components/store/styles";
 import { payWithMpAction, retryCvuAction, simulateCvuTransferAction } from "./actions";
 
-export const metadata = { title: "Tu pedido", robots: { index: false } };
+export const metadata = { title: "Tu pedido", robots: { index: false }, referrer: "origin" as const };
 
 const STEPS = ["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED"] as const;
 
@@ -42,7 +44,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
       <div className="border-b border-t-line pb-6">
         <p className="tabular text-[14px] text-t-ink-2">Pedido #{o.number} · {formatDateTime(o.createdAt)}</p>
         <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-[-0.02em]">{pending ? "¡Pedido recibido!" : o.status === "CANCELED" ? "Pedido cancelado" : "¡Gracias por tu compra!"}</h1>
-        {pending ? <p className="mt-1 text-t-ink-2">Falta un paso: {o.paymentMethod === "CASH" ? "pagarlo al recibirlo." : "el pago. Abajo tenés los datos."}</p> : null}
+        {pending ? <p className="mt-1 text-t-ink-2">Falta un paso: {o.paymentMethod === "CASH" || o.paymentMethod === "CARD" ? "pagarlo al recibirlo." : "el pago. Abajo tenés los datos."}</p> : null}
       </div>
 
       {o.status !== "CANCELED" ? (
@@ -70,6 +72,13 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
             );
           })}
         </ol>
+      ) : null}
+
+      {o.trackingCode && (o.status === "SHIPPED" || o.status === "DELIVERED") && conNovedades(s.slug) ? (
+        <div className="mt-6">
+          <CopyField label={`Seguimiento${o.carrierName ? ` de ${o.carrierName}` : ""}`} value={o.trackingCode} />
+          {trackingPage(o.carrierName) ? <a href={trackingPage(o.carrierName)!} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[15px] font-semibold underline underline-offset-4">Ver dónde está, en la página de {o.carrierName}</a> : null}
+        </div>
       ) : null}
 
       {pending ? (
@@ -126,6 +135,11 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
                 <button className="h-12 rounded-[6px] bg-[#009ee3] px-6 font-bold text-white">Ir a pagar {formatARS(o.total)}</button>
               </form>
             </>
+          ) : o.paymentMethod === "CARD" ? (
+            <>
+              <h2 className="text-[19px] font-bold">Pagás con tarjeta o QR</h2>
+              <p className="mt-1 text-[14.5px] text-t-ink-2">Son {formatARS(o.total)}. Coordiná el pago con {s.name}.</p>
+            </>
           ) : (
             <>
               <h2 className="text-[19px] font-bold">Pagás en efectivo</h2>
@@ -167,7 +181,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
           <div>
             <p className="font-bold">Entrega</p>
             <p className="text-t-ink-2">{o.shippingLabel}</p>
-            {o.shippingAddress ? <p className="text-t-ink-2">{o.shippingAddress}{o.shippingCity ? `, ${o.shippingCity}` : ""}</p> : null}
+            {o.shippingAddress ? <p className="text-t-ink-2">{fullAddress(o)}</p> : null}
             {o.shippingType === "PICKUP" && s.pickupHours ? <p className="text-t-ink-2">{s.pickupHours}</p> : null}
           </div>
           <div>
@@ -175,7 +189,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
             <p className="text-t-ink-2">{PAYMENT_METHOD[o.paymentMethod]}</p>
           </div>
         </div>
-        <p className="mt-4 text-center text-[13.5px] text-t-ink-2">Guardá este link para seguir tu pedido. También te lo mandamos por email.</p>
+        <p className="mt-4 text-center text-[13.5px] text-t-ink-2">Guardá este link para seguir tu pedido.{o.channel === "ONLINE" ? " También te lo mandamos por email." : ""}</p>
       </section>
     </div>
   );

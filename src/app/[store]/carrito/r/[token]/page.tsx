@@ -4,7 +4,7 @@ import { getPublicStore } from "@/lib/store-public";
 import { markCartRecovered, restoreCart } from "@/lib/carts";
 import { RestoreCart } from "./restore-cart";
 
-export const metadata = { title: "Tu carrito", robots: { index: false } };
+export const metadata = { title: "Tu carrito", robots: { index: false }, referrer: "origin" as const };
 export const dynamic = "force-dynamic";
 
 /** Link de recuperación de un carrito abandonado: rearma el carrito en este navegador y lleva a /carrito. */

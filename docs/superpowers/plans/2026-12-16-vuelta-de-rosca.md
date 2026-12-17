@@ -54,18 +54,18 @@
 - [x] `loading.tsx` en la lista de productos. `error.tsx` de tienda **descartado**: hacía que React redibujara la página en 1 de cada 4 cargas (error #418); queda la pantalla de error general.
 
 ## Entrega 4 · El trabajo de todos los días
-- [ ] Pedidos con foto de lo comprado y la acción siguiente a un toque.
-- [ ] Avisos flotantes al guardar.
-- [ ] Precios en masa: porcentaje o monto, por categoría, redondeo, vista previa y deshacer.
-- [ ] Importar y exportar productos en CSV.
-- [ ] Venta de mostrador o WhatsApp que descuenta stock.
-- [ ] Base de envíos A1: peso y medidas, código postal y dirección completa, seguimiento con enlace.
+- [x] Pedidos con foto de lo comprado y la acción siguiente a un toque.
+- [x] Avisos flotantes al guardar.
+- [x] Precios en masa: porcentaje o monto, por categoría, redondeo, vista previa y deshacer.
+- [x] Importar y exportar productos en CSV.
+- [x] Venta de mostrador o WhatsApp que descuenta stock.
+- [x] Base de envíos A1: peso y medidas, código postal y dirección completa, seguimiento con enlace.
 
 ## Entrega 5 · Crecer
-- [ ] Píxel de Meta y Google Analytics por tienda, con eventos de ver, agregar y comprar.
-- [ ] Catálogo para Meta y Google, mapa del sitio y direcciones canónicas.
-- [ ] Reportes: más vendidos, ticket promedio, medios de pago y conversión; exportar ventas.
-- [ ] Descripción de producto con IA a partir de la foto. Necesita una clave y tiene costo: queda apagada hasta que el dueño la cargue.
+- [x] Píxel de Meta y Google Analytics por tienda, con eventos de ver, agregar y comprar.
+- [x] Catálogo para Meta y Google, mapa del sitio y direcciones canónicas.
+- [x] Reportes: más vendidos, ticket promedio, medios de pago y conversión; exportar ventas.
+- [x] Descripción de producto con IA a partir de la foto. Necesita una clave y tiene costo: queda apagada hasta que el dueño la cargue. Falta probarla con una clave real.
 
 ## Cierre
-- [ ] Revisión del diff completo, capturas de celular y escritorio, y lista de lo que necesita al dueño.
+- [x] Revisión del diff completo, capturas de celular y escritorio, y lista de lo que necesita al dueño.

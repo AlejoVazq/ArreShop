@@ -11,6 +11,8 @@ import { isAdultProduct } from "./domain/adult";
 import { adultSelect } from "./store-public";
 import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
+import { PROVINCES, postalCode } from "./domain/provinces";
+import { conNovedades } from "./novedades";
 import { transferRef } from "./domain/payments";
 import { formatARS } from "./domain/money";
 import { cvuAvailableFor, getCvuProvider } from "./payments/cvu";
@@ -32,6 +34,9 @@ export const checkoutSchema = z.object({
   shippingOptionId: z.string().min(1, "Elegí cómo recibir tu pedido"),
   address: z.string().trim().optional(),
   city: z.string().trim().optional(),
+  /** Solo para envíos por correo. */
+  province: z.string().trim().max(2).optional(),
+  postalCode: z.string().trim().max(10).optional(),
   shippingNotes: z.string().trim().optional(),
   paymentMethod: z.enum(["TRANSFER", "CVU", "CASH", "MERCADOPAGO"], { message: "Elegí cómo pagar" }),
   coupon: z.string().trim().toUpperCase().optional(),
@@ -49,6 +54,9 @@ export const checkoutSchema = z.object({
   promoDiscount: z.number().int().min(0).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+/** El correo necesita provincia y código postal; el reparto propio y el retiro, no. */
+export const asksPostal = (slug: string, type: string) => type === "CARRIER" && conNovedades(slug);
 
 export class CheckoutError extends Error {}
 
@@ -110,10 +118,16 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   const ship = options.find((o) => o.id === input.shippingOptionId);
   if (!ship) throw new CheckoutError("Elegí una forma de entrega válida");
   if (ship.needsAddress && !input.address) throw new CheckoutError("Poné la dirección de entrega");
+  const mail = asksPostal(store.slug, ship.type);
+  const postal = mail ? postalCode(input.postalCode) : null;
+  const province = mail && input.province && input.province in PROVINCES ? input.province : null;
+  if (mail && !input.city) throw new CheckoutError("Poné la localidad");
+  if (mail && !province) throw new CheckoutError("Elegí la provincia");
+  if (mail && !postal) throw new CheckoutError("Revisá el código postal: son 4 números");
 
   // Medio de pago habilitado
   const method = input.paymentMethod as PaymentMethod;
-  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store), CASH: store.cashEnabled, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
+  const enabled = { TRANSFER: store.transferEnabled && !!(store.transferAlias || store.transferCbu), CVU: store.cvuEnabled && cvuAvailableFor(store), CASH: store.cashEnabled, CARD: false, MERCADOPAGO: store.mpEnabled && !!store.mpAccessToken };
   if (!enabled[method]) throw new CheckoutError("Ese medio de pago no está disponible");
   // Se descifra antes de crear el pedido: si la credencial no se puede leer, no queda un pedido a medias.
   let mpToken: string | null = null;
@@ -178,7 +192,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         contactName: input.name, contactEmail: input.email, contactPhone: input.phone,
         shippingType: ship.type as ShippingType, shippingLabel: ship.label,
         shippingAddress: ship.needsAddress ? input.address : ship.type === "PICKUP" ? store.pickupAddress : null,
-        shippingCity: ship.needsAddress ? input.city : null, shippingNotes: input.shippingNotes || null,
+        shippingCity: ship.needsAddress ? input.city : null, shippingProvince: province, shippingPostalCode: postal, shippingNotes: input.shippingNotes || null,
         subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
         pointsRedeemed: points, pointsDiscount: points ? redeemValueCents(points, loyalty) : 0, referralCode,
         couponCode: coupon?.code, promoDiscount: promoUsed, promoName: promoUsed ? promo.applied.map((a) => a.name).join(" + ") : null, paymentMethod: method, paymentRef: method === "TRANSFER" ? transferRef() : null,
@@ -242,5 +256,5 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
   if (owner) await sendEmail(store.email || owner.email, `Nuevo pedido #${order.number} · ${formatARS(order.total)}`,
     `Entró un pedido de ${order.contactName}.\n\n${itemsText}\n\nTotal: ${formatARS(order.total)}\nEntrega: ${ship.label}\n\nGestionalo: ${appUrl(`/admin/pedidos/${order.id}`)}`);
 
-  return { redirectUrl, external: method === "MERCADOPAGO" && redirectUrl.startsWith("http") };
+  return { redirectUrl, ref: `${store.slug}-${order.number}`, external: method === "MERCADOPAGO" && redirectUrl.startsWith("http") };
 }

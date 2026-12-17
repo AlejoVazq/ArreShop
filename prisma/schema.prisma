@@ -38,6 +38,7 @@ enum PaymentMethod {
   CVU // CVU único por pedido vía proveedor
   CASH // efectivo / pago en el local
   MERCADOPAGO
+  CARD // tarjeta o QR en el local (venta cargada a mano)
 }
 
 enum PaymentStatus {
@@ -60,12 +61,12 @@ enum CouponType {
 }
 
 model User {
-  id           String    @id @default(cuid())
+  id           String          @id @default(cuid())
   name         String
-  email        String    @unique
+  email        String          @unique
   passwordHash String
-  role         Role      @default(MERCHANT)
-  createdAt    DateTime  @default(now())
+  role         Role            @default(MERCHANT)
+  createdAt    DateTime        @default(now())
   sessions     Session[]
   stores       Store[]
   resets       PasswordReset[]
@@ -149,15 +150,15 @@ model Store {
   city      String?
 
   // diseño
-  logoUrl      String?
-  bannerUrl    String?
+  logoUrl         String?
+  bannerUrl       String?
   bannerMobileUrl String? // portada vertical para celular (estilo Urbana)
-  bannerTitle  String?
-  bannerText   String?
-  primaryColor String  @default("#1F6F5C")
-  fontStyle    String  @default("moderna") // moderna | clasica | redondeada
-  announcement String?
-  homeBlocks   Json? // orden de la portada (src/lib/domain/home-blocks.ts); null = el del estilo
+  bannerTitle     String?
+  bannerText      String?
+  primaryColor    String  @default("#1F6F5C")
+  fontStyle       String  @default("moderna") // moderna | clasica | redondeada
+  announcement    String?
+  homeBlocks      Json? // orden de la portada (src/lib/domain/home-blocks.ts); null = el del estilo
 
   // pagos
   transferEnabled  Boolean @default(true)
@@ -174,14 +175,20 @@ model Store {
   mpPublicKey      String?
 
   // envíos
-  pickupEnabled    Boolean @default(true)
-  pickupAddress    String?
-  pickupHours      String?
-  freeShippingFrom Int? // centavos
-  carrierEnabled   Boolean @default(false)
-  carrierName      String? // Andreani | Correo Argentino
-  carrierFlatRate  Int?
-  carrierDays      String?
+  pickupEnabled      Boolean @default(true)
+  pickupAddress      String?
+  pickupHours        String?
+  freeShippingFrom   Int? // centavos
+  carrierEnabled     Boolean @default(false)
+  carrierName        String? // Andreani | Correo Argentino
+  carrierFlatRate    Int?
+  carrierDays        String?
+  originPostalCode   String? // desde dónde despacha
+  defaultWeightGrams Int     @default(500) // para productos sin peso propio
+
+  // medición y publicidad
+  metaPixelId String?
+  googleTagId String?
 
   onboardingDone Boolean  @default(false)
   orderCounter   Int      @default(1000)
@@ -216,6 +223,7 @@ model Store {
   promotions                Promotion[]
   collections               Collection[]
   withdrawals               Withdrawal[]
+  priceChanges              PriceChange[]
 }
 
 /// Botón de arrepentimiento: pedido de un comprador para devolver una compra.
@@ -235,7 +243,9 @@ model Withdrawal {
   @@index([storeId, resolvedAt, createdAt])
 }
 
-/** Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene. */
+/**
+ * Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene.
+ */
 model Section {
   id            String     @id @default(cuid())
   storeId       String
@@ -261,16 +271,16 @@ model StoreVisit {
 }
 
 model Category {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   storeId       String
-  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name          String
   slug          String
-  sortOrder     Int       @default(0)
+  sortOrder     Int        @default(0)
   products      Product[]
-  ageRestricted Boolean   @default(false)
+  ageRestricted Boolean    @default(false)
   sectionId     String?
-  section       Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  section       Section?   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   sizeChartId   String?
   sizeChart     SizeChart? @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
 
@@ -305,6 +315,10 @@ model Product {
   sizeChartId   String? // guía propia; null = la de la categoría
   sizeChart     SizeChart?      @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
   collections   Collection[]
+  weightGrams   Int? // null = el de la tienda
+  heightCm      Int?
+  widthCm       Int?
+  lengthCm      Int?
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -412,21 +426,25 @@ model Order {
   customer    Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   status      OrderStatus @default(PENDING)
 
-  contactName     String
-  contactEmail    String
-  contactPhone    String?
-  shippingType    ShippingType
-  shippingLabel   String
-  shippingAddress String?
-  shippingCity    String?
-  shippingNotes   String?
-  trackingCode    String?
+  contactName        String
+  contactEmail       String
+  contactPhone       String?
+  shippingType       ShippingType
+  shippingLabel      String
+  shippingAddress    String?
+  shippingCity       String?
+  shippingNotes      String?
+  trackingCode       String?
+  carrierName        String? // con quién viajó
+  shippingProvince   String? // código de src/lib/domain/provinces.ts
+  shippingPostalCode String?
+  channel            String       @default("ONLINE") // ONLINE | COUNTER | WHATSAPP (src/lib/domain/channels.ts)
 
-  subtotal     Int
-  discount     Int     @default(0)
-  shippingCost Int     @default(0)
-  total        Int
-  couponCode   String?
+  subtotal      Int
+  discount      Int     @default(0)
+  shippingCost  Int     @default(0)
+  total         Int
+  couponCode    String?
   promoName     String? // promociones aplicadas, p. ej. "2x1 en remeras"
   promoDiscount Int     @default(0) // parte de discount que viene de promociones
 
@@ -735,4 +753,18 @@ model Collection {
   products    Product[]
 
   @@unique([storeId, slug])
+}
+
+/// Cambio de precios en masa: guarda el antes y el después para poder deshacerlo.
+model PriceChange {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  summary   String
+  count     Int
+  changes   Json // PriceRow[] (src/lib/domain/price-bulk.ts)
+  createdAt DateTime  @default(now())
+  undoneAt  DateTime?
+
+  @@index([storeId, createdAt])
 }

@@ -19,6 +19,7 @@ export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
 export const PAYMENT_METHOD: Record<string, string> = {
   TRANSFER: "Transferencia",
   CVU: "Transferencia (CVU del pedido)",
-  CASH: "Efectivo en el local",
+  CASH: "Efectivo",
   MERCADOPAGO: "Mercado Pago",
+  CARD: "Tarjeta o QR",
 };

@@ -4,6 +4,7 @@ import { requireStore } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
 import { Badge, Button, Card, EmptyState, Input, LinkButton, PageHeader, Select, Table, Td, Th } from "@/components/ui";
+import { AvisoAlLlegar, FormAviso } from "@/components/ui/avisos";
 import { ProductThumb } from "@/components/product-thumb";
 import { duplicateProductAction, togglePublishedAction } from "./actions";
 
@@ -39,19 +40,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         title="Productos"
         description={max ? `${total} de ${max} productos de tu plan.` : `${total} productos.`}
         actions={
-          <LinkButton href="/admin/productos/nuevo">
-            <Plus className="h-4 w-4" /> Nuevo producto
-          </LinkButton>
+          <>
+            <LinkButton href="/admin/precios" variant="secondary">Cambiar precios</LinkButton>
+            <LinkButton href="/admin/productos/nuevo"><Plus className="h-4 w-4" /> Nuevo producto</LinkButton>
+          </>
         }
       />
-      {sp.guardado ? (
-        <div role="status" className="mb-4 rounded-lg border border-ok/30 bg-ok-soft px-4 py-3 text-[14.5px] font-semibold text-ok">
-          Producto guardado.{" "}
-          <Link href={`/admin/productos/${sp.guardado}`} className="underline">
-            Volver a editarlo
-          </Link>
-        </div>
-      ) : null}
+      {sp.guardado ? <AvisoAlLlegar>Producto guardado</AvisoAlLlegar> : null}
       <Card>
         <form className="flex flex-wrap gap-2 border-b border-borde p-3">
           <div className="relative min-w-52 flex-1">
@@ -147,7 +142,7 @@ function StockLabel({ stock }: { stock: number | null }) {
 function Actions({ id, published, withDuplicate }: { id: string; published: boolean; withDuplicate?: boolean }) {
   return (
     <span className="flex justify-end">
-      <form action={togglePublishedAction}>
+      <FormAviso action={togglePublishedAction} aviso={published ? "Oculto: ya no se ve en tu tienda" : "Ya se ve en tu tienda"}>
         <input type="hidden" name="id" value={id} />
         <button
           className="grid h-11 w-11 place-items-center rounded-lg text-texto-2 hover:bg-fondo hover:text-texto"
@@ -156,14 +151,14 @@ function Actions({ id, published, withDuplicate }: { id: string; published: bool
         >
           {published ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-bad" />}
         </button>
-      </form>
+      </FormAviso>
       {withDuplicate ? (
-        <form action={duplicateProductAction}>
+        <FormAviso action={duplicateProductAction} aviso="Copia creada, queda oculta hasta que la edites">
           <input type="hidden" name="id" value={id} />
           <button className="grid h-11 w-11 place-items-center rounded-lg text-texto-2 hover:bg-fondo hover:text-texto" aria-label="Duplicar" title="Duplicar">
             <Copy className="h-[18px] w-[18px]" />
           </button>
-        </form>
+        </FormAviso>
       ) : null}
     </span>
   );

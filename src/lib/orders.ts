@@ -6,6 +6,7 @@ import { sendEmail, storeSender } from "./email";
 import { formatARS } from "./domain/money";
 import { appUrl } from "./utils";
 import { ORDER_STATUS } from "./order-status";
+import { trackingPage } from "./domain/tracking";
 import { earnForOrder, reverseForOrder } from "./loyalty";
 
 export async function addEvent(orderId: string, type: string, message: string) {
@@ -32,11 +33,11 @@ export async function markOrderPaid(orderId: string, by: string) {
   );
 }
 
-export async function setOrderStatus(storeId: string, orderId: string, status: OrderStatus, extra?: { trackingCode?: string | null }) {
+export async function setOrderStatus(storeId: string, orderId: string, status: OrderStatus, extra?: { trackingCode?: string | null; carrierName?: string | null }) {
   const o = await db.order.findFirst({ where: { id: orderId, storeId }, include: { store: true } });
   if (!o || o.status === status) return;
   if (o.status === "CANCELED") return; // un pedido cancelado no se reabre
-  const data = { status, ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}), ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}) };
+  const data = { status, ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}), ...(extra?.trackingCode !== undefined ? { trackingCode: extra.trackingCode } : {}), ...(extra?.carrierName !== undefined ? { carrierName: extra.carrierName } : {}) };
   // La transición es condicional: si dos cancelaciones llegan juntas, solo la primera repone stock y cupón.
   const changed = await db.$transaction(async (tx) => {
     const r = await tx.order.updateMany({ where: { id: orderId, storeId, status: { notIn: ["CANCELED", status] } }, data });
@@ -62,7 +63,7 @@ export async function setOrderStatus(storeId: string, orderId: string, status: O
   const link = appUrl(`/${o.store.slug}/pedido/${o.publicToken}`);
   const msg: Partial<Record<OrderStatus, string>> = {
     PACKED: o.shippingType === "PICKUP" ? `Tu pedido #${o.number} ya está listo para retirar.` : `Tu pedido #${o.number} está listo y sale pronto.`,
-    SHIPPED: `Tu pedido #${o.number} está en camino.${extra?.trackingCode ? ` Código de seguimiento: ${extra.trackingCode}` : ""}`,
+    SHIPPED: `Tu pedido #${o.number} está en camino.${extra?.trackingCode ? ` Código de seguimiento${extra.carrierName ? ` de ${extra.carrierName}` : ""}: ${extra.trackingCode}.${trackingPage(extra.carrierName) ? ` Seguilo en ${trackingPage(extra.carrierName)}` : ""}` : ""}`,
     DELIVERED: `Tu pedido #${o.number} fue entregado. ¡Gracias por tu compra!`,
     CANCELED: `Tu pedido #${o.number} fue cancelado. Si tenés dudas, escribinos.`,
   };
