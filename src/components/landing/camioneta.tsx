@@ -35,10 +35,10 @@ export function Camioneta({ host }: { host: string }) {
     <Cruce className="overflow-hidden py-6">
       <div data-auto className="relative mx-auto w-[min(92vw,880px)] [container-type:inline-size]" role="img" aria-label={`Camioneta de reparto rotulada con ${shown}, con pedidos por WhatsApp, Instagram y Google`}>
         <svg viewBox="0 0 640 250" className="block w-full" aria-hidden>
-          <ellipse cx={320} cy={240} rx={300} ry={8} fill="rgb(0 0 0 / 0.18)" />
+          <ellipse cx={320} cy={240} rx={300} ry={8} fill="rgb(17 19 24 / 0.28)" />
           {/* Caja de carga y cabina */}
-          <rect x={16} y={16} width={444} height={190} rx={14} fill="#ffffff" />
-          <path d="M452 62 H548 Q566 62 576 78 L618 136 Q626 146 626 160 V206 H452 Z" fill="#ffffff" />
+          <rect x={16} y={16} width={444} height={190} rx={14} fill="#ffffff" stroke="#111318" strokeOpacity={0.18} strokeWidth={2} />
+          <path d="M452 62 H548 Q566 62 576 78 L618 136 Q626 146 626 160 V206 H452 Z" fill="#ffffff" stroke="#111318" strokeOpacity={0.18} strokeWidth={2} />
           <path d="M470 80 H542 Q552 80 558 90 L590 134 H470 Z" fill="#1c2029" />
           <rect x={470} y={146} width={26} height={6} rx={3} fill="#c9ced8" />
           {/* Franja de ploteo: el color del local y un filete amarillo */}

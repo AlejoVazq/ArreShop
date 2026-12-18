@@ -89,8 +89,8 @@ export function Armador({ price }: { price: string }) {
             </form>
           </div>
 
-          <div aria-hidden className="relative flex justify-center overflow-hidden px-4 max-lg:order-3 max-lg:mb-6 max-lg:h-[380px] max-lg:flex-col max-lg:items-center max-lg:justify-start lg:row-span-2 lg:items-end lg:pt-6">
-            <p className="mb-4 text-center text-[14px] text-niebla lg:absolute lg:inset-x-0 lg:top-6">Vista previa con productos y precios de ejemplo</p>
+          <div aria-hidden className="relative flex justify-center overflow-hidden px-4 max-lg:order-3 max-lg:mb-6 max-lg:h-[380px] max-lg:flex-col max-lg:items-center max-lg:justify-start lg:row-span-2 lg:flex-col lg:items-center lg:justify-end lg:pt-6">
+            <p className="mb-4 text-center text-[14px] text-niebla">Vista previa con productos y precios de ejemplo</p>
             <div className="celular celular-noche translate-y-6 lg:translate-y-14">
               <div className="store-theme flex h-full flex-col overflow-hidden rounded-[30px] bg-white text-t-ink">
                 <div className="flex h-13 shrink-0 items-center justify-between gap-3 px-4">
@@ -115,7 +115,7 @@ export function Armador({ price }: { price: string }) {
             </div>
           </div>
 
-          <ul className="calco relative z-10 flex gap-x-8 overflow-x-auto whitespace-nowrap bg-senal px-5 py-3.5 text-texto sin-barra max-lg:order-4 sm:px-10 lg:col-span-2 [animation-delay:700ms]" aria-label="Lo que incluye">
+          <ul className="calco relative z-10 flex gap-x-8 overflow-x-auto whitespace-nowrap bg-senal px-5 py-3.5 text-texto sin-barra max-lg:order-4 sm:px-10 lg:col-span-2 lg:mx-[min(0px,calc((1444px-100vw)/2))] lg:px-[max(2.5rem,calc((100vw-1440px)/2+2.5rem))] [animation-delay:700ms]" aria-label="Lo que incluye">
             {CALCOS.map((c) => <li key={c} className="font-display text-[15px] uppercase italic tracking-[0.01em] sm:text-[16px]">{c}</li>)}
           </ul>
         </div>

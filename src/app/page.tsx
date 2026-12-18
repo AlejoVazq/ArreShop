@@ -50,13 +50,13 @@ export default async function Landing() {
           </section>
 
           {/* A LA CALLE: la camioneta con el nombre del armador */}
-          <section className="overflow-hidden bg-superficie py-20 sm:py-28">
+          <section className="overflow-hidden bg-senal py-20 sm:py-28">
             <div className={cn(wrap, "grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end")}>
               <h2 className={cn(h2, "max-w-[13ch]")}>Tu tienda sale a la calle</h2>
-              <p className="max-w-[46ch] text-[18px] leading-relaxed text-texto-2">Mandá el link por WhatsApp, ponelo en tu Instagram y subí tus productos a Google con el catálogo que se arma solo. Cada pedido te llega al panel.</p>
+              <p className="max-w-[46ch] text-[18px] leading-relaxed">Mandá el link por WhatsApp, ponelo en tu Instagram y subí tus productos a Google con el catálogo que se arma solo. Cada pedido te llega al panel.</p>
             </div>
             <div className="mt-10"><Camioneta host={host} /></div>
-            <div className="mx-5 h-3 rounded-full bg-[linear-gradient(90deg,var(--color-relleno)_0_60%,transparent_60%)] bg-[length:72px_100%] sm:mx-10" aria-hidden />
+            <div className="mx-5 h-3 rounded-full bg-[linear-gradient(90deg,rgb(17_19_24/0.22)_0_60%,transparent_60%)] bg-[length:72px_100%] sm:mx-10" aria-hidden />
           </section>
 
           {/* MAPA: de noche, en el asfalto */}
