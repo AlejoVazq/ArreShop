@@ -5,6 +5,7 @@ import { COLORES_MARCA, contrastText } from "@/lib/color";
 import { formatARS } from "@/lib/domain/money";
 import { cn } from "@/lib/utils";
 import { Rotulo, useLocal } from "./rotulo";
+import { Marquesina } from "./marquesina";
 
 const R = "/fotos/ropa/", A = "/fotos/almacen/", F = "/fotos/";
 type Producto = [nombre: string, precio: number, foto: string];
@@ -48,7 +49,7 @@ export function Armador({ price }: { price: string }) {
         <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(60%_55%_at_72%_62%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
         <div className="relative mx-auto grid max-w-[1440px] gap-x-12 [container-type:inline-size] lg:min-h-[inherit] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:grid-rows-[auto_1fr_auto]">
           <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2 lg:pt-5">
-            <Rotulo texto={shown} contorno="var(--color-lima)" className="plotea [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
+            <Rotulo texto={shown} contorno="#2c313b" className="plotea text-lima [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
           </div>
 
           <div className="max-lg:contents lg:px-10 lg:pb-4 lg:pt-3">
@@ -115,9 +116,9 @@ export function Armador({ price }: { price: string }) {
             </div>
           </div>
 
-          <ul className="calco relative z-10 flex gap-x-8 overflow-x-auto whitespace-nowrap bg-lima px-5 py-3.5 text-texto sin-barra max-lg:order-4 sm:px-10 lg:col-span-2 lg:mx-[min(0px,calc((1444px-100vw)/2))] lg:px-[max(2.5rem,calc((100vw-1440px)/2+2.5rem))] [animation-delay:700ms]" aria-label="Lo que incluye">
-            {CALCOS.map((c) => <li key={c} className="font-display text-[15px] font-bold uppercase tracking-[0.02em] sm:text-[16px]">{c}</li>)}
-          </ul>
+          <Marquesina label="Lo que incluye" segundos={36} className="calco relative z-10 bg-lima text-texto py-3.5 text-texto max-lg:order-4 lg:col-span-2 lg:mx-[min(0px,calc((1444px-100vw)/2))] [animation-delay:700ms]">
+            {[...CALCOS, ...CALCOS].map((c, i) => <li key={i} className="flex shrink-0 items-center gap-8 whitespace-nowrap pr-8 font-display text-[15px] font-bold uppercase tracking-[0.02em] sm:text-[16px]">{c}<span aria-hidden className="h-2 w-2 rotate-45 bg-texto" /></li>)}
+          </Marquesina>
         </div>
       </div>
     </section>

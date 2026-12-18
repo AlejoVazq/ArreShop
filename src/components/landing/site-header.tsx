@@ -38,7 +38,7 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
       )}
     >
       <div className="mx-auto flex h-full max-w-[1440px] items-center gap-6 px-4 sm:px-8">
-        <Link href="/" aria-label="ArreShop, inicio" className="shrink-0"><Logo /></Link>
+        <Link href="/" aria-label="ArreShop, inicio" className="shrink-0"><Logo animado /></Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-[15px] font-medium text-texto-2 transition-colors hover:bg-texto/5 hover:text-texto">

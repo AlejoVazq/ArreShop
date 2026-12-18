@@ -3,10 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Deriva } from "./movimiento";
 
 const SHOPS = [
-  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#ffffff" },
-  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#c6f432" },
-  { name: "Vivero de muestra", kind: "Plantas", href: "/vivero-de-muestra", photo: "/fotos/lavanda-maceta-barro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#ffffff" },
-  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#c6f432" },
+  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#a3c71b" },
+  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#d6d9df" },
+  { name: "Vivero de muestra", kind: "Plantas", href: "/vivero-de-muestra", photo: "/fotos/lavanda-maceta-barro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#a3c71b" },
+  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#d6d9df" },
 ];
 
 /** Una cuadra de locales: las tiendas de muestra, cada una con su frente rotulado, para entrar y probar. */

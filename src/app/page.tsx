@@ -13,6 +13,7 @@ import { localesDelMapa, teselasOSM } from "@/lib/mapa";
 import { preconnect } from "react-dom";
 import { db } from "@/lib/db";
 import { DEFAULT_PLANS } from "@/lib/plans";
+import { Marquesina } from "@/components/landing/marquesina";
 import { formatARS } from "@/lib/domain/money";
 import { BRAND } from "@/lib/brand";
 import { getUser } from "@/lib/auth";
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
 
 const h2 = "font-display text-[clamp(2.2rem,4.6vw,4rem)] leading-[0.98]";
 const wrap = "mx-auto max-w-[1440px] px-5 sm:px-10";
+const RUBROS = ["Ropa", "Almacén", "Vivero", "Ferretería", "Panadería", "Barbería", "Librería", "Growshop", "Kiosco", "Calzado", "Mascotas", "Regalería"];
 /** Filete de cada plan: el del medio en lima, los otros en asfalto. */
 const FILETES = ["var(--color-asfalto)", "var(--color-lima)", "var(--color-asfalto)"];
 
@@ -48,6 +50,16 @@ export default async function Landing() {
             </div>
             <div className="mt-12"><Vidrieras /></div>
           </section>
+
+          {/* RUBROS: carrusel infinito, como el costado de un colectivo que pasa */}
+          <Marquesina label="Rubros que pueden vender con ArreShop" segundos={60} alReves className="bg-asfalto py-6 text-lima sm:py-8">
+            {RUBROS.map((r) => (
+              <li key={r} className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12">
+                <span data-texto={r} className="rotulo whitespace-nowrap text-[clamp(2rem,4.4vw,3.6rem)] [--contorno:#2c313b]">{r}</span>
+                <span aria-hidden className="h-3 w-3 rotate-45 bg-lima/60" />
+              </li>
+            ))}
+          </Marquesina>
 
           {/* A LA CALLE: la camioneta con el nombre del armador */}
           <section className="overflow-hidden bg-lima py-20 sm:py-28">

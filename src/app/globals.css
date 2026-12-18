@@ -139,6 +139,19 @@
   transform: translate(0.05em, 0.055em);
   pointer-events: none;
 }
+/* Carrusel infinito (Marquesina): dos copias, media vuelta y de nuevo */
+@keyframes marquesina { to { transform: translateX(-50%); } }
+.marquesina { display: flex; width: max-content; animation: marquesina var(--dur, 40s) linear infinite; }
+.marquesina-reves { animation-direction: reverse; }
+.marquesina:hover { animation-play-state: paused; }
+/* Logo al cargar: se plotea y después se estira el filete lima */
+@keyframes logo-filete { from { background-size: 0% 0.24em; } to { background-size: 100% 0.24em; } }
+.logo-filete { background: linear-gradient(var(--color-lima), var(--color-lima)) no-repeat left bottom / 100% 0.24em; }
+.logo-entra { animation: plotea 800ms var(--ease-out-expo) 100ms both; }
+.logo-entra .logo-filete { animation: logo-filete 520ms var(--ease-out-expo) 750ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .marquesina, .logo-entra, .logo-entra .logo-filete { animation: none; }
+}
 /* Pasada de espátula: el vinilo se pega de izquierda a derecha */
 @keyframes plotea { from { clip-path: inset(-0.2em 100% -0.3em -0.2em); } to { clip-path: inset(-0.2em -0.3em -0.3em -0.2em); } }
 .plotea { animation: plotea 900ms var(--ease-out-expo) both; }

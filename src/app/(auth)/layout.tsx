@@ -15,8 +15,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="vidriera-vidrio relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] bg-asfalto text-white [container-type:inline-size]">
           <div className="luz pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_60%_70%,rgb(255_236_200/0.14),transparent_70%)]" />
           <div className="relative p-10">
-            <span data-texto="Tu local" className="rotulo plotea block text-[min(10rem,19cqw)] [--contorno:var(--color-lima)] [animation-delay:200ms]">Tu local</span>
-            <span data-texto="abre hoy" className="rotulo plotea mt-2 block text-[min(10rem,19cqw)] [--contorno:var(--color-lima)] [animation-delay:450ms]">abre hoy</span>
+            <span data-texto="Tu local" className="rotulo plotea block text-[min(10rem,19cqw)] text-lima [--contorno:#2c313b] [animation-delay:200ms]">Tu local</span>
+            <span data-texto="abre hoy" className="rotulo plotea mt-2 block text-[min(10rem,19cqw)] text-lima [--contorno:#2c313b] [animation-delay:450ms]">abre hoy</span>
           </div>
           <ul className="calco relative flex flex-wrap gap-x-8 gap-y-1 bg-lima px-10 py-4 text-texto [animation-delay:700ms]">
             {CALCOS.map((c) => <li key={c} className="font-display text-[16px] font-bold uppercase tracking-[0.02em]">{c}</li>)}
