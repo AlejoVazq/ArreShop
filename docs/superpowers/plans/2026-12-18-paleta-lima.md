@@ -22,7 +22,7 @@ Reglas: la lima nunca es texto sobre blanco (solo relleno con letra asfalto, o t
 - [x] Mapa: marcador activo/hover en lima con letra asfalto.
 - [x] Foco visible en lima sobre fondos oscuros.
 - [x] Ingreso, 404, correo y DESIGN.md.
-- [x] Desplegar en el VPS y revisar en Chrome (escritorio y celular).
+- [x] Desplegar en el VPS y revisar en Chrome en la compu (falta mirarlo en un celular).
 
 Hecho y desplegado el 18/12/2026 (94615ae, 78fdfa5). Revisado en Chrome: portada, panel y 404.
 Pendiente: rehacer `src/app/opengraph-image.png` (la imagen para compartir todavía es roja).
