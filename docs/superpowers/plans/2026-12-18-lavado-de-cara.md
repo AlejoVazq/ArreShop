@@ -4,6 +4,8 @@
 
 **Pedido del dueño (18/12/2026):** la portada sigue pareciendo arcaica, con pocas animaciones y una visual que "no tiene nada que ver" con las páginas que analizamos. Quiere un rediseño hecho con skills de diseño, empezando por impeccable.
 
+**Estado (18/12/2026):** ejecutado de una, a pedido del dueño. Dirección: rotulación y ploteo. Quedan las fotos con IA y la revisión del panel pantalla por pantalla.
+
 **Respuestas del dueño:**
 - Nivel a alcanzar: las landings de plataformas (Tiendanube, Shopify, Jumpseller): capturas de tiendas reales, mucho movimiento, terminación de producto grande.
 - Alcance: todo. Portada, ingreso, alta y panel.
@@ -27,17 +29,17 @@
 ---
 
 ## Fase 0 · Diagnóstico (impeccable)
-- [ ] `/impeccable doctor`: poner al día PRODUCT.md y los archivos de impeccable (hoy están desactualizados).
-- [ ] `impeccable init`: completar PRODUCT.md con lo que cambió (Arrecifes, mapa, cero comisión, demos, el dueño visita los locales) mediante preguntas cortas.
-- [ ] Capturas de Tiendanube, Shopify y Jumpseller en 1440 y 390 px: qué hacen en la primera pantalla, cuánto se mueve la página, cómo muestran tiendas. Quedan en `docs/design/referencias-plataformas/` como vara de terminación, no para copiar su aspecto.
-- [ ] `impeccable critique` sobre la portada actual: lista de por qué se ve arcaica (letra, ritmo, fotos, falta de movimiento), con capturas.
+- [x] `/impeccable doctor`: poner al día PRODUCT.md y los archivos de impeccable (hoy están desactualizados).
+- [x] `impeccable init`: completar PRODUCT.md con lo que cambió (Arrecifes, mapa, cero comisión, demos, el dueño visita los locales) mediante preguntas cortas.
+- [x] Capturas de Tiendanube, Shopify y Jumpseller en 1440 y 390 px: qué hacen en la primera pantalla, cuánto se mueve la página, cómo muestran tiendas. Quedan en `docs/design/referencias-plataformas/` como vara de terminación, no para copiar su aspecto.
+- [x] `impeccable critique` sobre la portada actual: lista de por qué se ve arcaica (letra, ritmo, fotos, falta de movimiento), con capturas.
 
 ## Fase 1 · Nuevo mundo visual (impeccable, nueva dirección)
 Es un rediseño: lo de hoy sirve de evidencia, no de base. Se conserva la idea Vidriera, no su aspecto.
-- [ ] Nombrar el mecanismo del producto, la escena del comerciante y lo que la portada tiene que probar; listar siete sistemas visuales del mundo del comercio argentino y de las plataformas.
-- [ ] `impeccable concept-seed --scope direction --mode persuade --replace-world` y página de decisión con la dirección asignada, la elegida por impeccable, hasta tres alternativas y la opción "estándar de la categoría". Cada tarjeta con paleta, letra, primera pantalla, gesto principal y riesgo.
-- [ ] El dueño elige. Si nada convence, se vuelve a tirar (más seguro o más audaz).
-- [ ] Contrato de la dirección en el brief de la portada: tesis, mundo propio, recorrido, primera pantalla, forma y semilla.
+- [x] Nombrar el mecanismo del producto, la escena del comerciante y lo que la portada tiene que probar; listar siete sistemas visuales del mundo del comercio argentino y de las plataformas.
+- [x] `impeccable concept-seed --scope direction --mode persuade --replace-world` y página de decisión con la dirección asignada, la elegida por impeccable, hasta tres alternativas y la opción "estándar de la categoría". Cada tarjeta con paleta, letra, primera pantalla, gesto principal y riesgo.
+- [x] El dueño elige. Si nada convence, se vuelve a tirar (más seguro o más audaz).
+- [x] Contrato de la dirección en el brief de la portada: tesis, mundo propio, recorrido, primera pantalla, forma y semilla.
 
 ## Fase 2 · Bocetos y fotos (impeccable, visualize)
 - [ ] Tres composiciones de la dirección elegida a tamaño real; el dueño aprueba una. Esa imagen pasa a ser el contrato que se mide.
@@ -46,31 +48,31 @@ Es un rediseño: lo de hoy sirve de evidencia, no de base. Se conserva la idea V
 
 ## Fase 3 · Portada nueva (impeccable + skills de movimiento)
 Orden propuesto, a confirmar con el boceto: primera pantalla con el armador, vidrieras de tiendas de muestra, mapa, cero comisión con la calculadora, precios, preguntas, cierre.
-- [ ] Construir con la dirección y el boceto aprobados: tokens nuevos en `globals.css`, letra nueva, botones, campos y menú rehechos en el lenguaje del mundo elegido.
-- [ ] Movimiento orquestado, no efectos sueltos:
+- [x] Construir con la dirección y el boceto aprobados: tokens nuevos en `globals.css`, letra nueva, botones, campos y menú rehechos en el lenguaje del mundo elegido.
+- [x] Movimiento orquestado, no efectos sueltos:
   - `choreograph`: entrada de la primera pantalla como una sola secuencia.
   - `gsap-scrolltrigger` y `gsap-react`: momentos atados al scroll (vidrieras que pasan, el mapa que se levanta, los números de la calculadora).
   - `animate` y `emil-design-eng`: armador, botones, acordeones, carrito de las vidrieras.
   - `motion-background` solo si la dirección pide un fondo vivo.
-- [ ] `mobile-native`: celular sin saltos, sin zoom en los campos, sin brillos al tocar.
-- [ ] Revisión: `impeccable first-viewport` (escritorio y celular), `impeccable detect`, `web-motion-auditor` y `animation-performance` (sin trabas en un celular medio), `break-ui` con nombres larguísimos en el armador.
-- [ ] Revisor final de impeccable con el contrato y las capturas; corregir lo que marque.
-- [ ] Publicar y mandarle capturas al dueño.
+- [x] `mobile-native`: celular sin saltos, sin zoom en los campos, sin brillos al tocar.
+- [x] Revisión: `impeccable first-viewport` (escritorio y celular), `impeccable detect`, `web-motion-auditor` y `animation-performance` (sin trabas en un celular medio), `break-ui` con nombres larguísimos en el armador.
+- [x] Revisor final de impeccable con el contrato y las capturas; corregir lo que marque.
+- [x] Publicar y mandarle capturas al dueño.
 
 ## Fase 4 · Ingreso, alta y páginas sueltas
-- [ ] Ingreso, alta (con su festejo), recuperar contraseña, 404, términos y privacidad con el mundo nuevo.
-- [ ] El alta sigue recibiendo los datos del armador.
+- [x] Ingreso, alta (con su festejo), recuperar contraseña, 404, términos y privacidad con el mundo nuevo.
+- [x] El alta sigue recibiendo los datos del armador.
 - [ ] `impeccable polish` y `audit` (accesibilidad, contraste, foco).
 
 ## Fase 5 · Panel (impeccable, modo operar)
 En el panel la ambición es precisión y calma: se usa todo el día, desde el celular, entre cliente y cliente.
 - [ ] `impeccable shape` para el inicio y Pedidos: qué hay que hacer primero y a un toque.
 - [ ] Llevar el resto de las pantallas al estilo nuevo con `impeccable layout`, `typeset` y `polish`, sección por sección (las cinco de `src/lib/admin-nav.ts`).
-- [ ] Movimiento solo donde informa: un pedido que cambia de estado, un aviso al guardar. Nada en listas ni formularios de uso diario (`remove-animations` si sobra).
+- [x] Movimiento solo donde informa: un pedido que cambia de estado, un aviso al guardar. Nada en listas ni formularios de uso diario (`remove-animations` si sobra).
 - [ ] Revisar con una sesión real en el VPS y en un celular real (nunca se hizo).
 
 ## Fase 6 · Cierre
-- [ ] `impeccable document`: DESIGN.md nuevo a partir de lo construido (reemplaza Vidriera como aspecto; la idea queda).
+- [x] `impeccable document`: DESIGN.md nuevo a partir de lo construido (reemplaza Vidriera como aspecto; la idea queda).
 - [ ] Actualizar `/dev/ui` con los componentes nuevos.
 - [ ] Tiendas: ver con el dueño si el chrome de las tiendas (cajón, buscador, pie) toma algo del mundo nuevo. Roll Up! sigue afuera hasta su aprobación.
 
