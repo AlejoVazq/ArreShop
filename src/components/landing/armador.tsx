@@ -20,7 +20,7 @@ const RUBROS: { id: string; label: string; frase: string; productos: Producto[] 
 /** Escala del cartel según el largo del nombre: un nombre corto ocupa el vidrio, uno largo baja a dos líneas. */
 function tamCartel(n: number) {
   const vw = 100 / (Math.max(n, 7) * 0.78);
-  return `min(${n > 18 ? 6 : 9.5}rem, ${vw.toFixed(2)}cqw)`;
+  return `min(${n > 18 ? 5.5 : 8}rem, ${vw.toFixed(2)}cqw)`;
 }
 
 const CALCOS = ["Abierto las 24 hs", "0% de comisión por venta", "Cobrás directo en tu cuenta", "Lista en 5 minutos"];
@@ -47,15 +47,15 @@ export function Armador({ price }: { price: string }) {
         {/* Luz de vidriera sobre el celular */}
         <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(60%_55%_at_72%_62%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
         <div className="relative mx-auto grid max-w-[1440px] gap-x-12 [container-type:inline-size] lg:min-h-[inherit] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:grid-rows-[auto_1fr_auto]">
-          <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2">
+          <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2 lg:pt-7">
             <Rotulo texto={shown} contorno="var(--color-accion)" className="plotea [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
           </div>
 
-          <div className="max-lg:contents lg:px-10 lg:pb-8 lg:pt-5">
+          <div className="max-lg:contents lg:px-10 lg:pb-6 lg:pt-3">
             <h1 className="entra max-w-[13ch] px-5 pt-6 font-display sm:px-10 lg:p-0 text-[clamp(2.1rem,3.3vw,3.1rem)] leading-[0.98] [animation-delay:350ms]">La vidriera que no cierra nunca</h1>
             <p className="entra mt-4 max-w-[44ch] px-5 text-[18px] max-lg:hidden sm:px-10 lg:px-0 leading-relaxed text-niebla [animation-delay:420ms]">Tu tienda online con tus fotos y tus colores. Cobrás directo en tu cuenta, sin comisión por venta.</p>
 
-            <form action="/registro" className="calco mx-5 mb-8 mt-6 flex max-w-[540px] flex-col gap-4 rounded-[16px] bg-white p-5 text-texto shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)] max-lg:order-2 max-lg:mt-6 sm:mx-10 sm:p-6 lg:mx-0 lg:mb-0 [animation-delay:520ms]">
+            <form action="/registro" className="calco mx-5 mb-8 mt-6 flex max-w-[540px] flex-col gap-3.5 rounded-[16px] bg-white p-5 text-texto shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)] max-lg:order-2 max-lg:mt-6 sm:mx-10 sm:p-6 lg:mx-0 lg:mb-0 lg:p-5 [animation-delay:520ms]">
               <div>
                 <label htmlFor="tienda" className="text-[16px] font-bold">¿Cómo se llama tu local?</label>
                 <input id="tienda" name="tienda" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="organization" placeholder="Escribilo y miralo rotularse" className="mt-2 h-13 w-full rounded-[10px] border border-borde-fuerte bg-white px-4 text-[18px] outline-none transition-shadow duration-(--t-rapido) focus:border-texto focus:ring-2 focus:ring-texto" />
