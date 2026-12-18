@@ -67,8 +67,8 @@ export function Armador({ price }: { price: string }) {
     <section className="px-2 pb-2 sm:px-3 sm:pb-3">
       <div onPointerMove={mover} className="vidriera-vidrio relative flex flex-col overflow-hidden rounded-[22px] bg-asfalto text-white lg:min-h-[calc(100svh-4.75rem)]">
         {/* Luz de vidriera sobre el celular */}
-        <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(50%_55%_at_78%_50%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
-        <div className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-x-14 gap-y-10 px-5 pb-10 pt-7 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-10">
+        <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(45%_55%_at_66%_50%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
+        <div className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-x-16 gap-y-10 px-5 pb-10 pt-7 sm:px-10 lg:grid-cols-[minmax(0,660px)_auto] lg:justify-center lg:py-10 xl:gap-x-28">
           <div className="min-w-0 [container-type:inline-size]">
             <Rotulo texto={shown} contorno="#2c313b" className="plotea text-lima [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
             <h1 className="entra mt-4 font-display text-[clamp(2.1rem,2.8vw,2.6rem)] leading-[0.98] [animation-delay:350ms]">La vidriera que no cierra nunca</h1>
