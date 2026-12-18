@@ -12,16 +12,18 @@ Pedido: más animaciones, algo moviéndose en un carrusel infinito y una animaci
 
 ## Otras cuestiones
 
-- [ ] "TU LOCAL" (portada e ingreso): letra lima con contorno asfalto claro, sin blanco al lado de la lima.
-- [ ] Rotulados sobre lima (cierre, frentes): contorno lima oscuro en vez de blanco; frentes blancos con contorno gris.
-- [ ] 404 sobre asfalto con el cartel en lima.
-- [ ] Imagen para compartir generada por la app (`opengraph-image.tsx`) con la paleta nueva.
+- [x] "TU LOCAL" (portada e ingreso): letra lima con contorno asfalto claro, sin blanco al lado de la lima.
+- [x] Rotulados sobre lima (cierre, frentes): contorno lima oscuro en vez de blanco; frentes blancos con contorno gris.
+- [x] 404 sobre asfalto con el cartel en lima.
+- [x] Imagen para compartir generada por la app (`opengraph-image.tsx`) con la paleta nueva.
 
 ## Pasos
 
-- [ ] CSS: keyframes `marquesina`, `logo-filete`, reglas de movimiento reducido.
-- [ ] Componente `Marquesina` reutilizable.
-- [ ] Logo con prop `animado`, usado en la barra de la portada.
-- [ ] Armador y banda de rubros.
-- [ ] Colores del rotulado, 404 e imagen OG.
-- [ ] Desplegar y revisar en Chrome.
+- [x] CSS: keyframes `marquesina`, `logo-filete`, reglas de movimiento reducido.
+- [x] Componente `Marquesina` reutilizable.
+- [x] Logo con prop `animado`, usado en la barra de la portada.
+- [x] Armador y banda de rubros.
+- [x] Colores del rotulado, 404 e imagen OG.
+- [x] Desplegar y revisar en Chrome.
+
+Hecho y desplegado el 18/12/2026. Revisado en Chrome en la compu; falta mirarlo en un celular.

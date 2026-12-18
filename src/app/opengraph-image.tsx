@@ -39,7 +39,10 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "56px 72px 0" }}>
           <div style={{ display: "flex", fontFamily: "Rotulo", fontStyle: "italic", fontWeight: 900, fontSize: 46, letterSpacing: -1 }}>
             <span>arre</span>
-            <span style={{ borderBottom: `9px solid ${LIMA}`, lineHeight: 0.95 }}>shop</span>
+            <span style={{ display: "flex", position: "relative" }}>
+              <span style={{ position: "absolute", left: 0, right: 0, bottom: 8, height: 10, background: LIMA }} />
+              <span style={{ position: "relative" }}>shop</span>
+            </span>
           </div>
           <div style={{ display: "flex", position: "relative", marginTop: 40, height: 220 }}>
             <span style={{ ...cartel, position: "absolute", left: 10, top: 11, color: "#2c313b" }}>Tu local</span>
