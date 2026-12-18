@@ -36,8 +36,9 @@ export function Rotulo({ texto, contorno, className, style, alVer = false, as: T
   useEffect(() => {
     setListo(true);
     if (!alVer || !ref.current) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: 0.5 });
-    io.observe(ref.current);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: 0.3 });
+    // Se observa al contenedor: Chrome tiene en cuenta el clip-path del propio rótulo, que arranca en cero.
+    io.observe(ref.current.parentElement ?? ref.current);
     return () => io.disconnect();
   }, [alVer]);
 
