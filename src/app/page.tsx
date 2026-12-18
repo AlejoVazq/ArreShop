@@ -77,7 +77,7 @@ export default async function Landing() {
             <div className={wrap}>
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.95]">
                 <span className="block">Vendés $&nbsp;48.000,</span>
-                <span className="block"><span className="bg-lima px-[0.12em] [box-decoration-break:clone]">cobrás <Cuentakilometros valor="$ 48.000" /></span></span>
+                <span className="block"><span className="mt-[0.1em] inline-block bg-lima px-[0.12em] pb-[0.06em] pt-[0.02em] leading-none">cobrás <Cuentakilometros valor="$ 48.000" /></span></span>
               </h2>
               <p className="mt-6 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Tu abono es el mismo en un mes flojo y en diciembre. Poné lo que vendés y mirá cuánto te queda en el bolsillo.</p>
               <div className="mt-10"><SavingsCalculator ourMonthly={cheapest} /></div>
@@ -96,7 +96,7 @@ export default async function Landing() {
                     <h3 className="mt-5 font-display text-[26px]">{p.name}</h3>
                     <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-[clamp(2.8rem,4vw,3.6rem)] leading-none tabular-nums">{formatARS(p.priceMonthly)}</span> <span className="text-[16px] text-texto-2">por mes</span></p>
                     <ul className="mb-8 mt-6 flex flex-col gap-2.5 text-[16.5px] leading-snug">{p.features.map((f) => <li key={f} className="flex gap-2.5"><span aria-hidden className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-texto" />{f}</li>)}</ul>
-                    <Link href="/registro" className="mt-auto inline-flex h-12 items-center self-start rounded-[10px] bg-texto px-5 font-display text-[17px] text-white transition-[background-color,transform] duration-(--t-rapido) hover:bg-asfalto-2 active:scale-[0.97]">Probar gratis<span className="sr-only"> con el plan {p.name}</span></Link>
+                    <Link href="/registro" className={cn("mt-auto inline-flex h-12 items-center self-start rounded-[10px] px-5 font-display text-[17px] transition-[background-color,transform] duration-(--t-rapido) active:scale-[0.97]", i === 1 ? "bg-lima text-texto hover:bg-lima-fuerte" : "bg-texto text-white hover:bg-asfalto-2")}>Probar gratis<span className="sr-only"> con el plan {p.name}</span></Link>
                   </div>
                 ))}
               </div>
