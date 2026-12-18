@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SavingsCalculator } from "@/components/landing/savings-calculator";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Armador } from "@/components/landing/armador";
-import { Camioneta } from "@/components/landing/camioneta";
+import { SaleALaCalle } from "@/components/landing/camioneta";
 import { Cierre } from "@/components/landing/cierre";
 import { Cuentakilometros } from "@/components/landing/cuentakilometros";
 import { LocalProvider } from "@/components/landing/rotulo";
@@ -61,16 +61,6 @@ export default async function Landing() {
             ))}
           </Marquesina>
 
-          {/* A LA CALLE: la camioneta con el nombre del armador */}
-          <section className="overflow-hidden bg-lima py-20 sm:py-28">
-            <div className={cn(wrap, "grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end")}>
-              <h2 className={cn(h2, "max-w-[13ch]")}>Tu tienda sale a la calle</h2>
-              <p className="max-w-[46ch] text-[18px] leading-relaxed">Mandá el link por WhatsApp, ponelo en tu Instagram y subí tus productos a Google con el catálogo que se arma solo. Cada pedido te llega al panel.</p>
-            </div>
-            <div className="mt-10"><Camioneta host={host} /></div>
-            <div className="mx-5 h-3 rounded-full bg-[linear-gradient(90deg,rgb(17_19_24/0.22)_0_60%,transparent_60%)] bg-[length:72px_100%] sm:mx-10" aria-hidden />
-          </section>
-
           {/* MAPA: de noche, en el asfalto */}
           <section id="mapa" className="scroll-mt-16 px-2 py-2 sm:px-3 sm:py-3">
             <div className="grid overflow-hidden rounded-[22px] bg-asfalto text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
@@ -83,6 +73,9 @@ export default async function Landing() {
               <div className="p-2 pt-0 sm:p-3 sm:pt-0 lg:pl-0 lg:pt-3"><div className="relative h-[420px] overflow-hidden rounded-[14px] lg:h-full lg:min-h-[560px]"><MapaCliente locales={locales} modo="vitrina" teselas={teselas} /></div></div>
             </div>
           </section>
+
+          {/* A LA CALLE: la camioneta con el nombre del armador hace el reparto */}
+          <SaleALaCalle host={host} h2={h2} wrap={wrap} />
 
           {/* CERO COMISIÓN */}
           <section id="cuenta" className="scroll-mt-16 py-20 sm:py-28">

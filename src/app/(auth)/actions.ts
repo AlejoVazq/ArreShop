@@ -26,7 +26,7 @@ export async function registerAction(_: ActionResult, fd: FormData): Promise<Act
     data: { name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) },
   });
   await createSession(user.id);
-  const armado = leerArmado({ tienda: str(fd, "tienda"), rubro: str(fd, "rubro"), color: str(fd, "color") }, listVerticals().map((v) => v.id));
+  const armado = leerArmado({ tienda: str(fd, "tienda"), rubro: str(fd, "rubro"), color: str(fd, "color"), estilo: str(fd, "estilo") }, listVerticals().map((v) => v.id));
   redirect(`/admin/crear-tienda${armadoQuery(armado)}`);
 }
 

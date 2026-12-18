@@ -29,19 +29,43 @@ export function Deriva({ children, className }: { children: ReactNode; className
 }
 
 /**
- * Camioneta que cruza la sección atada al scroll: entra por la izquierda, sale por la derecha y las ruedas giran.
- * Sin JavaScript o con movimiento reducido, queda estacionada en el medio.
+ * Ruta de reparto atada al scroll: la camioneta ([data-auto]) cruza de punta a punta, las ruedas giran,
+ * la carrocería se hamaca y cada parada ([data-parada]) se enciende cuando la trompa la pasa.
+ * Sin JavaScript o con movimiento reducido, la camioneta queda estacionada y todas las paradas encendidas.
  */
-export function Cruce({ children, className }: { children: ReactNode; className?: string }) {
+export function Ruta({ children, className }: { children: ReactNode; className?: string }) {
   const caja = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(`not ${SIN_MOVIMIENTO}`, () => {
-      const auto = caja.current!.querySelector<HTMLElement>("[data-auto]")!;
-      const ruedas = caja.current!.querySelectorAll<SVGGElement>("[data-rueda]");
-      const tl = gsap.timeline({ scrollTrigger: { trigger: caja.current, start: "top bottom", end: "bottom top", scrub: 0.8 } });
-      tl.fromTo(auto, { xPercent: -95 }, { xPercent: 95, ease: "none" }, 0)
-        .fromTo(ruedas, { rotate: 0 }, { rotate: 900, ease: "none", transformOrigin: "50% 50%" }, 0);
+      const c = caja.current!;
+      const auto = c.querySelector<HTMLElement>("[data-auto]")!;
+      const carroceria = c.querySelectorAll<Element>("[data-carroceria]");
+      const ruedas = c.querySelectorAll<SVGGElement>("[data-rueda]");
+      const paradas = Array.from(c.querySelectorAll<HTMLElement>("[data-parada]"));
+      let centros: number[] = [];
+      const medir = () => {
+        const r = c.getBoundingClientRect();
+        centros = paradas.map((p) => { const b = p.getBoundingClientRect(); return b.left + b.width / 2 - r.left; });
+      };
+      c.dataset.ruta = "viva";
+      // La camioneta arranca afuera a la izquierda (left: 0 menos su ancho) y termina afuera a la derecha.
+      const desde = () => -auto.offsetWidth - auto.offsetLeft;
+      const hasta = () => c.clientWidth - auto.offsetLeft;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: c, start: "top 90%", end: "bottom 10%", scrub: 0.8, invalidateOnRefresh: true, onRefresh: medir,
+          onUpdate: () => {
+            const trompa = auto.offsetLeft + Number(gsap.getProperty(auto, "x")) + auto.offsetWidth * 0.92;
+            paradas.forEach((p, i) => p.toggleAttribute("data-pasada", trompa >= centros[i]));
+          },
+        },
+      });
+      tl.fromTo(auto, { x: desde }, { x: hasta, ease: "none", duration: 1 }, 0)
+        .fromTo(ruedas, { rotate: 0 }, { rotate: 1440, ease: "none", duration: 1, transformOrigin: "50% 50%" }, 0);
+      if (carroceria.length) tl.fromTo(carroceria, { y: 0 }, { y: -2.5, ease: "sine.inOut", repeat: 13, yoyo: true, duration: 1 / 14 }, 0);
+      medir();
+      return () => { delete c.dataset.ruta; paradas.forEach((p) => p.removeAttribute("data-pasada")); };
     });
   }, { scope: caja });
   return <div ref={caja} className={className}>{children}</div>;

@@ -151,6 +151,9 @@
 .logo-entra .logo-filete { animation: logo-filete 520ms var(--ease-out-expo) 750ms both; }
 @media (prefers-reduced-motion: reduce) {
   .marquesina, .logo-entra, .logo-entra .logo-filete { animation: none; }
+  .vinilo-pasa { animation: none; }
+  .espatula { display: none; }
+  .celular-gira > .celular { transform: none; }
 }
 /* Pasada de espátula: el vinilo se pega de izquierda a derecha */
 @keyframes plotea { from { clip-path: inset(-0.2em 100% -0.3em -0.2em); } to { clip-path: inset(-0.2em -0.3em -0.3em -0.2em); } }
@@ -205,6 +208,23 @@
 
 /* De noche, en la vidriera: el marco se despega del asfalto con un filo de luz */
 .celular-noche { background: #050608; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 40px 80px -30px rgb(0 0 0 / 0.9); }
+/* El celular se inclina apenas hacia el puntero (las variables las pone el armador) */
+.celular-gira > .celular {
+  transform: perspective(1400px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg));
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+/* Armador: rollos de vinilo y el vinilo nuevo pasado con espátula sobre el anterior */
+.rollo { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 28%, transparent 52%, rgb(0 0 0 / 0.32)); }
+@keyframes vinilo-pasa { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.vinilo-pasa { animation: vinilo-pasa 700ms var(--ease-out-expo) both; }
+@keyframes espatula { from { left: 0%; } 80% { opacity: 1; } to { left: 100%; opacity: 0; } }
+.espatula {
+  position: absolute; top: 0; bottom: 0; z-index: 1; width: 5px; margin-left: -3px; pointer-events: none;
+  border-radius: 3px; background: rgb(255 255 255 / 0.9);
+  box-shadow: 2px 0 8px rgb(0 0 0 / 0.25);
+  animation: espatula 700ms var(--ease-out-expo) both;
+}
 
 /* Persiana que se levanta al abrir la tienda: una sola vez, al terminar el alta */
 @keyframes persiana { to { transform: translateY(-101%); visibility: hidden; } }
@@ -437,3 +457,11 @@
 @media (prefers-reduced-motion: reduce) {
   .mapa-marcador, .mapa-marcador::before { transition: none; }
 }
+
+/* A la calle: paradas del reparto. Sin JavaScript se ven todas encendidas; con la ruta viva se encienden al pasar la camioneta. */
+.parada-cartel { background: var(--color-asfalto); color: #fff; transition: background-color 400ms var(--ease-out-expo), color 400ms var(--ease-out-expo), transform 520ms var(--ease-out-expo), box-shadow 520ms var(--ease-out-expo); box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.6); }
+.parada-icono { background: var(--color-lima); color: var(--color-texto); transition: background-color 400ms var(--ease-out-expo); }
+.parada-poste { background: var(--color-asfalto); opacity: 0.9; transition: opacity 400ms; }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-cartel { background: #fff; color: var(--color-texto); transform: translateY(8px); box-shadow: none; }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-icono { background: var(--color-relleno); }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-poste { opacity: 0.25; }

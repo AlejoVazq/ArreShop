@@ -112,6 +112,7 @@ export function CreateStoreWizard({ action, verticals, prefix, initial }: {
               </label>
             </div>
             <input type="hidden" name="primaryColor" value={color} />
+            {initial.estilo && <input type="hidden" name="fontStyle" value={initial.estilo} />}
           </fieldset>
           <div>
             <p className="mb-1.5 text-[15px] font-semibold">Logo (opcional)</p>

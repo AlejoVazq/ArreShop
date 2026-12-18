@@ -12,7 +12,7 @@ const SHOPS = [
 /** Una cuadra de locales: las tiendas de muestra, cada una con su frente rotulado, para entrar y probar. */
 export function Vidrieras() {
   return (
-    <Deriva className="snap-x snap-mandatory overflow-x-auto scroll-px-4 sin-barra sm:scroll-px-8 lg:overflow-hidden">
+    <Deriva className="snap-x snap-mandatory overflow-x-auto scroll-px-4 sin-barra sm:scroll-px-8 lg:snap-none lg:overflow-hidden">
       <ul className="flex w-max gap-3 px-4 pb-2 sm:gap-4 sm:px-8 lg:px-[max(2rem,calc((100vw-1440px)/2+2rem))]" aria-label="Tiendas de muestra">
         {SHOPS.map((s) => (
           <li key={s.href} className="w-[78vw] max-w-[440px] shrink-0 snap-start sm:w-[46vw] lg:w-[34vw] lg:max-w-[520px]">

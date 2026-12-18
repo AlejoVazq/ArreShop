@@ -3,6 +3,7 @@ import { ensurePlans, TRIAL_DAYS } from "./plans";
 import { getVertical, type Vertical } from "./verticals";
 import { demoCatalog } from "./demo-catalogs";
 import { slugify } from "./domain/slug";
+import { STORE_STYLES } from "./store-style";
 
 export async function uniqueProductSlug(storeId: string, name: string, excludeId?: string) {
   const base = slugify(name) || "producto";
@@ -23,15 +24,18 @@ export async function createStoreFor(opts: {
   ownerId: string; name: string; slug: string; vertical: string | null; whatsapp: string | null; withSamples: boolean;
   /** Paso 3 del onboarding: color de marca (#RRGGBB) y logo ya subido. */
   primaryColor?: string | null; logoUrl?: string | null;
+  /** Estilo elegido en la portada; si no vino, el del rubro. */
+  fontStyle?: string | null;
 }) {
   const vertical = getVertical(opts.vertical);
+  const estilo = (STORE_STYLES as readonly string[]).includes(opts.fontStyle ?? "") ? opts.fontStyle! : vertical.defaultStyle;
   const color = opts.primaryColor && /^#[0-9a-f]{6}$/i.test(opts.primaryColor) ? opts.primaryColor : undefined;
   await ensurePlans();
   const plan = await db.plan.findUniqueOrThrow({ where: { code: "comercio" } });
   const store = await db.store.create({
     data: {
       ownerId: opts.ownerId, name: opts.name, slug: opts.slug, vertical: vertical.id, category: vertical.name, whatsapp: opts.whatsapp,
-      ...(color ? { primaryColor: color } : {}), ...(vertical.defaultStyle ? { fontStyle: vertical.defaultStyle } : {}), logoUrl: opts.logoUrl ?? null,
+      ...(color ? { primaryColor: color } : {}), ...(estilo ? { fontStyle: estilo } : {}), logoUrl: opts.logoUrl ?? null,
       bannerTitle: opts.name, bannerText: vertical.bannerText, adultOnly: vertical.features.adultOnly ?? false,
       subscription: { create: { planId: plan.id, status: "TRIAL", trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400_000) } },
       pages: {
