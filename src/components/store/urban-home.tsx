@@ -173,7 +173,7 @@ function UrbanHero({ store, href }: { store: { title: string; text: string | nul
         <span aria-hidden className="absolute -right-[18vw] -top-[12vw] -z-10 aspect-square w-[78vw] rounded-full bg-[var(--promo)] sm:-right-[6vw] sm:top-[8%] sm:w-[42vw] sm:max-w-[620px]" />
       )}
       <div className={cn(wrap, "hero-entra flex min-h-[min(78svh,720px)] flex-col justify-end pb-9 pt-28 sm:min-h-[min(72svh,680px)] sm:pb-14")}>
-        <h1 className="max-w-[13ch] text-balance text-[clamp(40px,11.5vw,104px)] leading-[0.92]">{store.title}</h1>
+        <h1 className="max-w-[11ch] text-balance text-[clamp(40px,11.5vw,88px)] leading-[0.92]">{store.title}</h1>
         {store.text ? <p className="mt-4 max-w-[42ch] text-[16.5px] leading-relaxed sm:text-[19px]">{store.text}</p> : null}
         <Link href={href} className="mt-7 inline-flex h-13 items-center gap-2 self-start bg-white px-7 text-[16px] font-bold text-t-ink transition-transform active:translate-y-px">
           Ver productos <ArrowRight className="h-4 w-4" />
