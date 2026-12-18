@@ -12,16 +12,16 @@ export type RubroMuestra = { id: string; frase: string; portada: string; categor
 
 /** Lo que muestra la tienda del celular según el rubro. Los ids son los de src/lib/verticals: viajan al alta. */
 export const MUESTRAS: Record<string, RubroMuestra> = {
-  indumentaria: { id: "indumentaria", frase: "Entró la temporada nueva", portada: R + "campera-jean-puesta.jpg", categorias: ["Todo", "Remeras", "Buzos", "Calzado", "Accesorios"],
-    productos: [["Remera Vereda", 4800000, R + "remera-vereda-crudo.jpg"], ["Buzo Domingo", 8900000, R + "buzo-domingo-gris.jpg"], ["Zapatilla blanca", 11500000, R + "zapatilla-blanca.jpg"], ["Hoodie Hora muerta", 7600000, R + "hoodie-hora-muerta-negro.jpg"], ["Gorro de lana", 2200000, R + "gorro-lana.jpg"], ["Sweater rayado", 6900000, R + "sweater-rayas.jpg"]] },
+  indumentaria: { id: "indumentaria", frase: "Entró la temporada nueva", portada: R + "campera-jean-puesta.jpg?v=2", categorias: ["Todo", "Remeras", "Buzos", "Calzado", "Accesorios"],
+    productos: [["Remera Vereda", 4800000, R + "remera-vereda-crudo.jpg?v=2"], ["Buzo Domingo", 8900000, R + "buzo-domingo-gris.jpg?v=2"], ["Zapatilla blanca", 11500000, R + "zapatilla-blanca.jpg?v=2"], ["Hoodie Hora muerta", 7600000, R + "hoodie-hora-muerta-negro.jpg?v=2"], ["Gorro de lana", 2200000, R + "gorro-lana.jpg?v=2"], ["Sweater rayado", 6900000, R + "sweater-rayas.jpg?v=2"]] },
   panaderia: { id: "panaderia", frase: "Encargá y pasá a buscarlo recién hecho", portada: A + "baguettes.jpg", categorias: ["Todo", "Facturas", "Panes", "Tortas", "Despensa"],
     productos: [["Medialunas, docena", 720000, A + "medialunas.jpg"], ["Pan de masa madre", 450000, A + "pan-masa-madre.jpg"], ["Torta, porción", 580000, A + "torta.jpg"], ["Baguette", 190000, A + "baguettes.jpg"], ["Granola casera", 610000, A + "granola.jpg"], ["Harina 000, 1 kg", 120000, A + "harina.jpg"]] },
   almacen: { id: "almacen", frase: "Pedí online y te lo llevamos", portada: A + "vino-tinto.jpg", categorias: ["Todo", "Despensa", "Bebidas", "Dietética", "Infusiones"],
     productos: [["Aceite de oliva", 890000, A + "aceite-oliva.jpg"], ["Frutos secos", 690000, A + "frutos-secos.jpg"], ["Miel pura", 540000, A + "miel.jpg"], ["Yerba barbacuá", 520000, A + "mate.jpg"], ["Vino tinto", 980000, A + "vino-tinto.jpg"], ["Granola", 610000, A + "granola.jpg"]] },
   "vivero-growshop": { id: "vivero-growshop", frase: "Plantas sanas, listas para tu casa", portada: F + "vivero-plantas-en-venta.jpg", categorias: ["Todo", "Interior", "Aromáticas", "Macetas", "Herramientas"],
     productos: [["Lavanda en maceta", 650000, F + "lavanda-maceta-barro.jpg"], ["Suculentas", 380000, F + "suculentas-macetas-blancas.jpg"], ["Aloe vera", 720000, F + "aloe-maceta-blanca.jpg"], ["Regadera", 940000, F + "regadera-verde.jpg"], ["Tomillo", 310000, F + "tomillo-maceta-barro.jpg"], ["Pala y rastrillo", 1250000, F + "pala-y-regadera.jpg"]] },
-  general: { id: "general", frase: "Comprá online, retirá en el local", portada: R + "jean-detalle.jpg", categorias: ["Todo", "Novedades", "Accesorios", "Regalos", "Ofertas"],
-    productos: [["Bolso de cuero", 9800000, R + "bolso-cuero.jpg"], ["Anteojos de sol", 4200000, R + "anteojos.jpg"], ["Cinturón", 2600000, R + "cinturon.jpg"], ["Miel pura", 540000, A + "miel.jpg"], ["Gorro de lana", 2200000, R + "gorro-lana.jpg"], ["Sweater rayado", 6900000, R + "sweater-rayas.jpg"]] },
+  general: { id: "general", frase: "Comprá online, retirá en el local", portada: R + "jean-detalle.jpg?v=2", categorias: ["Todo", "Novedades", "Accesorios", "Regalos", "Ofertas"],
+    productos: [["Bolso de cuero", 9800000, R + "bolso-cuero.jpg?v=2"], ["Anteojos de sol", 4200000, R + "anteojos.jpg?v=2"], ["Cinturón", 2600000, R + "cinturon.jpg?v=2"], ["Miel pura", 540000, A + "miel.jpg"], ["Gorro de lana", 2200000, R + "gorro-lana.jpg?v=2"], ["Sweater rayado", 6900000, R + "sweater-rayas.jpg?v=2"]] },
 };
 
 const TRANSFERENCIA = 0.1; // descuento de ejemplo por transferencia

@@ -38,7 +38,7 @@ export function PedidoEnVivo() {
         <p key={`t${paso}`} className="entra min-h-[2em] font-display text-[clamp(1.9rem,3vw,2.6rem)] leading-none">{p.titulo}</p>
         <div className="mt-5 flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/fotos/ropa/remera-tres-de-la-tarde-crudo.jpg" alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
+          <img src="/fotos/ropa/remera-tres-de-la-tarde-crudo.jpg?v=2" alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
           <p className="min-w-0 flex-1 text-[16px]"><b className="block">Marta G.</b>Talle M, retira mañana</p>
           <b className="text-[17px]">$ 48.000</b>
         </div>

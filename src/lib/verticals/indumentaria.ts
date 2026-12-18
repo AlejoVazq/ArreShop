@@ -4,7 +4,7 @@ const F = "/fotos/ropa/";
 const LETTERS = ["S", "M", "L", "XL", "XXL"];
 const color = (...values: string[]) => ({ name: "Color", values });
 const size = (values: string[] = LETTERS) => ({ name: "Talle", values });
-const pics = (base: string, ...colors: string[]) => colors.map((c) => ({ url: `${F}${base}-${c.toLowerCase()}.jpg`, color: c }));
+const pics = (base: string, ...colors: string[]) => colors.map((c) => ({ url: `${F}${base}-${c.toLowerCase()}.jpg?v=2`, color: c }));
 
 const FLAT = "Medidas de la prenda apoyada, en centímetros. Compará con una que ya te quede bien.";
 /** "S 56 70 22" → talle y sus medidas. */
@@ -20,15 +20,15 @@ const CARE = "Lavar con agua fría y del revés. No usar secarropas.";
  * lo último que se cargó. La marca de la demo pública (SIESTA) cambia nombres, textos y fotos: ver demo-catalogs.ts.
  */
 const samples: SampleProduct[] = [
-  { cat: 6, name: "Cinturón de cuero", attributes: { genero: "Unisex", tela: "Cuero vacuno" }, price: 2490000, desc: "Cuero vacuno con hebilla de metal.\nAncho: 3,5 cm.", options: [size(["90", "100", "110"])], images: [{ url: F + "cinturon.jpg" }] },
-  { cat: 6, name: "Anteojos de sol clásicos", attributes: { genero: "Unisex" }, price: 2890000, compare: 3400000, desc: "Marco de acetato y lentes con filtro UV400. Vienen con funda.", images: [{ url: F + "anteojos.jpg" }] },
-  { cat: 6, name: "Bolso de cuero", attributes: { genero: "Unisex", tela: "Cuero vacuno" }, price: 11900000, desc: "Doble manija, correa desmontable y bolsillo interno con cierre.", images: [{ url: F + "bolso-cuero.jpg" }] },
-  { cat: 6, name: "Gorro de lana con pompón", attributes: { genero: "Unisex", tela: "Lana y acrílico", cuidados: "Lavar a mano con agua fría." }, price: 1690000, featured: true, desc: "Tejido grueso con trenzas. Talle único.", images: [{ url: F + "gorro-lana.jpg" }] },
-  { cat: 5, name: "Zapatilla urbana blanca", attributes: { genero: "Unisex", cuidados: "Limpiar con paño húmedo." }, price: 8900000, featured: true, desc: "Capellada lisa y suela de goma liviana.\nSi estás entre dos números, pedí el más grande.", options: [size(["36", "37", "38", "39", "40", "41", "42", "43"])], stock: { "36": 0, "43": 2 }, images: [{ url: F + "zapatilla-blanca.jpg" }] },
-  { cat: 4, name: "Campera de jean", attributes: { calce: "Oversize", genero: "Unisex", tela: "Denim 100% algodón", cuidados: CARE }, price: 9800000, featured: true, desc: "Jean lavado claro, rígido, con bolsillos al pecho. Calce holgado.", options: [size(["S", "M", "L", "XL"])], stock: { S: 1 }, images: [{ url: F + "campera-jean-puesta.jpg" }] },
-  { cat: 3, name: "Jean recto azul", attributes: { calce: "Regular", genero: "Hombre", tela: "Denim 100% algodón", cuidados: CARE }, price: 7400000, featured: true, desc: "Denim pesado, tiro medio y pierna recta.", options: [size(["38", "40", "42", "44", "46"])], stock: { "46": 0 }, images: [{ url: F + "jean-detalle.jpg" }] },
-  { cat: 3, name: "Pantalón chino", attributes: { calce: "Slim", genero: "Hombre", tela: "Gabardina con elastano", cuidados: CARE }, price: 6200000, compare: 6900000, desc: "Gabardina elastizada con puño. Va con zapatilla o con zapato.", options: [size(["38", "40", "42", "44"])], images: [{ url: F + "chino-puesto.jpg" }] },
-  { cat: 2, name: "Sweater a rayas", attributes: { calce: "Regular", genero: "Mujer", tela: "Punto de algodón", cuidados: "Lavar a mano y secar en plano." }, price: 6900000, compare: 8200000, desc: "Punto grueso, cuello redondo.\nLavar a mano y secar en plano.", options: [size(["S", "M", "L"])], stock: { L: 0 }, images: [{ url: F + "sweater-rayas.jpg" }] },
+  { cat: 6, name: "Cinturón de cuero", attributes: { genero: "Unisex", tela: "Cuero vacuno" }, price: 2490000, desc: "Cuero vacuno con hebilla de metal.\nAncho: 3,5 cm.", options: [size(["90", "100", "110"])], images: [{ url: F + "cinturon.jpg?v=2" }] },
+  { cat: 6, name: "Anteojos de sol clásicos", attributes: { genero: "Unisex" }, price: 2890000, compare: 3400000, desc: "Marco de acetato y lentes con filtro UV400. Vienen con funda.", images: [{ url: F + "anteojos.jpg?v=2" }] },
+  { cat: 6, name: "Bolso de cuero", attributes: { genero: "Unisex", tela: "Cuero vacuno" }, price: 11900000, desc: "Doble manija, correa desmontable y bolsillo interno con cierre.", images: [{ url: F + "bolso-cuero.jpg?v=2" }] },
+  { cat: 6, name: "Gorro de lana con pompón", attributes: { genero: "Unisex", tela: "Lana y acrílico", cuidados: "Lavar a mano con agua fría." }, price: 1690000, featured: true, desc: "Tejido grueso con trenzas. Talle único.", images: [{ url: F + "gorro-lana.jpg?v=2" }] },
+  { cat: 5, name: "Zapatilla urbana blanca", attributes: { genero: "Unisex", cuidados: "Limpiar con paño húmedo." }, price: 8900000, featured: true, desc: "Capellada lisa y suela de goma liviana.\nSi estás entre dos números, pedí el más grande.", options: [size(["36", "37", "38", "39", "40", "41", "42", "43"])], stock: { "36": 0, "43": 2 }, images: [{ url: F + "zapatilla-blanca.jpg?v=2" }] },
+  { cat: 4, name: "Campera de jean", attributes: { calce: "Oversize", genero: "Unisex", tela: "Denim 100% algodón", cuidados: CARE }, price: 9800000, featured: true, desc: "Jean lavado claro, rígido, con bolsillos al pecho. Calce holgado.", options: [size(["S", "M", "L", "XL"])], stock: { S: 1 }, images: [{ url: F + "campera-jean-puesta.jpg?v=2" }] },
+  { cat: 3, name: "Jean recto azul", attributes: { calce: "Regular", genero: "Hombre", tela: "Denim 100% algodón", cuidados: CARE }, price: 7400000, featured: true, desc: "Denim pesado, tiro medio y pierna recta.", options: [size(["38", "40", "42", "44", "46"])], stock: { "46": 0 }, images: [{ url: F + "jean-detalle.jpg?v=2" }] },
+  { cat: 3, name: "Pantalón chino", attributes: { calce: "Slim", genero: "Hombre", tela: "Gabardina con elastano", cuidados: CARE }, price: 6200000, compare: 6900000, desc: "Gabardina elastizada con puño. Va con zapatilla o con zapato.", options: [size(["38", "40", "42", "44"])], images: [{ url: F + "chino-puesto.jpg?v=2" }] },
+  { cat: 2, name: "Sweater a rayas", attributes: { calce: "Regular", genero: "Mujer", tela: "Punto de algodón", cuidados: "Lavar a mano y secar en plano." }, price: 6900000, compare: 8200000, desc: "Punto grueso, cuello redondo.\nLavar a mano y secar en plano.", options: [size(["S", "M", "L"])], stock: { L: 0 }, images: [{ url: F + "sweater-rayas.jpg?v=2" }] },
   { cat: 2, name: "Buzo cuello redondo", attributes: { calce: "Oversize", genero: "Unisex", tela: "Frisa de algodón", gramaje: "320 g/m²", cuidados: CARE }, price: 7900000, desc: "Frisa pesada con puños y cintura en rib. Calce holgado.", options: [color("Crudo", "Gris"), size(["S", "M", "L", "XL"])], images: pics("lisa-buzo", "Crudo", "Gris") },
   { cat: 2, name: "Buzo con capucha", attributes: { calce: "Oversize", genero: "Unisex", tela: "Frisa de algodón", gramaje: "360 g/m²", cuidados: CARE }, price: 8900000, featured: true, desc: "Frisa pesada, capucha doble y bolsillo canguro. Calce oversize.", options: [color("Negro", "Gris"), size()], stock: { "Negro / XXL": 0, "Negro / M": 3 }, images: pics("lisa-hoodie", "Negro", "Gris") },
   { cat: 1, name: "Musculosa básica", attributes: { calce: "Regular", genero: "Unisex", tela: "Algodón peinado", gramaje: "180 g/m²", cuidados: CARE }, chart: 1, price: 2200000, desc: "Algodón peinado. Sisa amplia.", options: [color("Blanco", "Negro"), size(["S", "M", "L", "XL"])], images: pics("lisa-musculosa", "Blanco", "Negro") },
@@ -69,7 +69,7 @@ export const indumentaria: Vertical = {
       { name: "Llevá 3 básicas", type: "N_FOR_PRICE", buyQty: 3, packPrice: 6200000, cats: [1] },
     ],
     collections: [
-      { name: "Nueva temporada", description: "Lo último que entró: algodón pesado, calces amplios y colores que combinan entre sí.", image: F + "lisa-hoodie-negro.jpg", samples: [17, 16, 15, 14, 13, 10, 9], inMenu: true },
+      { name: "Nueva temporada", description: "Lo último que entró: algodón pesado, calces amplios y colores que combinan entre sí.", image: F + "lisa-hoodie-negro.jpg?v=2", samples: [17, 16, 15, 14, 13, 10, 9], inMenu: true },
     ],
   },
   specsTitle: "La prenda",
