@@ -55,10 +55,11 @@ export function Ruta({ children, className }: { children: ReactNode; className?:
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: c, start: "top 90%", end: "bottom 10%", scrub: 0.8, invalidateOnRefresh: true, onRefresh: medir,
-          onUpdate: () => {
-            const trompa = auto.offsetLeft + Number(gsap.getProperty(auto, "x")) + auto.offsetWidth * 0.92;
-            paradas.forEach((p, i) => p.toggleAttribute("data-pasada", trompa >= centros[i]));
-          },
+        },
+        // En el tween y no en el scroll: con scrub la camioneta llega un poco después que la rueda del mouse.
+        onUpdate: () => {
+          const trompa = auto.offsetLeft + Number(gsap.getProperty(auto, "x")) + auto.offsetWidth * 0.92;
+          paradas.forEach((p, i) => p.toggleAttribute("data-pasada", trompa >= centros[i]));
         },
       });
       tl.fromTo(auto, { x: desde }, { x: hasta, ease: "none", duration: 1 }, 0)
