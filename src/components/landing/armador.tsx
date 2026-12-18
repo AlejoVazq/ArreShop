@@ -52,7 +52,7 @@ export function Armador({ price }: { price: string }) {
           </div>
 
           <div className="max-lg:contents lg:px-10 lg:pb-4 lg:pt-3">
-            <h1 className="entra max-w-[13ch] px-5 pt-6 font-display sm:px-10 lg:p-0 text-[clamp(2.1rem,3.3vw,3.1rem)] leading-[0.98] [animation-delay:350ms]">La vidriera que no cierra nunca</h1>
+            <h1 className="entra max-w-[13ch] px-5 pt-6 font-display sm:px-10 lg:p-0 text-[clamp(2.1rem,2.8vw,2.6rem)] leading-[0.98] lg:max-w-none [animation-delay:350ms]">La vidriera que no cierra nunca</h1>
             <p className="entra mt-4 max-w-[44ch] px-5 text-[18px] max-lg:hidden sm:px-10 lg:px-0 leading-relaxed text-niebla [animation-delay:420ms]">Tu tienda online con tus fotos y tus colores. Cobrás directo en tu cuenta, sin comisión por venta.</p>
 
             <form action="/registro" className="calco mx-5 mb-8 mt-6 flex max-w-[540px] flex-col gap-3.5 rounded-[16px] bg-white p-5 text-texto shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)] max-lg:order-2 max-lg:mt-6 sm:mx-10 sm:p-6 lg:mx-0 lg:mb-0 lg:p-5 [animation-delay:520ms]">
