@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -9,7 +10,7 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold whitespace-nowrap select-none transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
   primary: "bg-accion text-white hover:bg-accion-fuerte",
-  secondary: "bg-relleno text-texto hover:bg-[#dcdcdc]",
+  secondary: "bg-relleno text-texto hover:bg-[#d8dbe1]",
   ghost: "text-texto hover:bg-relleno",
   danger: "bg-bad-soft text-bad hover:bg-[#fad3ce]",
   /** Nombre heredado: botón negro. */
@@ -85,7 +86,7 @@ export function Toggle({ name, defaultChecked, checked, onChange, label, hint }:
 
 export function Card({ className, children, ...p }: ComponentProps<"section">) {
   return (
-    <section className={cn("rounded-[var(--radius-card)] bg-superficie", className)} {...p}>
+    <section className={cn("rounded-[var(--radius-card)] bg-superficie shadow-[0_1px_2px_rgb(17_19_24/0.05)]", className)} {...p}>
       {children}
     </section>
   );
@@ -121,8 +122,8 @@ export function PageHeader({ title, description, actions, back }: { title: strin
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         {back ? (
-          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm font-medium text-texto-2 hover:text-texto">
-            ← {back.label}
+          <Link href={back.href} className="mb-2 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-texto-2 hover:text-texto">
+            <ArrowLeft className="h-4 w-4" /> {back.label}
           </Link>
         ) : null}
         <h1 className="font-display text-[32px] leading-[1.05]">{title}</h1>

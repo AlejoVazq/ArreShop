@@ -30,9 +30,11 @@ export function Rotulo({ texto, contorno, className, style, alVer = false, as: T
   const ref = useRef<HTMLElement>(null);
   const [pasada, setPasada] = useState(0);
   const [visto, setVisto] = useState(!alVer);
+  const [listo, setListo] = useState(false); // sin JavaScript el texto se ve: recién montado se esconde para la pasada
   const primera = useRef(true);
 
   useEffect(() => {
+    setListo(true);
     if (!alVer || !ref.current) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: 0.5 });
     io.observe(ref.current);
@@ -51,7 +53,7 @@ export function Rotulo({ texto, contorno, className, style, alVer = false, as: T
       key={pasada}
       data-texto={texto}
       style={{ ...style, ["--contorno" as string]: contorno }}
-      className={cn("rotulo block", alVer && "plotea-espera", visto && "plotea", className)}
+      className={cn("rotulo block", alVer && listo && "plotea-espera", visto && "plotea", className)}
     >
       {texto}
     </Tag>

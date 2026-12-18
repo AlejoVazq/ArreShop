@@ -3,10 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Deriva } from "./movimiento";
 
 const SHOPS = [
-  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#ff4b1f", ink: "#111318", contorno: "#111318" },
-  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#0047bb", ink: "#ffffff", contorno: "#ffc600" },
+  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#ff4b1f", ink: "#ffffff", contorno: "#111318" },
+  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#0047bb", ink: "#ffc600", contorno: "#111318" },
   { name: "Vivero de muestra", kind: "Plantas", href: "/vivero-de-muestra", photo: "/fotos/lavanda-maceta-barro.jpg", bg: "#00843d", ink: "#ffffff", contorno: "#111318" },
-  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#5b2bd9", ink: "#ffffff", contorno: "#ffc600" },
+  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#5b2bd9", ink: "#ffffff", contorno: "#111318" },
 ];
 
 /** Una cuadra de locales: las tiendas de muestra, cada una con su frente rotulado, para entrar y probar. */
