@@ -47,14 +47,18 @@ function aplicarPaleta(m: MLMap, p: Paleta) {
 }
 
 const RECORRIDO_VUELO_MS = 2600;
+const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // ease-in-out cúbica
 const RECORRIDO_PAUSA_MS = 3500;
 const LINEAS_PRINCIPALES = ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]] as FilterSpecification;
 
-/** Factor de alto por pieza: sube con expo-out escalonado por local, y el resaltado la estira un 15%. */
-function factor(t: number, resaltado: string | null): ExpressionSpecification {
+/**
+ * Factor de alto por pieza: sube con expo-out escalonado por local. El resaltado NO cambia el tamaño:
+ * estirar la maqueta sacaba la pieza de abajo del cursor (se apagaba y volvía a prender, en bucle)
+ * y al llegar el recorrido pegaba un salto. Ahora resalta el rótulo.
+ */
+function factor(t: number): ExpressionSpecification {
   const p: ExpressionSpecification = ["min", 1, ["max", 0, ["/", ["-", t, ["*", ["get", "orden"], ESCALON_S]], SUBIDA_S]]];
-  const sube: ExpressionSpecification = ["-", 1, ["^", 2, ["*", -10, p]]];
-  return ["*", sube, ["case", ["==", ["get", "id"], resaltado ?? ""], 1.15, 1]];
+  return ["-", 1, ["^", 2, ["*", -10, p]]];
 }
 
 export function Mapa3D({
@@ -316,14 +320,15 @@ export function Mapa3D({
       });
 
       const altos = (t: number) => {
-        const k = factor(t, resaltado.current);
+        const k = factor(t);
         m.setPaintProperty("modelos-3d", "fill-extrusion-height", ["*", ["get", "top"], k]);
         m.setPaintProperty("modelos-3d", "fill-extrusion-base", ["*", ["get", "base"], k]);
       };
       const fin = (locales.length - 1) * ESCALON_S + SUBIDA_S + 0.1;
       repintar.current = () => {
-        if (!subida.current) altos(fin + 1);
+        for (const [lid, el] of marcadores.current) el.dataset.resaltado = String(lid === resaltado.current);
       };
+      repintar.current(); // ?local=<id> llega resaltado
       if (quieto) {
         subida.current = false;
         altos(fin + 1);
@@ -393,7 +398,8 @@ export function Mapa3D({
         const p = paradaDelRecorrido(paso, locales.length, VISTA_3D.bearing);
         if (!p || (locales.length === 1 && paso > 0)) return;
         const l = locales[p.indice];
-        m.flyTo({ center: [l.lng, l.lat], zoom: 16.3, pitch: 60, bearing: p.bearing, duration: RECORRIDO_VUELO_MS, essential: true });
+        // easeTo y no flyTo: flyTo se aleja a mitad de camino y vuelve, y la maqueta se achica y se agranda.
+        m.easeTo({ center: [l.lng, l.lat], zoom: 16.3, pitch: 60, bearing: p.bearing, duration: RECORRIDO_VUELO_MS, easing: suave, essential: true });
         m.once("moveend", () => {
           if (!recorrido) return;
           resaltar(l.id);

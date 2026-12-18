@@ -5,7 +5,6 @@ import { SaleALaCalle } from "@/components/landing/camioneta";
 import { Cierre } from "@/components/landing/cierre";
 import { LocalProvider } from "@/components/landing/rotulo";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { Vidrieras } from "@/components/landing/vidrieras";
 import { MapaCliente } from "@/components/mapa/mapa-cliente";
 import { localesDelMapa, teselasOSM } from "@/lib/mapa";
 import { preconnect } from "react-dom";
@@ -24,6 +23,11 @@ const wrap = "mx-auto max-w-[1440px] px-5 sm:px-10";
 const RUBROS = ["Ropa", "Almacén", "Vivero", "Ferretería", "Panadería", "Barbería", "Librería", "Growshop", "Kiosco", "Calzado", "Mascotas", "Regalería"];
 /** Filete de cada plan: el del medio en lima, los otros en asfalto. */
 const FILETES = ["var(--color-asfalto)", "var(--color-lima)", "var(--color-asfalto)"];
+/**
+ * La cuadra de tiendas (<Vidrieras />, en components/landing/vidrieras.tsx) está guardada: hoy son todas de muestra
+ * y la única tienda de verdad es Roll Up!. Vuelve a la portada cuando haya varias tiendas reales funcionando.
+ * Mientras tanto las demos se muestran solo a quien arma su tienda (paso "Qué vendés" del alta).
+ */
 
 export default async function Landing() {
   preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
@@ -39,15 +43,6 @@ export default async function Landing() {
       <LocalProvider>
         <main>
           <Armador price={formatARS(cheapest)} />
-
-          {/* LA CUADRA: tiendas de muestra */}
-          <section id="producto" className="scroll-mt-16 py-20 sm:py-28">
-            <div className={cn(wrap, "flex flex-wrap items-end justify-between gap-x-10 gap-y-4")}>
-              <h2 className={cn(h2, "max-w-[15ch]")}>Entrá a estas como si fueras a comprar</h2>
-              <p className="max-w-[40ch] text-[18px] leading-relaxed text-texto-2">Son tiendas de muestra de la misma cuadra: cargá el carrito, elegí un talle, probá el pago.</p>
-            </div>
-            <div className="mt-12"><Vidrieras /></div>
-          </section>
 
           {/* RUBROS: carrusel infinito, como el costado de un colectivo que pasa */}
           <Marquesina label="Rubros que pueden vender con ArreShop" segundos={60} alReves className="bg-asfalto py-6 text-lima sm:py-8">
@@ -66,7 +61,6 @@ export default async function Landing() {
                 <h2 className={h2}>Tu local, en el mapa de Arrecifes</h2>
                 <p className="mt-5 max-w-[44ch] text-[18px] leading-relaxed text-niebla">Cada comercio aparece en 3D en su esquina, con su color. Los vecinos lo encuentran por nombre o rubro y entran a comprar.</p>
                 <Link href="/mapa" className="mt-8 inline-flex h-13 items-center self-start rounded-[10px] bg-lima px-6 font-display text-[18px] text-texto transition-transform duration-(--t-rapido) active:scale-[0.97]">Recorrer el mapa</Link>
-                <p className="mt-4 text-[14px] text-niebla">Vista previa: incluye tiendas de muestra.</p>
               </div>
               <div className="p-2 pt-0 sm:p-3 sm:pt-0 lg:pl-0 lg:pt-3"><div className="relative h-[420px] overflow-hidden rounded-[14px] lg:h-full lg:min-h-[560px]"><MapaCliente locales={locales} modo="vitrina" teselas={teselas} /></div></div>
             </div>

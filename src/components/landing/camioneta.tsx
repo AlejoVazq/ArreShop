@@ -85,7 +85,7 @@ function Camioneta({ host }: { host: string }) {
  */
 export function SaleALaCalle({ host, h2, wrap }: { host: string; h2: string; wrap: string }) {
   return (
-    <section className="overflow-hidden bg-lima pt-20 sm:pt-28">
+    <section id="producto" className="scroll-mt-16 overflow-hidden bg-lima pt-20 sm:pt-28">
       <div className={cn(wrap, "grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end")}>
         <h2 className={cn(h2, "max-w-[13ch]")}>Tu tienda sale a la calle</h2>
         <p className="max-w-[46ch] text-[18px] leading-relaxed">Tu link va a donde ya están tus clientes. La camioneta lleva el nombre y el color que elegiste arriba.</p>

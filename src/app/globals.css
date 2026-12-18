@@ -444,16 +444,16 @@
 }
 .mapa-marcador[data-kind="demo"] { background: var(--color-texto-2); }
 .mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-texto-2); }
-.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-lima); color: var(--color-texto); }
-.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-lima); }
+.mapa-marcador:hover, .mapa-marcador:focus-visible, .mapa-marcador[data-resaltado="true"] { background: var(--color-lima); color: var(--color-texto); }
+.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before, .mapa-marcador[data-resaltado="true"]::before { border-right-color: var(--color-lima); }
 .mapa-marcador[hidden] { display: none; }
 /* De noche el plano es oscuro: los rótulos se dan vuelta para que se lean. */
 [data-fase="noche"] .mapa-marcador { background: var(--color-superficie); color: var(--color-texto); }
 [data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-superficie); }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"] { background: #C9D1D6; }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"]::before { border-right-color: #C9D1D6; }
-[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-lima); color: var(--color-texto); }
-[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-lima); }
+[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible, [data-fase="noche"] .mapa-marcador[data-resaltado="true"] { background: var(--color-lima); color: var(--color-texto); }
+[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before, [data-fase="noche"] .mapa-marcador[data-resaltado="true"]::before { border-right-color: var(--color-lima); }
 /* Vitrina: el local que muestra el recorrido. */
 .mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-lima); color: var(--color-texto); }
 .mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-lima); }

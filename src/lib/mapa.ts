@@ -21,12 +21,12 @@ export type LocalMapa = {
   color: string;
 };
 
-/** Ubicaciones de tiendas reales y de muestra (slug → punto). Las demos se ubican en Arrecifes solo para la vista previa. */
+/**
+ * Ubicaciones de las tiendas afiliadas (slug → punto). Solo tiendas de verdad: las de muestra
+ * (la-esquina, vivero-de-muestra, growshop-de-muestra) salieron del mapa el 2026-12-18.
+ */
 const UBICACIONES: Record<string, { lng: number; lat: number; address?: string }> = {
   rollup: { lng: -60.0957, lat: -34.0727 }, // Blas Parera 1071 y Av. Edison Hortal
-  "la-esquina": { lng: -60.1096, lat: -34.0662, address: "Cerca de Plaza Mitre (ubicación de muestra)" },
-  "vivero-de-muestra": { lng: -60.1122, lat: -34.0688, address: "Ubicación de muestra" },
-  "growshop-de-muestra": { lng: -60.1047, lat: -34.0641, address: "Ubicación de muestra" },
 };
 
 /** Locales afiliados con sitio propio fuera de ArreShop: el prisma lleva a su web. */
@@ -59,13 +59,13 @@ export async function localesDelMapa(): Promise<LocalMapa[]> {
   const stores = await db.store
     .findMany({
       where: { status: "ACTIVE", slug: { in: Object.keys(UBICACIONES) } },
-      select: { slug: true, name: true, category: true, address: true, city: true, primaryColor: true },
+      select: { slug: true, isDemo: true, name: true, category: true, address: true, city: true, primaryColor: true },
     })
     .catch(() => []);
 
   const reales: LocalMapa[] = stores.map((s) => {
     const u = UBICACIONES[s.slug];
-    const demo = s.slug !== "rollup";
+    const demo = s.isDemo;
     return {
       id: s.slug,
       name: s.name,

@@ -4,14 +4,13 @@ import { BRAND } from "@/lib/brand";
 
 const COLS: { t: string; l: [string, string][] }[] = [
   { t: "Producto", l: [["Cómo funciona", "/#producto"], ["Precios", "/#precios"], ["Mapa de locales", "/mapa"]] },
-  { t: "Tiendas demo", l: [["SIESTA, ropa", "/ropa-de-muestra"], ["La Esquina", "/la-esquina"], ["Vivero de muestra", "/vivero-de-muestra"], ["Raíz Grow", "/growshop-de-muestra"]] },
   { t: "Tu cuenta", l: [["Crear mi tienda", "/registro"], ["Ingresar", "/login"], ["Preguntas", "/#preguntas"]] },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="bg-asfalto text-white">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo tone="light" />
           <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-niebla">Tiendas online para los comercios de Arrecifes. Abono fijo, 0% de comisión por venta.</p>

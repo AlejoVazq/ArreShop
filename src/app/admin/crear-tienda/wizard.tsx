@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ImagePlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ImagePlus } from "lucide-react";
 import { ActionForm, SubmitButton, type ActionResult } from "@/components/ui/action-form";
 import { Button, Field, Input, Toggle } from "@/components/ui";
 import { COLORES_MARCA, contrastText } from "@/lib/color";
@@ -9,6 +9,17 @@ import { cn } from "@/lib/utils";
 import { SlugPreview } from "./slug-preview";
 
 const STEPS = ["Tu tienda", "Qué vendés", "Cómo se ve"] as const;
+
+/**
+ * Tiendas de muestra por rubro. Salieron de la portada y del mapa (2026-12-18): solo las ve quien arma su tienda.
+ * Se abren en otra pestaña para no perder lo cargado en el alta.
+ */
+const DEMOS: { rubro: string; name: string; href: string }[] = [
+  { rubro: "indumentaria", name: "SIESTA, ropa", href: "/ropa-de-muestra" },
+  { rubro: "almacen", name: "La Esquina, almacén", href: "/la-esquina" },
+  { rubro: "vivero-growshop", name: "Vivero de muestra", href: "/vivero-de-muestra" },
+  { rubro: "growshop", name: "Raíz Grow, growshop", href: "/growshop-de-muestra" },
+];
 
 /** Onboarding en 3 pasos: nombre → rubro → color y logo, con vista previa. Un solo formulario: los pasos solo se ocultan. */
 export function CreateStoreWizard({ action, verticals, prefix, initial }: {
@@ -93,6 +104,24 @@ export function CreateStoreWizard({ action, verticals, prefix, initial }: {
             ))}
           </div>
         </fieldset>
+        {(() => {
+          const delRubro = DEMOS.filter((d) => d.rubro === category);
+          const lista = delRubro.length ? delRubro : DEMOS;
+          return (
+            <div className="text-[14.5px] text-texto-2">
+              <p>{delRubro.length ? "Mirá cómo queda una tienda de tu rubro:" : "¿Querés ver cómo queda? Entrá a una tienda de muestra:"}</p>
+              <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                {lista.map((d) => (
+                  <li key={d.href}>
+                    <a href={d.href} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center gap-1 font-semibold text-accion underline underline-offset-4">
+                      {d.name} <ArrowUpRight className="h-4 w-4" aria-hidden /><span className="sr-only"> (se abre en otra pestaña)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
         <div className="rounded-lg border border-borde bg-superficie px-4 py-3">
           <Toggle name="samples" checked={samples} onChange={setSamples} label="Cargar productos de ejemplo de tu rubro" hint="Así ves cómo queda tu tienda desde el primer minuto. Los borrás cuando quieras." />
         </div>
