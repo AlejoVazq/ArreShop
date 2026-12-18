@@ -13,7 +13,6 @@ import { validateCoupon } from "./domain/coupons";
 import { quoteShipping } from "./domain/shipping";
 import { PROVINCES, postalCode } from "./domain/provinces";
 import { conNovedades } from "./novedades";
-import { transferRef } from "./domain/payments";
 import { formatARS } from "./domain/money";
 import { cvuAvailableFor, getCvuProvider } from "./payments/cvu";
 import { createMpPreference } from "./payments/mercadopago";
@@ -195,7 +194,7 @@ export async function placeOrder(storeSlug: string, input: CheckoutInput) {
         shippingCity: ship.needsAddress ? input.city : null, shippingProvince: province, shippingPostalCode: postal, shippingNotes: input.shippingNotes || null,
         subtotal: totals.subtotal, discount: totals.discount, shippingCost: totals.shipping, total,
         pointsRedeemed: points, pointsDiscount: points ? redeemValueCents(points, loyalty) : 0, referralCode,
-        couponCode: coupon?.code, promoDiscount: promoUsed, promoName: promoUsed ? promo.applied.map((a) => a.name).join(" + ") : null, paymentMethod: method, paymentRef: method === "TRANSFER" ? transferRef() : null,
+        couponCode: coupon?.code, promoDiscount: promoUsed, promoName: promoUsed ? promo.applied.map((a) => a.name).join(" + ") : null, paymentMethod: method,
         customerNote: input.note || null,
         items: {
           create: lines.map((l) => ({

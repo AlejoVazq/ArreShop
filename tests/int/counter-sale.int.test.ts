@@ -44,12 +44,12 @@ describe("venta de mostrador", () => {
     await expect(placeCounterSale(a.id, sale(p.variants[0].id))).rejects.toBeInstanceOf(SaleError);
     await expect(placeCounterSale(a.id, sale(q.variants[0].id, { discount: 999999 }))).rejects.toBeInstanceOf(SaleError);
   });
-  it("por WhatsApp sin cobrar queda esperando el pago, con código de transferencia y dirección", async () => {
+  it("por WhatsApp sin cobrar queda esperando el pago, con dirección", async () => {
     const s = await makeStore(), p = await makeProduct(s.id);
     const r = await placeCounterSale(s.id, sale(p.variants[0].id, { channel: "WHATSAPP", paymentMethod: "TRANSFER", paid: false, delivered: false, address: "Mitre 1", shippingCost: 5000, email: "ana@test.local", name: "Ana" }));
     const o = await db.order.findUniqueOrThrow({ where: { id: r.orderId }, include: { customer: true } });
     expect(o).toMatchObject({ status: "PENDING", paymentStatus: "PENDING", shippingType: "ZONE", total: 185000 });
-    expect(o.paymentRef).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    expect(o.paymentRef).toBeNull();
     expect(o.customer?.name).toBe("Ana");
   });
 });

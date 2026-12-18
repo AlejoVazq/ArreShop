@@ -3,8 +3,6 @@ import { MessageCircle } from "lucide-react";
 import { SavingsCalculator } from "@/components/landing/savings-calculator";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Armador } from "@/components/landing/armador";
-import { Demostraciones } from "@/components/landing/demostraciones";
-import { PedidoEnVivo } from "@/components/landing/pedido-en-vivo";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { Vidrieras } from "@/components/landing/vidrieras";
 import { MapaCliente } from "@/components/mapa/mapa-cliente";
@@ -36,59 +34,12 @@ export default async function Landing() {
       <main>
         <Armador price={formatARS(cheapest)} />
 
-        <section className="pt-20 sm:pt-28">
+        <section id="producto" className="scroll-mt-16 py-20 sm:py-28">
           <div className={wrap}>
             <h2 className={cn(h2, "sube max-w-[15ch]")}>Entrá a estas como si fueras a comprar</h2>
             <p className="mt-5 max-w-[54ch] text-[18px] leading-relaxed text-texto-2">Son tiendas de muestra: cargá el carrito, elegí un talle, probá el pago.</p>
           </div>
           <div className={cn(ancho, "mt-12")}><Vidrieras /></div>
-        </section>
-
-        {/* UNA COMPRA, DE PUNTA A PUNTA */}
-        <section id="producto" className="scroll-mt-16 pt-20 sm:pt-28">
-          <div className={wrap}>
-            <h2 className={cn(h2, "sube max-w-[17ch]")}>Alguien compra y vos te enterás al toque</h2>
-            <p className="mt-5 max-w-[54ch] text-[18px] leading-relaxed text-texto-2">Así se vende una remera un martes a la noche, con el local cerrado.</p>
-          </div>
-          <ol className={cn(ancho, "mt-12 grid lg:grid-cols-[1fr_1fr_1.15fr]")}>
-            <li className="grid bg-[#f0f0f0] sm:grid-cols-2 lg:grid-cols-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/fotos/ropa/remera-tres-de-la-tarde-crudo.jpg" alt="Remera Tres de la tarde, color crudo" loading="lazy" className="aspect-[5/4] h-full w-full object-cover" />
-              <div className="p-6 sm:p-8">
-                <p className="text-[20px] font-bold">Remera Tres de la tarde</p>
-                <p className="tabular mt-1 text-[20px]">$ 48.000</p>
-                <p className="mt-4 flex gap-2 text-[16px] font-bold" aria-label="Talle elegido: M">
-                  {["S", "M", "L", "XL"].map((t) => <span key={t} aria-hidden className={cn("grid h-11 w-11 place-items-center", t === "M" ? "bg-texto text-white" : "bg-white")}>{t}</span>)}
-                </p>
-                <h3 className="mt-8 text-[24px] font-extrabold leading-tight">Elige desde el celular</h3>
-                <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed text-texto-2">Ve el talle, el color y lo que queda. Compra sin crear una cuenta.</p>
-              </div>
-            </li>
-            <li className="flex flex-col justify-between gap-12 bg-[#ff4b1f] p-6 sm:p-8">
-              <div>
-                <p className="text-[17px]">Transferí $ 48.000 a tu.local.mp y poné este código en el concepto:</p>
-                <p className="tabular mt-3 font-display text-[clamp(2.4rem,4vw,3.6rem)] leading-none">K7QM-4XPA</p>
-              </div>
-              <div>
-                <h3 className="text-[24px] font-extrabold leading-tight">Te paga directo a vos</h3>
-                <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed">La plata va a tu banco o billetera y no pasa por nosotros. Con el código sabés quién te pagó. También podés cobrar con Mercado Pago o en efectivo.</p>
-              </div>
-            </li>
-            <li className="flex flex-col justify-between gap-10 bg-texto p-6 text-white sm:p-8">
-              <PedidoEnVivo />
-              <div>
-                <h3 className="text-[24px] font-extrabold leading-tight">A la mañana lo tenés listo para armar</h3>
-                <p className="mt-2 max-w-[42ch] text-[17px] leading-relaxed text-white/80">Así funciona el panel: tocá los botones. Cada vez que cambiás el estado, le avisamos a tu cliente.</p>
-              </div>
-            </li>
-          </ol>
-        </section>
-
-        <section className={cn(wrap, "py-20 sm:py-28")}>
-          <h2 className={cn(h2, "sube max-w-[14ch]")}>Probá lo que hace sola</h2>
-          <div className="mt-12"><Demostraciones /></div>
-          <p className="mt-12 max-w-[70ch] text-[18px] leading-relaxed">También cobra el envío según la zona, acepta retiro en el local, toma cupones y le escribe al que dejó la compra por la mitad.</p>
-          <p className="mt-5 max-w-[70ch] text-[18px] leading-relaxed"><b>Próximamente, caja para el mostrador:</b> un programa para la compu del local, con lector de código de barras y ticket, que descuenta del mismo stock.</p>
         </section>
 
         {/* MAPA */}
@@ -121,8 +72,8 @@ export default async function Landing() {
 
         <section id="cuenta" className="scroll-mt-16 bg-[#f0f0f0] py-20 sm:py-28">
           <div className={wrap}>
-            <h2 className={cn(h2, "sube")}>Hacé la cuenta</h2>
-            <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Otras plataformas se quedan con un porcentaje de cada venta. Poné tus números y compará.</p>
+            <h2 className={cn(h2, "sube max-w-[16ch]")}>Vendés $&nbsp;48.000, cobrás $&nbsp;48.000</h2>
+            <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Tu abono es el mismo en un mes flojo y en diciembre. Poné lo que vendés y mirá cuánto te queda en el bolsillo.</p>
             <div className="mt-10"><SavingsCalculator ourMonthly={cheapest} /></div>
           </div>
         </section>
@@ -134,7 +85,7 @@ export default async function Landing() {
           {[
             ["¿De verdad no cobran comisión por venta?", "No. Pagás solo el abono mensual de tu plan. Lo que vendés por transferencia o en efectivo llega entero a tu cuenta. Si activás Mercado Pago, ellos cobran su propia comisión, pero nosotros no sumamos nada."],
             ["¿A qué cuenta me transfieren los clientes?", "A la que vos elijas: tu banco, Mercado Pago, Ualá, Brubank o cualquier billetera. Cargás tu alias o CBU y listo."],
-            ["¿Cómo sé qué transferencia corresponde a cada pedido?", "Cada pedido tiene un código, por ejemplo K7QM-4XPA, que el cliente pone en el concepto de la transferencia. Lo ves en el pedido y en tu cuenta, y listo. Con la opción de CVU por pedido, el pago se confirma automáticamente."],
+            ["¿Cómo sé qué transferencia corresponde a cada pedido?", "En cada pedido ves el monto y el nombre de quien compró, y el cliente te manda el comprobante por WhatsApp con un toque. Si no querés revisar nada, con el CVU por pedido el pago se confirma solo."],
             ["¿Necesito saber de computación?", "No. Si sabés usar WhatsApp, sabés usar tu tienda. Y si querés, te ayudamos a cargar los primeros productos."],
             ["¿Puedo tener mi propio dominio?", "Sí, con el plan Pro podés usar tu propia dirección, por ejemplo www.tulocal.com.ar. La configuramos nosotros: vos registrás el nombre y nos avisás."],
             ["¿Qué pasa si quiero dejar de usarla?", "Das de baja cuando quieras, sin permanencia ni multas."],

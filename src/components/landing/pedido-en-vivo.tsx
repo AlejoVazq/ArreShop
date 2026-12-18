@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const PASOS = [
-  { titulo: "Entró un pedido", estado: "Espera el pago", tono: "bg-warn-soft text-warn", boton: "Confirmar el pago", aviso: "Marta transfirió con el código K7QM-4XPA. Lo buscás en tu cuenta y confirmás." },
+  { titulo: "Entró un pedido", estado: "Espera el pago", tono: "bg-warn-soft text-warn", boton: "Confirmar el pago", aviso: "Marta te transfirió $ 48.000. Lo ves en tu cuenta y confirmás." },
   { titulo: "Hay 1 pedido para preparar", estado: "Pagado", tono: "bg-ok-soft text-ok", boton: "Ya lo preparé", aviso: "El stock se descontó solo: de este talle quedan 2." },
   { titulo: "Estás al día", estado: "Listo para retirar", tono: "bg-texto text-white", boton: "Ver de nuevo", aviso: "Le avisamos a Marta por mail que ya puede pasar." },
 ] as const;

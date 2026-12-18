@@ -5,7 +5,6 @@ import { db } from "./db";
 import { bundleStock } from "./domain/bundles";
 import { variantImage } from "./domain/colors";
 import { formatARS } from "./domain/money";
-import { transferRef } from "./domain/payments";
 import { earnForOrder } from "./loyalty";
 import { applyStockChange } from "./stock";
 
@@ -72,7 +71,7 @@ export async function placeCounterSale(storeId: string, raw: SaleInput): Promise
           shippingType: ships ? "ZONE" : "PICKUP", shippingLabel: ships ? "Envío acordado" : "Entrega en el local",
           shippingAddress: ships ? s.address : null, shippingCity: ships ? s.city || null : null,
           subtotal, discount: s.discount, shippingCost, total,
-          paymentMethod: s.paymentMethod, paymentRef: s.paymentMethod === "TRANSFER" && !s.paid ? transferRef() : null,
+          paymentMethod: s.paymentMethod,
           ...(s.paid ? { paymentStatus: "APPROVED" as const, paidAt: now, amountReceived: total } : {}),
           ...(status === "DELIVERED" ? { deliveredAt: now } : {}),
           notes: s.note || null,

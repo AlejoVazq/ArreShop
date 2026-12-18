@@ -75,9 +75,9 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                 <p className="font-semibold text-warn">
                   Esperando el pago de {formatARS(o.total)} por {PAYMENT_METHOD[o.paymentMethod].toLowerCase()}.
                 </p>
-                {o.paymentMethod === "TRANSFER" && o.paymentRef ? (
+                {o.paymentMethod === "TRANSFER" ? (
                   <p className="mt-1 text-[14px] text-texto">
-                    Buscá en tu cuenta una transferencia de <b className="tabular">{formatARS(o.total)}</b> con el código <b className="tabular">{o.paymentRef}</b> en el concepto.
+                    Buscá en tu cuenta una transferencia de <b className="tabular">{formatARS(o.total)}</b>{o.contactName ? <> a nombre de <b>{o.contactName}</b></> : null}, o pedile el comprobante.
                   </p>
                 ) : null}
                 {o.amountReceived > 0 ? <p className="mt-1 text-[14px]">Recibido hasta ahora: <b className="tabular">{formatARS(o.amountReceived)}</b></p> : null}
@@ -207,7 +207,6 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <CardHeader title="Pago" />
             <div className="space-y-1 px-5 py-4 text-[14.5px]">
               <p className="font-semibold">{PAYMENT_METHOD[o.paymentMethod]}</p>
-              {o.paymentRef ? <p className="text-texto-2">Código de transferencia: {o.paymentRef}</p> : null}
               {o.cvu ? <p className="text-texto-2">CVU asignado: <span className="tabular">{o.cvu}</span></p> : null}
               {o.paidAt ? <p className="text-texto-2">Pagado el {formatDateTime(o.paidAt)}</p> : null}
             </div>
