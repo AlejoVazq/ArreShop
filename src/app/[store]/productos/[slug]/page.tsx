@@ -74,11 +74,11 @@ export default async function ProductPage({ params }: P) {
   const content = (
     <ChoiceProvider key={p.id} options={r.options} variants={r.variants}>
     <MedirVista slug={s.slug} id={p.id} name={p.name} price={p.price} />
-    <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12">
-      <div className="md:sticky md:top-32 md:self-start">
-        <Gallery images={r.buy.images} name={p.name} />
+    <div className={cn("grid gap-8 md:gap-12", extras.urban ? "md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]")}>
+      <div className={cn(!extras.urban && "md:sticky md:top-32 md:self-start")}>
+        <Gallery images={r.buy.images} name={p.name} urban={extras.urban} />
       </div>
-      <div className="min-w-0">
+      <div className={cn("min-w-0", extras.urban && "lg:sticky lg:top-24 lg:self-start")}>
         <h1 className="break-words text-[26px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[34px]">{p.name}</h1>
         <ReviewsSummary stats={stats} />
         <ProductBuy

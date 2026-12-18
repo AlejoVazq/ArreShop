@@ -46,21 +46,30 @@ Cada foto se descargó el 2026-12-11 desde la URL de la columna Página. Antes d
 
 ## Ropa (`public/fotos/ropa/`)
 
-Descargadas el 2026-12-16 desde Openverse, solo CC0. Se recortaron a 4:5 y las de fondo liso se llevaron al gris `#F1F1EF`.
+**Rehechas el 2026-12-18** para la demo SIESTA, con el nivel de las tiendas de ropa de referencia (DropKings, Fresh Store, Notfancy). Todas las prendas están recortadas y montadas sobre el mismo gris de estudio (`#ECEBE7`) con la misma sombra, en 1200 × 1500 (4:5). Las remeras, musculosas y buzos parten de fotos de prendas blancas o lisas: se tiñen (negro, crudo, gris) conservando pliegues y se les estampan los diseños de SIESTA (SVG propios). El proceso está descrito en `docs/design/ropa/diagnostico-visual.md`.
+
+Fuente: [Pexels](https://www.pexels.com/license/) (uso comercial gratis, sin atribución obligatoria; se acredita igual). Las de Openverse (CC0) son las que ya estaban.
 
 | Archivo | Licencia | Origen | Autor | Página |
 |---|---|---|---|---|
+| `remera-*`, `lisa-remera-*`, `musculosa-*`, `lisa-musculosa-*` | Pexels | Pexels | Mr. Mockup | https://www.pexels.com/photo/12025472/ |
+| `hoodie-hora-muerta-{negro,gris}.jpg`, `lisa-hoodie-*` | Pexels | Pexels | Artem Podrez | https://www.pexels.com/photo/6786666/ |
+| `hoodie-hora-muerta-*-puesto.jpg` | Pexels | Pexels | MART PRODUCTION | https://www.pexels.com/photo/8217308/ |
+| `buzo-domingo-*`, `lisa-buzo-*` | Pexels | Pexels | Ivan S | https://www.pexels.com/photo/8499296/ |
+| `jean-detalle.jpg` | Pexels | Pexels | Badis Benkhelil | https://www.pexels.com/photo/24513278/ |
+| `cinturon.jpg` | Pexels | Pexels | BELTLEY COM | https://www.pexels.com/photo/35322152/ |
+| `siesta-campana.jpg` (espejada) | Pexels | Pexels | Luis Zambrano | https://www.pexels.com/photo/17570086/ |
+| `siesta-campana-movil.jpg` | Pexels | Pexels | Joshua Roberts | https://www.pexels.com/photo/14666366/ |
+| `drop-01.jpg` | Pexels | Pexels | Clint Maliq | https://www.pexels.com/photo/30797745/ |
 | `gorro-lana.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/6042659/photo-image-public-domain-free |
 | `sweater-rayas.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5921020/photo-image-public-domain-fashion-free |
 | `zapatilla-blanca.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/11524416/white-sneaker-with-pink-led-lights |
 | `bolso-cuero.jpg` | CC0 | flickr | personalgraphic.official | https://www.flickr.com/photos/198895458@N04/53097411519 |
-| `cinturon.jpg` | CC0 | stocksnap | Piotr Lohunko | https://stocksnap.io/photo/brown-leather-DFDGN6Q757 |
 | `anteojos.jpg` | CC0 | stocksnap | Jakub Rostkowski | https://stocksnap.io/photo/sunglasses-summer-EVAARS1W4M |
 | `campera-jean-puesta.jpg` | CC0 | stocksnap | Benjamin Voros | https://stocksnap.io/photo/blue-denim-BWPRK5DEF0 |
 | `chino-puesto.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/3283318/free-photo-image-man-guy-standing-apparel |
-| `jean-detalle.jpg` | CC0 | rawpixel | — | https://www.rawpixel.com/image/5923353/photo-image-public-domain-fabric-fashion |
 
-Las remeras, musculosas y buzos (`remera-*`, `musculosa-*`, `hoodie-*`, `buzo-*`, `lisa-*`) son **dibujos propios y provisorios**, con estampas de la marca inventada SIESTA. Se reemplazan por fotos de prendas reales.
+Las de Openverse también se recortaron y se pasaron al mismo fondo. Al jean se le borró la marca de la etiqueta.
 
 ## Almacén y panadería (`public/fotos/almacen/`)
 

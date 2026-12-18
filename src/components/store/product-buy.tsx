@@ -82,11 +82,24 @@ export function ProductBuy({ storeSlug, product, extras, quick = false, onAdded 
       ) : null}
 
       <div ref={mainBtn} className={cn("mt-6 flex flex-col gap-2.5", quick && "sticky bottom-0 -mx-5 border-t border-t-line bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4")}>
-        <div className="flex gap-2.5">
-          <QtyStepper qty={Math.min(qty, Math.max(1, max))} max={max} onChange={setQty} />
-          <button type="button" disabled={soldOut} onClick={() => addToCart(false)} className={cn(brandBtn, "flex-1 px-4")}>{label}</button>
-        </div>
-        {quick ? null : <button type="button" disabled={soldOut} onClick={() => addToCart(true)} className={cn(outlineBtn, "w-full")}>Comprar ahora</button>}
+        {extras.urban && !quick ? (
+          // Urbana: un solo botón fuerte, con el precio adentro; "Comprar ahora" queda como acción secundaria liviana.
+          <>
+            <button type="button" disabled={soldOut} onClick={() => addToCart(false)} className={cn(brandBtn, "h-14 w-full justify-between px-5 text-[16px]")}>
+              <span>{label}</span>
+              {soldOut || missing ? null : <span className="tabular">{formatARS(price)}</span>}
+            </button>
+            <button type="button" disabled={soldOut} onClick={() => addToCart(true)} className="inline-flex h-11 items-center justify-center text-[15px] font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 disabled:pointer-events-none disabled:opacity-40">Comprar ahora</button>
+          </>
+        ) : (
+          <>
+            <div className="flex gap-2.5">
+              <QtyStepper qty={Math.min(qty, Math.max(1, max))} max={max} onChange={setQty} />
+              <button type="button" disabled={soldOut} onClick={() => addToCart(false)} className={cn(brandBtn, "flex-1 px-4")}>{label}</button>
+            </div>
+            {quick ? null : <button type="button" disabled={soldOut} onClick={() => addToCart(true)} className={cn(outlineBtn, "w-full")}>Comprar ahora</button>}
+          </>
+        )}
       </div>
 
       {quick ? null : (

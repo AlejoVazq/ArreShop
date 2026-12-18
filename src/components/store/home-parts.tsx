@@ -14,6 +14,7 @@ export function SectionHead({ title, href, link }: { title: string; href?: strin
   );
 }
 
-export function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">{children}</div>;
+/** `bleed`: en celular las fotos llegan al borde con 2 px entre sí (estilo Urbana). */
+export function Grid({ children, bleed = false }: { children: React.ReactNode; bleed?: boolean }) {
+  return <div className={bleed ? "-mx-4 mt-6 grid grid-cols-2 max-sm:[&_.tarjeta-texto]:px-2.5 gap-x-0.5 gap-y-7 sm:mx-0 sm:gap-x-4 sm:gap-y-10 md:grid-cols-4" : "mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4"}>{children}</div>;
 }

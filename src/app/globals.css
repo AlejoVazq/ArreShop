@@ -369,6 +369,15 @@
 /* Nada por debajo de 13 px en este estilo */
 .font-store-urbana [class*="text-[12"],
 .font-store-urbana [class*="text-[11"] { font-size: 13px; }
+/* Pie negro de Urbana: los grises y las líneas pasan a blanco translúcido */
+.pie-urbano { --color-t-ink-2: rgb(255 255 255 / 0.68); --color-t-line: rgb(255 255 255 / 0.16); }
+.pie-logo {
+  background: currentColor;
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
+}
+/* Fotos de producto sin esquinas redondeadas en Urbana (la miniatura trae rounded-xl por defecto) */
+.font-store-urbana .rounded-xl:is(img, .sin-foto) { border-radius: 0; }
 @keyframes cinta { to { transform: translateX(-50%); } }
 .cinta-pista { animation: cinta 40s linear infinite; }
 .cinta:hover .cinta-pista { animation-play-state: paused; }

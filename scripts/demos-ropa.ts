@@ -9,7 +9,7 @@
 import path from "node:path";
 import { db } from "../src/lib/db";
 import { createDemoStore, resetDemoStore } from "../src/lib/demos";
-import { ROPA_DEMO_SLUG } from "../src/lib/demo-catalogs";
+import { ROPA_DEMO_BANNER, ROPA_DEMO_SLUG } from "../src/lib/demo-catalogs";
 
 /** Devuelve true si la creó. */
 export async function ensureRopaDemo(): Promise<boolean> {
@@ -23,6 +23,7 @@ export async function ensureRopaDemo(): Promise<boolean> {
     data: {
       description: "Ropa para la hora en que todo cierra y la calle queda para los que no duermen.",
       bannerTitle: "Abrimos cuando baja el sol",
+      ...ROPA_DEMO_BANNER,
       bannerText: "Drop 01: Hora de la siesta. Para la vereda, la plaza y lo que pinte.",
       announcement: "15% off con transferencia  •  Envío gratis desde $80.000  •  Cambios por talle hasta 30 días",
       transferDiscount: 15, freeShippingFrom: 8000000,
@@ -45,7 +46,7 @@ export async function ensureRopaDemo(): Promise<boolean> {
 export async function refreshRopaDemo() {
   const s = await db.store.findUniqueOrThrow({ where: { slug: ROPA_DEMO_SLUG }, select: { id: true } });
   await resetDemoStore(s.id);
-  await db.store.update({ where: { id: s.id }, data: { installments: 3 } });
+  await db.store.update({ where: { id: s.id }, data: { installments: 3, ...ROPA_DEMO_BANNER } });
 }
 
 if (process.argv[1] && path.basename(process.argv[1]).startsWith("demos-ropa")) {

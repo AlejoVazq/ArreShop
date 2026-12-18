@@ -20,6 +20,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { filterFieldsFor } from "@/lib/catalog-view";
 import { AdultGate } from "@/components/store/adult";
 import { storeLocked } from "@/lib/adult-consent-server";
+import { asStoreStyle } from "@/lib/store-style";
 
 const SORTS = { nuevos: { createdAt: "desc" }, "menor-precio": { price: "asc" }, "mayor-precio": { price: "desc" }, az: { name: "asc" } } as const;
 const PAGE = 24;
@@ -87,6 +88,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
     return `/${s.slug}/productos${str ? `?${str}` : ""}`;
   };
   const transferPct = s.transferEnabled ? s.transferDiscount : 0;
+  const urban = asStoreStyle(s.fontStyle) === "urbana";
   const chip = (on: boolean) =>
     cn("inline-flex h-10 items-center whitespace-nowrap rounded-[6px] border px-3.5 text-[14px] font-semibold transition-colors",
       on ? "border-transparent bg-[var(--brand)] text-[var(--brand-contrast)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" : "border-t-line hover:border-t-ink");
@@ -135,8 +137,9 @@ export default async function Catalog({ params, searchParams }: { params: Promis
   );
   const conPrecio = conNovedades(s.slug) && (total > 4 || hayPrecio);
 
+  const sort = <SortSelect value={sortKey} hrefs={Object.fromEntries(Object.keys(SORTS).map((k) => [k, qs({ orden: k === "nuevos" ? undefined : k, n: undefined })]))} />;
   const grid = (
-    <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+    <div className={cn("mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4", urban ? "-mx-4 max-sm:[&_.tarjeta-texto]:px-2.5 gap-x-0.5 gap-y-7 sm:mx-0 sm:gap-x-4 sm:gap-y-10" : "gap-x-3 gap-y-8 sm:gap-x-5")}>
       {products.map((p) => <ProductCard key={p.id} storeSlug={s.slug} p={p} transferPct={transferPct} />)}
     </div>
   );
@@ -150,7 +153,7 @@ export default async function Catalog({ params, searchParams }: { params: Promis
           </h1>
           <p className="tabular mt-1 text-[14.5px] text-t-ink-2">{total} {total === 1 ? "producto" : "productos"}</p>
         </div>
-        <SortSelect value={sortKey} hrefs={Object.fromEntries(Object.keys(SORTS).map((k) => [k, qs({ orden: k === "nuevos" ? undefined : k, n: undefined })]))} />
+        {urban ? null : sort}
       </div>
 
       {chipCats.length ? (
@@ -162,12 +165,13 @@ export default async function Catalog({ params, searchParams }: { params: Promis
         </nav>
       ) : null}
 
+      <div className={urban ? "mt-4 flex items-start gap-4 border-y border-t-line" : "contents"}>
       {vertical.variantFilters ? (
         facets.sizes.length || facets.colors.length || filterFields.length || nActive || conPrecio ? (
-          <details className="group mt-4 border-y border-t-line" open={nActive > 0}>
+          <details className={cn("group border-t-line", urban ? "min-w-0 flex-1" : "mt-4 border-y")} open={nActive > 0}>
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-[15px] font-bold [&::-webkit-details-marker]:hidden">
-              <SlidersHorizontal className="h-4 w-4" /> Filtros{nActive ? ` (${nActive})` : ""}
-              <span className="ml-auto text-[14px] font-medium underline underline-offset-4 group-open:hidden">Talle, color y más</span>
+              <SlidersHorizontal className="h-4 w-4" /> {urban ? "Filtrar" : "Filtros"}{nActive ? ` (${nActive})` : ""}
+              {urban ? null : <span className="ml-auto text-[14px] font-medium underline underline-offset-4 group-open:hidden">Talle, color y más</span>}
             </summary>
             <div className="flex flex-col gap-2.5 pb-5 pt-1">
               {facetRow("Talle", "talle", facets.sizes, picked.size)}
@@ -179,6 +183,8 @@ export default async function Catalog({ params, searchParams }: { params: Promis
           </details>
         ) : null
       ) : attributeRows.length || conPrecio ? <div className="mt-3 flex flex-col gap-2">{attributeRows}{conPrecio ? priceForm : null}</div> : null}
+      {urban ? <div className="ml-auto flex min-h-12 shrink-0 items-center">{sort}</div> : null}
+      </div>
 
       {promo ? (
         <p className="mt-4 text-[14.5px]">

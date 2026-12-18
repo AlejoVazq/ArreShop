@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * `quiet`: en el celular va a la izquierda, lejos del "+" de los productos; se guarda al bajar y no aparece
  * donde se está por pagar.
  */
-export function WhatsAppButton({ href, quiet = false }: { href: string; quiet?: boolean }) {
+export function WhatsAppButton({ href, quiet = false, side }: { href: string; quiet?: boolean; side?: "right" }) {
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -32,7 +32,8 @@ export function WhatsAppButton({ href, quiet = false }: { href: string; quiet?: 
       aria-label="Escribinos por WhatsApp"
       className={cn(
         "fixed right-4 z-30 grid h-13 w-13 place-items-center rounded-full bg-[#1f8a4c] text-white shadow-[0_8px_20px_-6px_rgb(0_0_0/0.4)] transition-[transform,bottom,visibility] duration-200 hover:scale-105 sm:right-5",
-        quiet && "max-sm:left-4 max-sm:right-auto max-sm:h-12 max-sm:w-12",
+        quiet && side !== "right" && "max-sm:left-4 max-sm:right-auto max-sm:h-12 max-sm:w-12",
+        side === "right" && "max-sm:right-3 max-sm:h-11 max-sm:w-11",
         hidden && "max-sm:invisible max-sm:translate-y-24",
         buying && "max-sm:hidden",
       )}

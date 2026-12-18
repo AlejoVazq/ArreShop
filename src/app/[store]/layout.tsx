@@ -85,10 +85,13 @@ export default async function StoreLayout({ params, children }: P & { children: 
     <NovedadesProvider value={nuevo}>
     <CartProvider storeSlug={s.slug}>
       <div id="store-root" data-nuevo={nuevo || undefined} className={cn("store-theme flex min-h-dvh flex-col bg-white text-t-ink", font)} style={style}>
-        {s.isDemo ? (
+        {/* Urbana: una sola cinta negra, que en las demos también avisa que los pedidos no son reales. */}
+        {look === "urbana" && (s.announcement || s.isDemo) ? (
+          <Marquee text={[s.isDemo ? "Tienda de demostración: los pedidos no son reales" : null, s.announcement].filter(Boolean).join(" • ")} />
+        ) : s.isDemo ? (
           <div className="border-b border-t-line bg-t-soft px-4 py-1.5 text-center text-[12.5px] text-t-ink-2">Tienda de demostración · los pedidos no son reales</div>
         ) : null}
-        {s.announcement && look === "urbana" ? <Marquee text={s.announcement} /> : s.announcement ? (
+        {look === "urbana" ? null : s.announcement ? (
           <div className="bg-[var(--brand)] px-4 py-2.5 text-center text-[13.5px] font-semibold leading-snug text-[var(--brand-contrast)]">{s.announcement}</div>
         ) : null}
         {s.adultOnly && !(await adultConfirmed(s.slug)) ? (
@@ -101,7 +104,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
             <main className="flex-1">{children}</main>
           </>
         )}
-        <footer className="mt-20 border-t border-t-line bg-t-soft">
+        <footer className={cn("mt-20", look === "urbana" ? "pie-urbano bg-t-ink text-white" : "border-t border-t-line bg-t-soft")}>
           <div className={cn(wrap, "grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4")}>
             <div className="lg:col-span-2">
               <p className="text-[19px] font-bold">{s.name}</p>
@@ -132,6 +135,16 @@ export default async function StoreLayout({ params, children }: P & { children: 
               {nuevo ? <li><Link href={`/${s.slug}/arrepentimiento`} className="font-semibold underline underline-offset-4">Botón de arrepentimiento</Link></li> : null}
             </FooterCol>
           </div>
+          {look === "urbana" ? (
+            <div className={cn(wrap, "overflow-hidden")} aria-hidden>
+              {s.logoUrl && /\.(svg|png|webp)(\?|$)/i.test(s.logoUrl) ? (
+                // El logo en blanco, recortado con su propia forma (con fondo transparente).
+                <span className="pie-logo my-8 block h-[min(19vw,200px)] w-full sm:my-12" style={{ "--logo": `url("${s.logoUrl}")` } as React.CSSProperties} />
+              ) : (
+                <p className="titulo-urbano py-6 text-[22vw] leading-[0.8] sm:text-[min(18vw,220px)]">{s.name}</p>
+              )}
+            </div>
+          ) : null}
           <div className="border-t border-t-line py-5 text-center text-[12.5px] text-t-ink-2">
             Tienda hecha con <Link href="/" className="font-semibold underline-offset-4 hover:underline">{BRAND.name}</Link>
           </div>
@@ -139,7 +152,7 @@ export default async function StoreLayout({ params, children }: P & { children: 
         <CartDrawer storeSlug={s.slug} freeShippingFrom={s.freeShippingFrom} hasPromos={(await activePromotions(s.id)).length > 0} />
         <RefCapture slug={s.slug} />
         {s.metaPixelId || s.googleTagId ? <Medicion slug={s.slug} pixel={s.metaPixelId} google={s.googleTagId} /> : null}
-        {wa ? <WhatsAppButton href={wa} quiet={nuevo} /> : null}
+        {wa ? <WhatsAppButton href={wa} quiet={nuevo} side={look === "urbana" ? "right" : undefined} /> : null}
       </div>
     </CartProvider>
     </NovedadesProvider>
