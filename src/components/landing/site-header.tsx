@@ -29,12 +29,12 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
     return () => window.removeEventListener("keydown", k);
   }, [open]);
 
-  const cta = "inline-flex h-10 items-center rounded-lg px-4 text-[15px] font-semibold";
+  const cta = "inline-flex h-10 items-center rounded-[10px] px-4 text-[15px] font-semibold";
   return (
     <header
       className={cn(
         "sticky top-0 z-50 h-16 border-b transition-[background-color,border-color] duration-200",
-        solid || scrolled || open ? "border-borde bg-superficie" : "border-transparent bg-superficie",
+        solid || scrolled || open ? "border-borde bg-superficie/95 backdrop-blur-md" : "border-transparent bg-fondo",
       )}
     >
       <div className="mx-auto flex h-full max-w-[1440px] items-center gap-6 px-4 sm:px-8">
@@ -52,7 +52,7 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
           ) : (
             <>
               <Link href="/login" className={cn(cta, "hidden text-texto hover:bg-texto/5 sm:inline-flex")}>Ingresar</Link>
-              <Link href="/registro" className={cn(cta, "bg-accion text-white hover:bg-accion-fuerte")}>Probar gratis</Link>
+              <Link href="/registro" className={cn(cta, "bg-accion font-display italic text-white hover:bg-accion-fuerte")}>Probar gratis</Link>
             </>
           )}
           <button

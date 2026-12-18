@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-saira), ui-sans-serif, system-ui, sans-serif;
 
-  /* Vidriera (ver DESIGN.md): blanco neutro; el color lo ponen las tiendas */
+  /* Rotulación (ver DESIGN.md): chapa blanca, asfalto y vinilos de corte a bloque entero */
   --color-superficie: #ffffff;
-  --color-fondo: #f4f4f4;
-  --color-relleno: #e9e9e9;
-  --color-texto: #151515;
-  --color-texto-2: #5a5a5a; /* 6.2:1 sobre fondo */
-  --color-borde: #e4e4e4;
-  --color-borde-fuerte: #858585; /* bordes de campos, 3.6:1 */
+  --color-fondo: #f2f3f5;
+  --color-relleno: #e6e8ec;
+  --color-texto: #111318;
+  --color-texto-2: #555a65; /* 6.6:1 sobre fondo */
+  --color-borde: #e2e4e9;
+  --color-borde-fuerte: #81868f; /* bordes de campos, 3.6:1 */
+  --color-asfalto: #14161b;
+  --color-asfalto-2: #1f222a;
+  --color-niebla: #b9bec9; /* texto secundario sobre asfalto, 9:1 */
+  --color-senal: #ffc600; /* amarillo señal: segunda capa de vinilo */
+  --color-azul: #0047bb;
+  --color-verde: #00843d;
   --color-accion: #e4002b; /* rojo ArreShop; dentro de .panel pasa a negro */
   --color-accion-fuerte: #b80023;
   --color-accion-suave: #ffe8ec;
@@ -58,7 +64,7 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--color-accion-suave);
+    background: var(--color-senal);
     color: var(--color-texto);
   }
   :focus-visible {
@@ -97,9 +103,57 @@
 /* Títulos de la plataforma */
 .font-display {
   font-family: var(--font-display);
-  font-weight: 850;
-  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
 }
+/* Rotulado: vinilo de corte, itálico y ancho, con una segunda capa desplazada (--contorno).
+   Necesita data-texto con el mismo texto para dibujar la capa de atrás. */
+.rotulo {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.rotulo::before {
+  content: attr(data-texto);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--contorno, var(--color-senal));
+  -webkit-text-stroke: 0.1em var(--contorno, var(--color-senal));
+  paint-order: stroke fill;
+  transform: translate(0.05em, 0.055em);
+  pointer-events: none;
+}
+/* Pasada de espátula: el vinilo se pega de izquierda a derecha */
+@keyframes plotea { from { clip-path: inset(-0.2em 100% -0.3em -0.2em); } to { clip-path: inset(-0.2em -0.3em -0.3em -0.2em); } }
+.plotea { animation: plotea 900ms var(--ease-out-expo) both; }
+.plotea-espera { clip-path: inset(-0.2em 100% -0.3em -0.2em); }
+.plotea-espera.plotea { clip-path: none; }
+/* Calco pegado en el vidrio */
+@keyframes calco { from { opacity: 0; transform: translateY(14px) rotate(-1.2deg) scale(1.02); } }
+.calco { animation: calco 700ms var(--ease-out-expo) both; }
+/* Reflejos del vidrio de la vidriera: dos franjas inclinadas que se corren con el puntero */
+.vidriera-vidrio::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.07) 30% 37%, transparent 37% 39%, rgb(255 255 255 / 0.05) 39% 40.5%, transparent 40.5%);
+  transform: translateX(var(--reflejo, 0px));
+  transition: transform 1200ms var(--ease-out-expo);
+}
+/* Luz de vidriera sobre lo exhibido */
+@keyframes enciende { from { opacity: 0; } }
+.luz { animation: enciende 1400ms ease-out 300ms both; }
 
 /* Panel: la acción es negra y el color es el de la tienda (--brand, puesto por el layout).
    Así el rojo queda solo para errores. */
@@ -118,10 +172,7 @@
 .arma > *:nth-child(4) { animation-delay: 180ms; }
 
 /* Títulos de la portada: suben al bajar la página. Sin opacidad, para que siempre se lean. */
-@keyframes sube { from { transform: translateY(36px); } }
-@supports (animation-timeline: view()) {
-  .sube { animation: sube linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-}
+/* (.sube se retiró: corría los títulos sobre el texto de abajo) */
 
 /* Celular de la portada */
 .celular {
@@ -132,6 +183,9 @@
   background: #151515;
   box-shadow: var(--shadow-lift);
 }
+
+/* De noche, en la vidriera: el marco se despega del asfalto con un filo de luz */
+.celular-noche { background: #050608; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 40px 80px -30px rgb(0 0 0 / 0.9); }
 
 /* Persiana que se levanta al abrir la tienda: una sola vez, al terminar el alta */
 @keyframes persiana { to { transform: translateY(-101%); visibility: hidden; } }
@@ -299,7 +353,8 @@
 .agregado { animation: agregado 380ms var(--ease-out-expo); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-mancha, .revelar, .sube, .hero-entra > *, .cinta-pista { animation: none !important; }
+  .hero-mancha, .revelar, .hero-entra > *, .cinta-pista, .plotea, .calco, .luz { animation: none !important; }
+  .plotea-espera { clip-path: none; }
   .cinta-pista { width: auto; justify-content: center; text-align: center; }
   .cinta-pista > [aria-hidden="true"] { display: none; }
   .cinta-pista > * { flex-shrink: 1; }

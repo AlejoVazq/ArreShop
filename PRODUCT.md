@@ -46,6 +46,8 @@ Lo que una plataforma nacional no puede decir con verdad:
 - Voz rioplatense, directa y cálida, con voseo y sin jerga técnica ("nada de solución omnicanal").
 - No copiar la identidad de plataformas existentes del rubro. Paneles nunca saturados tipo ERP.
 - La idea Vidriera: las tiendas y sus fotos son la marca (el aspecto actual se va a reemplazar; la idea queda).
+- Nada que parezca papel, plano impreso o plantilla: el dueño rechazó "Plano del pueblo" el 2026-12-16 porque "parece muy papel y hecho con IA".
+- Vara de terminación: las landings de Tiendanube, Shopify y Jumpseller (mucho movimiento, tiendas mostradas en grande). Fijan el nivel, no el aspecto.
 
 ## Evidence on Hand
 - **Roll Up! (Growshop & Vivero):** tienda real en /rollup. Su aspecto no cambia sin aprobación de su dueño.

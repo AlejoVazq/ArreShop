@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 export function Logo({ className, tone = "ink" }: { className?: string; tone?: "ink" | "light" }) {
   const [, head, tail] = /^(.*?)(shop)?$/.exec(BRAND.name.toLowerCase()) ?? [];
   return (
-    <span className={cn("inline-flex font-display text-[25px] leading-none tracking-[-0.045em]", tone === "light" ? "text-white" : "text-texto", className)}>
+    <span className={cn("inline-flex font-display text-[25px] font-black italic leading-none tracking-[-0.03em] [font-stretch:112%] [font-variation-settings:'wdth'_112]", tone === "light" ? "text-white" : "text-texto", className)}>
       {head}
-      {tail ? <span className={tone === "light" ? undefined : "text-[#e4002b]"}>{tail}</span> : null}
+      {tail ? <span className={tone === "light" ? undefined : "text-accion"}>{tail}</span> : null}
     </span>
   );
 }
