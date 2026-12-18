@@ -15,12 +15,14 @@
   --color-asfalto: #14161b;
   --color-asfalto-2: #1f222a;
   --color-niebla: #b9bec9; /* texto secundario sobre asfalto, 9:1 */
-  --color-senal: #ffc600; /* amarillo señal: segunda capa de vinilo */
-  --color-azul: #0047bb;
-  --color-verde: #00843d;
-  --color-accion: #e4002b; /* rojo ArreShop; dentro de .panel pasa a negro */
-  --color-accion-fuerte: #b80023;
-  --color-accion-suave: #ffe8ec;
+  /* Marca: asfalto, blanco y lima. La lima nunca es texto sobre blanco:
+     va de relleno con letra asfalto, o como letra/contorno sobre asfalto. */
+  --color-lima: #c6f432;
+  --color-lima-fuerte: #b4e021;
+  --color-lima-suave: #f1fbd2;
+  --color-accion: #14161b; /* botones secundarios y textos de acción: asfalto */
+  --color-accion-fuerte: #2a2e37;
+  --color-accion-suave: #eceef1;
   --color-enlace: #151515;
 
   --color-ok: #14713a;
@@ -64,13 +66,17 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--color-senal);
+    background: var(--color-lima);
     color: var(--color-texto);
   }
   :focus-visible {
     outline: 2px solid var(--color-accion);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+  .bg-asfalto :focus-visible,
+  .bg-texto :focus-visible {
+    outline-color: var(--color-lima);
   }
   a {
     text-underline-offset: 3px;
@@ -127,8 +133,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  color: var(--contorno, var(--color-senal));
-  -webkit-text-stroke: 0.1em var(--contorno, var(--color-senal));
+  color: var(--contorno, var(--color-lima));
+  -webkit-text-stroke: 0.1em var(--contorno, var(--color-lima));
   paint-order: stroke fill;
   transform: translate(0.05em, 0.055em);
   pointer-events: none;
@@ -396,19 +402,19 @@
 }
 .mapa-marcador[data-kind="demo"] { background: var(--color-texto-2); }
 .mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-texto-2); }
-.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-accion); color: #fff; }
-.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-accion); }
+.mapa-marcador:hover, .mapa-marcador:focus-visible { background: var(--color-lima); color: var(--color-texto); }
+.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before { border-right-color: var(--color-lima); }
 .mapa-marcador[hidden] { display: none; }
 /* De noche el plano es oscuro: los rótulos se dan vuelta para que se lean. */
 [data-fase="noche"] .mapa-marcador { background: var(--color-superficie); color: var(--color-texto); }
 [data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-superficie); }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"] { background: #C9D1D6; }
 [data-fase="noche"] .mapa-marcador[data-kind="demo"]::before { border-right-color: #C9D1D6; }
-[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-accion); color: #fff; }
-[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-accion); }
+[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible { background: var(--color-lima); color: var(--color-texto); }
+[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before { border-right-color: var(--color-lima); }
 /* Vitrina: el local que muestra el recorrido. */
-.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-accion); color: #fff; }
-.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-accion); }
+.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-lima); color: var(--color-texto); }
+.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-lima); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 /* Celular, mapa completo: solo el rótulo del local que muestra el carrusel (si no, se pisan). */
 @media (max-width: 639px) {

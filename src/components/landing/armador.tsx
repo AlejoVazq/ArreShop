@@ -48,7 +48,7 @@ export function Armador({ price }: { price: string }) {
         <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(60%_55%_at_72%_62%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
         <div className="relative mx-auto grid max-w-[1440px] gap-x-12 [container-type:inline-size] lg:min-h-[inherit] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:grid-rows-[auto_1fr_auto]">
           <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2 lg:pt-5">
-            <Rotulo texto={shown} contorno="var(--color-accion)" className="plotea [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
+            <Rotulo texto={shown} contorno="var(--color-lima)" className="plotea [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
           </div>
 
           <div className="max-lg:contents lg:px-10 lg:pb-4 lg:pt-3">
@@ -83,7 +83,7 @@ export function Armador({ price }: { price: string }) {
                 </div>
               </fieldset>
               <div>
-                <button className="h-14 w-full rounded-[10px] bg-accion px-7 font-display text-[19px] italic text-white transition-[background-color,transform] duration-(--t-rapido) hover:bg-accion-fuerte active:scale-[0.97] sm:w-auto">Abrir mi tienda gratis</button>
+                <button className="h-14 w-full rounded-[10px] bg-lima px-7 font-display text-[19px] text-texto transition-[background-color,transform] duration-(--t-rapido) hover:bg-lima-fuerte active:scale-[0.97] sm:w-auto">Abrir mi tienda gratis</button>
                 <p className="mt-3 text-[15px] text-texto-2">14 días gratis, sin tarjeta. Después, desde <span className="whitespace-nowrap">{price}</span> por mes.</p>
               </div>
             </form>
@@ -115,8 +115,8 @@ export function Armador({ price }: { price: string }) {
             </div>
           </div>
 
-          <ul className="calco relative z-10 flex gap-x-8 overflow-x-auto whitespace-nowrap bg-senal px-5 py-3.5 text-texto sin-barra max-lg:order-4 sm:px-10 lg:col-span-2 lg:mx-[min(0px,calc((1444px-100vw)/2))] lg:px-[max(2.5rem,calc((100vw-1440px)/2+2.5rem))] [animation-delay:700ms]" aria-label="Lo que incluye">
-            {CALCOS.map((c) => <li key={c} className="font-display text-[15px] uppercase italic tracking-[0.01em] sm:text-[16px]">{c}</li>)}
+          <ul className="calco relative z-10 flex gap-x-8 overflow-x-auto whitespace-nowrap bg-lima px-5 py-3.5 text-texto sin-barra max-lg:order-4 sm:px-10 lg:col-span-2 lg:mx-[min(0px,calc((1444px-100vw)/2))] lg:px-[max(2.5rem,calc((100vw-1440px)/2+2.5rem))] [animation-delay:700ms]" aria-label="Lo que incluye">
+            {CALCOS.map((c) => <li key={c} className="font-display text-[15px] font-bold uppercase tracking-[0.02em] sm:text-[16px]">{c}</li>)}
           </ul>
         </div>
       </div>

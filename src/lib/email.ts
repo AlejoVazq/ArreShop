@@ -37,7 +37,7 @@ export async function sendEmail(to: string, subject: string, text: string, sende
     const address = (process.env.SMTP_FROM || "no-reply@localhost").replace(/.*<|>.*/g, "");
     await t.sendMail({
       from: { name: sender.name, address }, to, subject: subject.replace(/[\r\n]+/g, " "), text,
-      html: emailHtml({ name: sender.name, color: sender.color ?? "#e4002b", text }),
+      html: emailHtml({ name: sender.name, color: sender.color ?? "#14161b", text }),
       ...(sender.replyTo ? { replyTo: sender.replyTo } : {}),
     });
   } catch (e) {

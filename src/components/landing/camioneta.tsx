@@ -43,8 +43,8 @@ export function Camioneta({ host }: { host: string }) {
           <rect x={470} y={146} width={26} height={6} rx={3} fill="#c9ced8" />
           {/* Franja de ploteo: el color del local y un filete amarillo */}
           <path d="M16 150 L460 104 V138 L626 120 V206 H16 Z" fill={color} className="transition-[fill] duration-500" />
-          <path d="M16 142 L460 96 V104 L16 150 Z" fill="var(--color-senal)" />
-          <path d="M460 96 L626 78 V86 L460 104 Z" fill="var(--color-senal)" />
+          <path d="M16 142 L460 96 V104 L16 150 Z" fill="var(--color-lima)" />
+          <path d="M460 96 L626 78 V86 L460 104 Z" fill="var(--color-lima)" />
           <rect x={10} y={196} width={34} height={14} rx={4} fill="#2a2e37" />
           <rect x={600} y={196} width={30} height={14} rx={4} fill="#2a2e37" />
           <rect x={612} y={150} width={14} height={12} rx={3} fill="#ffd66b" />

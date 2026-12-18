@@ -3,10 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Deriva } from "./movimiento";
 
 const SHOPS = [
-  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#ff4b1f", ink: "#ffffff", contorno: "#111318" },
-  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#0047bb", ink: "#ffc600", contorno: "#111318" },
-  { name: "Vivero de muestra", kind: "Plantas", href: "/vivero-de-muestra", photo: "/fotos/lavanda-maceta-barro.jpg", bg: "#00843d", ink: "#ffffff", contorno: "#111318" },
-  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#5b2bd9", ink: "#ffffff", contorno: "#111318" },
+  { name: "SIESTA", kind: "Ropa", href: "/ropa-de-muestra", photo: "/fotos/ropa/remera-tres-de-la-tarde-negro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#ffffff" },
+  { name: "La Esquina", kind: "Almacén", href: "/la-esquina", photo: "/fotos/almacen/frutos-secos.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#c6f432" },
+  { name: "Vivero de muestra", kind: "Plantas", href: "/vivero-de-muestra", photo: "/fotos/lavanda-maceta-barro.jpg", bg: "#c6f432", ink: "#14161b", contorno: "#ffffff" },
+  { name: "Raíz Grow", kind: "Growshop", href: "/growshop-de-muestra", photo: "/fotos/hidroponia-plantines.jpg", bg: "#ffffff", ink: "#14161b", contorno: "#c6f432" },
 ];
 
 /** Una cuadra de locales: las tiendas de muestra, cada una con su frente rotulado, para entrar y probar. */
@@ -26,7 +26,7 @@ export function Vidrieras() {
               </span>
               <span className="flex min-h-16 items-center justify-between gap-3 px-5 py-3">
                 <span className="text-[16px] text-niebla">{s.kind} · tienda de muestra</span>
-                <span className="inline-flex items-center gap-1.5 font-display text-[16px] italic">Entrar <ArrowRight className="h-4 w-4 transition-transform duration-(--t-medio) ease-(--ease-out-expo) group-hover:translate-x-1" /></span>
+                <span className="inline-flex items-center gap-1.5 font-display text-[16px] font-bold">Entrar <ArrowRight className="h-4 w-4 transition-transform duration-(--t-medio) ease-(--ease-out-expo) group-hover:translate-x-1" /></span>
               </span>
             </Link>
           </li>

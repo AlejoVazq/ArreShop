@@ -22,8 +22,8 @@ export const dynamic = "force-dynamic";
 
 const h2 = "font-display text-[clamp(2.2rem,4.6vw,4rem)] leading-[0.98]";
 const wrap = "mx-auto max-w-[1440px] px-5 sm:px-10";
-/** Colores de vinilo para el filete de cada plan. */
-const FILETES = ["var(--color-azul)", "var(--color-accion)", "var(--color-senal)"];
+/** Filete de cada plan: el del medio en lima, los otros en asfalto. */
+const FILETES = ["var(--color-asfalto)", "var(--color-lima)", "var(--color-asfalto)"];
 
 export default async function Landing() {
   preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
@@ -50,7 +50,7 @@ export default async function Landing() {
           </section>
 
           {/* A LA CALLE: la camioneta con el nombre del armador */}
-          <section className="overflow-hidden bg-senal py-20 sm:py-28">
+          <section className="overflow-hidden bg-lima py-20 sm:py-28">
             <div className={cn(wrap, "grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end")}>
               <h2 className={cn(h2, "max-w-[13ch]")}>Tu tienda sale a la calle</h2>
               <p className="max-w-[46ch] text-[18px] leading-relaxed">Mandá el link por WhatsApp, ponelo en tu Instagram y subí tus productos a Google con el catálogo que se arma solo. Cada pedido te llega al panel.</p>
@@ -65,7 +65,7 @@ export default async function Landing() {
               <div className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:py-24">
                 <h2 className={h2}>Tu local, en el mapa de Arrecifes</h2>
                 <p className="mt-5 max-w-[44ch] text-[18px] leading-relaxed text-niebla">Cada comercio aparece en 3D en su esquina, con su color. Los vecinos lo encuentran por nombre o rubro y entran a comprar.</p>
-                <Link href="/mapa" className="mt-8 inline-flex h-13 items-center self-start rounded-[10px] bg-senal px-6 font-display text-[18px] italic text-texto transition-transform duration-(--t-rapido) active:scale-[0.97]">Recorrer el mapa</Link>
+                <Link href="/mapa" className="mt-8 inline-flex h-13 items-center self-start rounded-[10px] bg-lima px-6 font-display text-[18px] text-texto transition-transform duration-(--t-rapido) active:scale-[0.97]">Recorrer el mapa</Link>
                 <p className="mt-4 text-[14px] text-niebla">Vista previa: incluye tiendas de muestra.</p>
               </div>
               <div className="p-2 pt-0 sm:p-3 sm:pt-0 lg:pl-0 lg:pt-3"><div className="relative h-[420px] overflow-hidden rounded-[14px] lg:h-full lg:min-h-[560px]"><MapaCliente locales={locales} modo="vitrina" teselas={teselas} /></div></div>
@@ -77,7 +77,7 @@ export default async function Landing() {
             <div className={wrap}>
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.95]">
                 <span className="block">Vendés $&nbsp;48.000,</span>
-                <span className="block italic text-accion">cobrás <Cuentakilometros valor="$ 48.000" /></span>
+                <span className="block"><span className="bg-lima px-[0.12em] [box-decoration-break:clone]">cobrás <Cuentakilometros valor="$ 48.000" /></span></span>
               </h2>
               <p className="mt-6 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Tu abono es el mismo en un mes flojo y en diciembre. Poné lo que vendés y mirá cuánto te queda en el bolsillo.</p>
               <div className="mt-10"><SavingsCalculator ourMonthly={cheapest} /></div>
@@ -93,10 +93,10 @@ export default async function Landing() {
                 {plans.map((p, i) => (
                   <div key={p.code} className="flex flex-col">
                     <span aria-hidden className="h-3 rounded-full" style={{ background: FILETES[i % FILETES.length] }} />
-                    <h3 className="mt-5 font-display text-[26px] italic">{p.name}</h3>
-                    <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-[clamp(2.8rem,4vw,3.6rem)] italic leading-none tabular-nums">{formatARS(p.priceMonthly)}</span> <span className="text-[16px] text-texto-2">por mes</span></p>
+                    <h3 className="mt-5 font-display text-[26px]">{p.name}</h3>
+                    <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-[clamp(2.8rem,4vw,3.6rem)] leading-none tabular-nums">{formatARS(p.priceMonthly)}</span> <span className="text-[16px] text-texto-2">por mes</span></p>
                     <ul className="mb-8 mt-6 flex flex-col gap-2.5 text-[16.5px] leading-snug">{p.features.map((f) => <li key={f} className="flex gap-2.5"><span aria-hidden className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-texto" />{f}</li>)}</ul>
-                    <Link href="/registro" className="mt-auto inline-flex h-12 items-center self-start rounded-[10px] bg-texto px-5 font-display text-[17px] italic text-white transition-[background-color,transform] duration-(--t-rapido) hover:bg-asfalto-2 active:scale-[0.97]">Probar gratis<span className="sr-only"> con el plan {p.name}</span></Link>
+                    <Link href="/registro" className="mt-auto inline-flex h-12 items-center self-start rounded-[10px] bg-texto px-5 font-display text-[17px] text-white transition-[background-color,transform] duration-(--t-rapido) hover:bg-asfalto-2 active:scale-[0.97]">Probar gratis<span className="sr-only"> con el plan {p.name}</span></Link>
                   </div>
                 ))}
               </div>
@@ -119,7 +119,7 @@ export default async function Landing() {
                 <details key={q} className="acordeon group">
                   <summary className="flex min-h-16 items-center justify-between gap-4 py-4 text-[19px] font-bold">
                     {q}
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-relleno transition-colors group-open:bg-senal"><svg viewBox="0 0 16 16" className="signo h-3.5 w-3.5" aria-hidden><path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="2.2" /></svg></span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-relleno transition-colors group-open:bg-lima"><svg viewBox="0 0 16 16" className="signo h-3.5 w-3.5" aria-hidden><path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="2.2" /></svg></span>
                   </summary>
                   <p className="max-w-[64ch] pb-6 text-[17px] leading-relaxed text-texto-2">{a}</p>
                 </details>

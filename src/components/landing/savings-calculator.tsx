@@ -49,12 +49,12 @@ export function SavingsCalculator({ ourMonthly }: { ourMonthly: number }) {
           Lo que cobra Mercado Pago u otro medio de pago es igual en cualquier plataforma, así que no lo sumamos. Por transferencia no hay ningún cargo.
         </p>
       </div>
-      <dl className="tabular flex flex-col justify-center gap-3 bg-senal p-6 text-texto text-[16px] sm:p-8" aria-live="polite">
+      <dl className="tabular flex flex-col justify-center gap-3 bg-lima p-6 text-texto text-[16px] sm:p-8" aria-live="polite">
         <div className="flex justify-between gap-4"><dt className="text-texto">Con comisión pagás por mes</dt><dd className="font-semibold">{formatARS(theirs)}</dd></div>
         <div className="flex justify-between gap-4"><dt className="text-texto">Con {BRAND.name} (plan más chico)</dt><dd className="font-semibold">{formatARS(ourMonthly)}</dd></div>
         <div className="mt-2 pt-4">
           <dt className="text-[15px] font-semibold">{diff >= 0 ? "Te ahorrás por mes" : "Con tus números, hoy te conviene la otra"}</dt>
-          <dd className={diff >= 0 ? "mt-2 font-display text-[clamp(3rem,6vw,4.5rem)] italic leading-none" : "mt-2 font-display text-[32px] italic leading-none"}><Cuentakilometros valor={formatARS(Math.abs(diff))} /></dd>
+          <dd className={diff >= 0 ? "mt-2 font-display text-[clamp(3rem,6vw,4.5rem)] leading-none" : "mt-2 font-display text-[32px] leading-none"}><Cuentakilometros valor={formatARS(Math.abs(diff))} /></dd>
           {diff >= 0 ? <dd className="mt-1 text-[14px]">{formatARS(diff * 12)} al año</dd> : <dd className="mt-1 text-[14px]">Cuando vendas más, la cuenta se da vuelta: nuestro abono no sube con tus ventas.</dd>}
         </div>
       </dl>

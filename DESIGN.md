@@ -8,19 +8,22 @@
 | superficie / fondo / relleno | #FFFFFF / #F2F3F5 / #E6E8EC | Chapa blanca, fondo frío, botón secundario |
 | texto / texto-2 | #111318 / #555A65 | Texto y texto secundario |
 | asfalto / asfalto-2 / niebla | #14161B / #1F222A / #B9BEC9 | La vidriera de noche, el mapa y el pie; niebla es el texto secundario sobre asfalto |
-| accion (+ fuerte, suave) | #E4002B | Rojo tráfico: la acción y el contorno del rotulado |
-| senal | #FFC600 | Amarillo señal: segunda capa de vinilo, calcos, la sección de la camioneta, la selección de texto |
-| azul / verde | #0047BB / #00843D | Vinilos de carta para frentes de tiendas de muestra y filetes de planes |
+| lima (+ fuerte, suave) | #C6F432 / #B4E021 / #F1FBD2 | **El color de la marca.** Acción principal, contorno del rotulado sobre asfalto, franjas de calcos, la sección de la camioneta, el resultado de la calculadora, el cierre, el marcador activo del mapa, la selección de texto |
+| accion (+ fuerte, suave) | #14161B / #2A2E37 / #ECEEF1 | Botones secundarios y textos de acción: asfalto |
 | ok, warn, bad (+ -soft) | ver CSS | Estados, siempre con texto |
 
-- Los vinilos van a bloque entero (una sección, un frente, una franja), nunca como degradado ni detalle suelto.
+- **Tres colores de marca (18/12/2026): asfalto, blanco y lima.** Se fueron el rojo, el amarillo señal, el azul, el verde, el naranja y el violeta: tantos vinilos se veían infantiles.
+- La lima **nunca es texto sobre blanco** (1,3:1). Va de relleno con letra asfalto, o como letra o contorno sobre asfalto. Sobre lima, el contorno del rotulado va blanco.
+- Una acción en lima por pantalla; las demás en asfalto o con borde.
+- La lima va a bloque entero (una sección, un frente, una franja, un botón), nunca como degradado ni puntito suelto.
 - **Dentro de `.panel` la acción es negra**; el color lo pone cada comercio con `--brand`. Las tiendas tienen sus tokens `t-*` y no usan esta paleta.
 
 ## Letra
-- **Saira** (ancho variable, itálica) para títulos y rotulado; **Hanken Grotesk** para leer.
+- **Saira** para títulos y rotulado; **Hanken Grotesk** para leer.
+- **La itálica es solo del logo y del rotulado** (nombres de locales, carteles, la camioneta). Botones, planes, precios y franjas van derechos.
 - `.font-display`: Saira 800, ancho normal. Títulos de 32 a 64 px.
 - `.rotulo`: Saira 900 itálica al 112% de ancho, en mayúsculas, con una segunda capa desplazada en `--contorno` (pide `data-texto` con el mismo texto). Solo para nombres de locales, carteles y el 404: es el cartel, no un título común.
-- Botones de la portada y el ingreso: Saira itálica. En el panel, los botones siguen en Hanken: se usan todo el día.
+- Botones de la portada y el ingreso: Saira derecha. En el panel, los botones siguen en Hanken: se usan todo el día.
 - Nada de mayúsculas espaciadas ni rótulos chicos sobre los títulos.
 
 ## Forma
@@ -30,7 +33,7 @@
 - Iconos de lucide, siempre el mismo trazo. Sin flechas ni símbolos de texto como iconos.
 
 ## Composición
-- Portada: vidriera de noche de borde a borde. Lo que se escribe en el armador se rotula en el vidrio, arma la tienda del celular, plotea la camioneta y vuelve en el cierre (`LocalProvider` en `src/components/landing/rotulo.tsx`). Después: cuadra de tiendas de muestra, la camioneta sobre amarillo, el mapa en asfalto, cero comisión con cuentakilómetros, precios con filetes de vinilo, preguntas y cierre rojo.
+- Portada: vidriera de noche de borde a borde. Lo que se escribe en el armador se rotula en el vidrio, arma la tienda del celular, plotea la camioneta y vuelve en el cierre (`LocalProvider` en `src/components/landing/rotulo.tsx`). Después: cuadra de tiendas de muestra, la camioneta sobre lima, el mapa en asfalto, cero comisión con cuentakilómetros, precios con filetes (el del medio en lima), preguntas y cierre en lima.
 - Precios de ejemplo siempre marcados como de ejemplo. Sin testimonios ni cifras inventadas.
 - Panel: la primera frase dice qué hay que hacer y el botón lleva ahí. El nombre del local va rotulado en la barra lateral. Cinco secciones en `src/lib/admin-nav.ts`.
 

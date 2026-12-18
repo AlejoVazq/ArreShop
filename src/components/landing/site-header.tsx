@@ -52,7 +52,7 @@ export function SiteHeader({ logged, solid = false }: { logged: boolean; solid?:
           ) : (
             <>
               <Link href="/login" className={cn(cta, "hidden text-texto hover:bg-texto/5 sm:inline-flex")}>Ingresar</Link>
-              <Link href="/registro" className={cn(cta, "bg-accion font-display italic text-white hover:bg-accion-fuerte")}>Probar gratis</Link>
+              <Link href="/registro" className={cn(cta, "bg-lima font-display text-texto hover:bg-lima-fuerte")}>Probar gratis</Link>
             </>
           )}
           <button
