@@ -47,11 +47,11 @@ export function Armador({ price }: { price: string }) {
         {/* Luz de vidriera sobre el celular */}
         <div aria-hidden className="luz pointer-events-none absolute inset-y-0 right-0 w-full bg-[radial-gradient(60%_55%_at_72%_62%,rgb(255_236_200/0.16),transparent_70%)] lg:w-[70%]" />
         <div className="relative mx-auto grid max-w-[1440px] gap-x-12 [container-type:inline-size] lg:min-h-[inherit] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:grid-rows-[auto_1fr_auto]">
-          <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2 lg:pt-7">
+          <div className="px-5 pt-8 sm:px-10 sm:pt-10 lg:col-span-2 lg:pt-5">
             <Rotulo texto={shown} contorno="var(--color-accion)" className="plotea [animation-delay:150ms]" style={{ fontSize: tamCartel(shown.length) }} />
           </div>
 
-          <div className="max-lg:contents lg:px-10 lg:pb-6 lg:pt-3">
+          <div className="max-lg:contents lg:px-10 lg:pb-4 lg:pt-3">
             <h1 className="entra max-w-[13ch] px-5 pt-6 font-display sm:px-10 lg:p-0 text-[clamp(2.1rem,3.3vw,3.1rem)] leading-[0.98] [animation-delay:350ms]">La vidriera que no cierra nunca</h1>
             <p className="entra mt-4 max-w-[44ch] px-5 text-[18px] max-lg:hidden sm:px-10 lg:px-0 leading-relaxed text-niebla [animation-delay:420ms]">Tu tienda online con tus fotos y tus colores. Cobrás directo en tu cuenta, sin comisión por venta.</p>
 
