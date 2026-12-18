@@ -151,7 +151,7 @@
 .logo-entra .logo-filete { animation: logo-filete 520ms var(--ease-out-expo) 750ms both; }
 @media (prefers-reduced-motion: reduce) {
   .marquesina, .logo-entra, .logo-entra .logo-filete { animation: none; }
-  .vinilo-pasa { animation: none; }
+  .vinilo-pasa, .recorre { animation: none; }
   .espatula { display: none; }
   .celular-gira > .celular { transform: none; }
 }
@@ -198,8 +198,8 @@
 
 /* Celular de la portada */
 .celular {
-  width: min(310px, 100%);
-  height: 610px;
+  width: min(330px, 100%);
+  height: 668px;
   padding: 9px;
   border-radius: 39px;
   background: #151515;
@@ -213,6 +213,15 @@
   transform: perspective(1400px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg));
   transition: transform 900ms var(--ease-out-expo);
 }
+
+/* La tienda del celular se recorre sola, despacio; con el puntero encima se frena */
+@keyframes recorre {
+  0%, 14% { transform: translateY(0); }
+  48%, 60% { transform: translateY(calc(-1 * var(--recorrido, 0px))); }
+  94%, 100% { transform: translateY(0); }
+}
+.recorre { animation: recorre 20s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite; }
+.celular-gira:hover .recorre { animation-play-state: paused; }
 
 /* Armador: rollos de vinilo y el vinilo nuevo pasado con espátula sobre el anterior */
 .rollo { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 28%, transparent 52%, rgb(0 0 0 / 0.32)); }

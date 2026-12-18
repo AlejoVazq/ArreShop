@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { SavingsCalculator } from "@/components/landing/savings-calculator";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Armador } from "@/components/landing/armador";
 import { SaleALaCalle } from "@/components/landing/camioneta";
 import { Cierre } from "@/components/landing/cierre";
-import { Cuentakilometros } from "@/components/landing/cuentakilometros";
 import { LocalProvider } from "@/components/landing/rotulo";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { Vidrieras } from "@/components/landing/vidrieras";
@@ -76,18 +74,6 @@ export default async function Landing() {
 
           {/* A LA CALLE: la camioneta con el nombre del armador hace el reparto */}
           <SaleALaCalle host={host} h2={h2} wrap={wrap} />
-
-          {/* CERO COMISIÓN */}
-          <section id="cuenta" className="scroll-mt-16 py-20 sm:py-28">
-            <div className={wrap}>
-              <h2 className="font-display text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.95]">
-                <span className="block">Vendés $&nbsp;48.000,</span>
-                <span className="block"><span className="mt-[0.1em] inline-block bg-lima px-[0.12em] pb-[0.06em] pt-[0.02em] leading-none">cobrás <Cuentakilometros valor="$ 48.000" /></span></span>
-              </h2>
-              <p className="mt-6 max-w-[56ch] text-[18px] leading-relaxed text-texto-2">Tu abono es el mismo en un mes flojo y en diciembre. Poné lo que vendés y mirá cuánto te queda en el bolsillo.</p>
-              <div className="mt-10"><SavingsCalculator ourMonthly={cheapest} /></div>
-            </div>
-          </section>
 
           {/* PRECIOS */}
           <section id="precios" className="scroll-mt-16 bg-superficie py-20 sm:py-28">

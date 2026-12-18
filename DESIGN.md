@@ -8,7 +8,7 @@
 | superficie / fondo / relleno | #FFFFFF / #F2F3F5 / #E6E8EC | Chapa blanca, fondo frío, botón secundario |
 | texto / texto-2 | #111318 / #555A65 | Texto y texto secundario |
 | asfalto / asfalto-2 / niebla | #14161B / #1F222A / #B9BEC9 | La vidriera de noche, el mapa y el pie; niebla es el texto secundario sobre asfalto |
-| lima (+ fuerte, suave) | #C6F432 / #B4E021 / #F1FBD2 | **El color de la marca.** Acción principal, contorno del rotulado sobre asfalto, franjas de calcos, la sección de la camioneta, el resultado de la calculadora, el cierre, el marcador activo del mapa, la selección de texto |
+| lima (+ fuerte, suave) | #C6F432 / #B4E021 / #F1FBD2 | **El color de la marca.** Acción principal, contorno del rotulado sobre asfalto, franjas de calcos, la sección de la camioneta, el cierre, el marcador activo del mapa, la selección de texto |
 | accion (+ fuerte, suave) | #14161B / #2A2E37 / #ECEEF1 | Botones secundarios y textos de acción: asfalto |
 | ok, warn, bad (+ -soft) | ver CSS | Estados, siempre con texto |
 
@@ -33,15 +33,15 @@
 - Iconos de lucide, siempre el mismo trazo. Sin flechas ni símbolos de texto como iconos.
 
 ## Composición
-- Portada: vidriera de noche de borde a borde. Lo que se escribe en el armador se rotula en el vidrio, arma la tienda del celular, plotea la camioneta y vuelve en el cierre (`LocalProvider` en `src/components/landing/rotulo.tsx`). Después: cuadra de tiendas de muestra, banda de rubros, el mapa en asfalto, la camioneta sobre lima, cero comisión con cuentakilómetros, precios con filetes (el del medio en lima), preguntas y cierre en lima.
+- Portada: vidriera de noche de borde a borde. Lo que se escribe en el armador se rotula en el vidrio, arma la tienda del celular, plotea la camioneta y vuelve en el cierre (`LocalProvider` en `src/components/landing/rotulo.tsx`). Después: cuadra de tiendas de muestra, banda de rubros, el mapa en asfalto, la camioneta sobre lima, precios con filetes (el del medio en lima), preguntas y cierre en lima.
 - Precios de ejemplo siempre marcados como de ejemplo. Sin testimonios ni cifras inventadas.
 - Panel: la primera frase dice qué hay que hacer y el botón lleva ahí. El nombre del local va rotulado en la barra lateral. Cinco secciones en `src/lib/admin-nav.ts`.
 
 ## Movimiento
 - Tres duraciones: `--t-rapido` 160 ms, `--t-medio` 260 ms, `--t-largo` 520 ms. Una curva: `--ease-out-expo`.
 - La portada tiene una sola entrada orquestada: pasada de espátula sobre el cartel (`.plotea`, clip-path), titular, calco del armador (`.calco`), luz sobre el celular (`.luz`) y franja.
-- Atado al scroll con GSAP (`src/components/landing/movimiento.tsx`): la cuadra se corre de costado (en compu sin imán de scroll: el imán la devolvía al principio) y la camioneta hace el reparto por una calle, se hamaca y enciende cada parada (WhatsApp, Instagram, Google, tu panel) al pasarla. Números con `Cuentakilometros`.
-- Armador: el taller del rotulista sobre asfalto. Rollos de vinilo con nombre que se levantan y sueltan una lengüeta, letra de la tienda (los cuatro estilos reales), y en el celular el vinilo nuevo se pasa con espátula sobre el anterior. El celular se inclina hacia el puntero.
+- Atado al scroll con GSAP (`src/components/landing/movimiento.tsx`): la cuadra se corre de costado (en compu sin imán de scroll: el imán la devolvía al principio) y la camioneta hace el reparto por una calle, se hamaca y enciende cada parada (WhatsApp, Instagram, Google, tu panel) al pasarla.
+- Armador: el taller del rotulista sobre asfalto. Rollos de vinilo con nombre que se levantan y sueltan una lengüeta, letra de la tienda (los cuatro estilos reales), y al lado el celular entero con una tienda armada con las piezas de una tienda real (anuncio, portada con foto, beneficios, novedades con precio por transferencia, botón de WhatsApp), que se recorre sola; el anuncio recibe el vinilo nuevo con espátula. El celular se inclina hacia el puntero.
 - El contenido se ve sin JavaScript. Con movimiento reducido no hay desplazamientos: la camioneta queda estacionada y los carteles aparecen enteros.
 - Lo que se usa muchas veces por día en el panel no se anima. El festejo (`.persiana`) aparece una sola vez, al terminar el alta.
 - Tiendas: el aspecto nuevo depende de `conNovedades(slug)`. Roll Up! queda afuera hasta que su dueño lo apruebe.
