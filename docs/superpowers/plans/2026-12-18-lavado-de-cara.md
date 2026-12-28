@@ -1,6 +1,6 @@
 # Lavado de cara: plan
 
-> **Para quien lo ejecute:** una fase por vez, con las skills que indica cada una. Las casillas marcan el avance. Al cerrar cada fase se publica en el VPS y el dueño la mira antes de seguir.
+> **Para quien lo ejecute:** una fase por vez, con las skills que indica cada una. Las casillas marcan el avance. Al cerrar cada fase, el dueño la mira antes de seguir.
 
 **Pedido del dueño (18/12/2026):** la portada sigue pareciendo arcaica, con pocas animaciones y una visual que "no tiene nada que ver" con las páginas que analizamos. Quiere un rediseño hecho con skills de diseño, empezando por impeccable.
 
@@ -19,7 +19,7 @@
 - [ ] Un rato para elegir en la página de decisión (fase 1) y aprobar los bocetos (fase 2).
 
 ## Reglas
-- Rama `v2/p3-ventas`. Nada se corre en local: se publica en el VPS y se prueba en vaztech.com.ar.
+- Se trabaja en una rama y entra a `main` por PR.
 - No se inventan testimonios, cifras ni clientes. Las tiendas y fotos de muestra dicen que son de muestra.
 - Fotos: nunca plantas de cannabis; en el growshop, solo equipos, macetas, sustratos y luces.
 - Roll Up! no cambia de aspecto hasta que el dueño lo apruebe (`src/lib/novedades.ts`).
@@ -69,7 +69,7 @@ En el panel la ambición es precisión y calma: se usa todo el día, desde el ce
 - [ ] `impeccable shape` para el inicio y Pedidos: qué hay que hacer primero y a un toque.
 - [ ] Llevar el resto de las pantallas al estilo nuevo con `impeccable layout`, `typeset` y `polish`, sección por sección (las cinco de `src/lib/admin-nav.ts`).
 - [x] Movimiento solo donde informa: un pedido que cambia de estado, un aviso al guardar. Nada en listas ni formularios de uso diario (`remove-animations` si sobra).
-- [ ] Revisar con una sesión real en el VPS y en un celular real (nunca se hizo).
+- [ ] Revisar con una sesión real y en un celular real (nunca se hizo).
 
 ## Fase 6 · Cierre
 - [x] `impeccable document`: DESIGN.md nuevo a partir de lo construido (reemplaza Vidriera como aspecto; la idea queda).

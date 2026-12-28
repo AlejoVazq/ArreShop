@@ -9,7 +9,7 @@ ArreShop. Primera versión inferida el 2026-12-10; usuarios, posicionamiento y p
 web
 
 ## Stack
-Next.js 15 + PostgreSQL (Prisma). Corre nativo en un VPS propio (systemd + Caddy, sin Docker), en vaztech.com.ar; dominio nuevo previsto: arrecifes.ar.
+Next.js 15 + PostgreSQL (Prisma).
 
 ## Users
 - **Comerciantes de Arrecifes** (provincia de Buenos Aires): indumentaria, almacén, vivero y growshop, gastronomía, barbería, regalería. Poco tiempo y poco conocimiento técnico; manejan la tienda desde el celular, entre cliente y cliente.

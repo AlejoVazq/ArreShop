@@ -11,7 +11,6 @@ El mapa de locales (`/mapa` y la vitrina de la landing) es lo más vistoso de Ar
 - El plano va chato. **Solo los locales afiliados se levantan en 3D.** No hay hitos 3D (iglesia, plaza, río): el usuario aceptó dejar esa idea afuera.
 - Tocar un local lleva directo a su tienda o a su sitio, sin ficha intermedia. Se conserva la entrada animada (vuelo de cámara y velo de color).
 - Nada de librerías nuevas pesadas: todo con MapLibre, que ya está.
-- Se prueba en el VPS (vaztech.com.ar), no en local.
 
 ## Objetivos
 

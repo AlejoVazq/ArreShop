@@ -9,7 +9,7 @@
 **Reemplaza:** las tareas 4 y 5 de `2026-12-10-p4-operacion-pedidos.md` y la dirección "Plano del pueblo" de `DESIGN.md`.
 
 ## Reglas para todo el plan
-- Trabajo en `v2/p3-ventas`. Pruebas en la copia del VPS, no en local. Se publica al cerrar cada entrega.
+- Se trabaja en una rama y entra a `main` por PR.
 - Migraciones solo aditivas. No se restablece ni se edita el contenido de `/rollup`.
 - Credenciales cifradas con `src/lib/crypto.ts` o en `/etc/arreshop/arreshop.env`. Nunca en el repo ni en los registros.
 - Montos en centavos. Textos en voseo. Celular primero: 360, 390 y 1280 px.
