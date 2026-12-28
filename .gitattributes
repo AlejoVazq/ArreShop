@@ -1,0 +1,2 @@
+# Al juntar ramas en local, el registro de cambios conserva las entradas de los dos lados
+CHANGELOG.md merge=union

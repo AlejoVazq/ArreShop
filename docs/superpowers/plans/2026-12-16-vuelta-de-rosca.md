@@ -9,7 +9,7 @@
 **Se suma a** `2026-12-16-superplan-correo-y-rediseno.md`: absorbe B2 (pedidos), B5 (tiendas) y A1 (base de envíos). A2 a A4 siguen ahí, a la espera de las credenciales del correo.
 
 ## Reglas
-- Rama `v2/p3-ventas`. Nada se corre en local: se prueba en el VPS y se publica al cerrar cada entrega.
+- Se trabaja en una rama y entra a `main` por PR, una entrega por vez.
 - Migraciones solo aditivas. Montos en centavos. Textos en voseo. Celular primero (360, 390 y 1280 px).
 - **Roll Up! no cambia de aspecto** hasta que el dueño lo vea: `conNovedades(slug)` en `src/lib/novedades.ts`.
 - **Dominio propio:** sigue en el plan Pro y lo configura el dueño a mano. El texto lo dice: "te lo configuramos nosotros".

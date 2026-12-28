@@ -61,26 +61,13 @@ La demo pública es **SIESTA** (`/ropa-de-muestra`), una marca inventada con el 
 
 Qué fotos pedirle: cada prenda de frente y de espalda sobre fondo liso, una puesta, y un detalle de la tela. Todas con la misma proporción.
 
-### Actualizar la demo SIESTA en el servidor
+### Crear o actualizar las demos
+
+El seed no carga las demos de ropa ni de grow: se crean con scripts, con la base del `.env`.
 
 ```bash
-cd /srv/arreshop/web
-sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-ropa.ts --restablecer'
-```
-
-Sin `--restablecer` solo la crea si no existe.
-
-### Crear las demos de grow en el servidor
-
-En producción el seed no carga demos, así que se crean con un script. Se puede correr las veces que haga falta: si una demo ya existe, no la toca.
-
-```bash
-ssh vps
-cd /srv/arreshop/web
-# demo pública /growshop-de-muestra
-sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts'
-# además, la tienda de Roll Up! con su logo (el archivo se copia a las imágenes subidas, nunca al repo)
-sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/demos-grow.ts --rollup --logo /tmp/rollup-logo.jpg'
+npx tsx scripts/demos-ropa.ts --restablecer   # SIESTA (sin --restablecer solo la crea si no existe)
+npx tsx scripts/demos-grow.ts                 # /growshop-de-muestra (si ya existe, no la toca)
 ```
 
 ### Ponerle fotos a una demo
@@ -88,7 +75,7 @@ sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx t
 Para que una demo no tenga productos sin foto, juntá las fotos en una carpeta, cada una con el nombre del link del producto (por ejemplo `carpa-indoor-80-80-160-cm.jpg`), y corré:
 
 ```bash
-sudo -u arreshop -H bash -c 'set -a; . /etc/arreshop/arreshop.env; set +a; npx tsx scripts/attach-images.ts --store rollup --dir /tmp/fotos'
+npx tsx scripts/attach-images.ts --store <tienda> --dir <carpeta-de-fotos>
 ```
 
 Solo completa los productos que no tienen foto. Las fotos quedan como imágenes subidas de esa tienda, no en el repositorio. **Restablecer la demo las borra**, porque vuelve a las muestras del rubro.
