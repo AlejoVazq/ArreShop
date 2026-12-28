@@ -24,13 +24,17 @@ Si al juntar ramas hay conflicto en este archivo, se quedan **las dos** entradas
 
 ## Sin publicar
 
+_Nada todavía._
+
+---
+
+## Publicado 2026-12-28
+
 ### 2026-12-28 · Alejo · interno(equipo): trabajo de a dos
 - CLAUDE.md con las reglas del proyecto para los dos Claude, este registro de cambios y una plantilla de PR.
 - Se sacaron los planes viejos ya ejecutados (growshop y Roll Up!, mapa vivo, tienda de ropa); siguen en el historial de Git.
 - Ojo: desde ahora nadie trabaja directo en `main`; todo entra por PR y cada PR suma su entrada acá.
 - PR #2
-
----
 
 ## Publicado 2026-12-18
 - **diseño:** identidad "Rotulación" (vinilo de vidriera y camioneta de reparto) en portada, ingreso, alta, 404 y detalles del panel. Paleta asfalto, blanco y lima.
