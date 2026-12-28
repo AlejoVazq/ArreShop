@@ -2,16 +2,19 @@ import { notFound } from "next/navigation";
 import { Check, MessageCircle, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatARS } from "@/lib/domain/money";
+import { fullAddress } from "@/lib/domain/provinces";
+import { trackingPage } from "@/lib/domain/tracking";
 import { ORDER_STATUS, PAYMENT_METHOD } from "@/lib/order-status";
 import { ProductThumb } from "@/components/product-thumb";
 import { CopyField } from "@/components/store/copy-field";
 import { AutoRefresh } from "@/components/store/auto-refresh";
 import { simulationAllowed } from "@/lib/payments/cvu";
 import { cn, formatDateTime, waLink } from "@/lib/utils";
+import { conNovedades } from "@/lib/novedades";
 import { brandBtn } from "@/components/store/styles";
 import { payWithMpAction, retryCvuAction, simulateCvuTransferAction } from "./actions";
 
-export const metadata = { title: "Tu pedido", robots: { index: false } };
+export const metadata = { title: "Tu pedido", robots: { index: false }, referrer: "origin" as const };
 
 const STEPS = ["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED"] as const;
 
@@ -23,7 +26,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   const pending = o.paymentStatus !== "APPROVED" && o.status === "PENDING";
   const steps: readonly string[] = o.shippingType === "PICKUP" ? STEPS.filter((x) => x !== "SHIPPED") : STEPS;
   const idx = steps.indexOf(o.status);
-  const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? " Te paso el comprobante de la transferencia." : ""}`);
+  const wa = waLink(s.whatsapp, `Hola! Hice el pedido #${o.number} por ${formatARS(o.total)}.${o.paymentMethod === "TRANSFER" ? ` Te paso el comprobante de la transferencia.` : ""}`);
   const simulated = simulationAllowed(s);
 
   const stepLabel = (st: string) =>
@@ -32,10 +35,16 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
       {(o.paymentMethod === "CVU" || o.paymentMethod === "MERCADOPAGO") && pending ? <AutoRefresh /> : null}
+      {conNovedades(s.slug) && o.status !== "CANCELED" && Date.now() - o.createdAt.getTime() < 10 * 60_000 ? (
+        <div className="mb-7 flex items-center gap-5 rounded-[6px] bg-[var(--brand)] p-5 text-[var(--brand-contrast)] sm:p-7">
+          <svg viewBox="0 0 48 48" className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 25.5 19 36.5 40 12" pathLength={1} className="tilde" /></svg>
+          <p className="text-[21px] font-bold leading-tight sm:text-[26px]">Listo, {o.contactName.trim().split(/\s+/)[0]}. {s.name} ya tiene tu pedido.</p>
+        </div>
+      ) : null}
       <div className="border-b border-t-line pb-6">
         <p className="tabular text-[14px] text-t-ink-2">Pedido #{o.number} · {formatDateTime(o.createdAt)}</p>
         <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-[-0.02em]">{pending ? "¡Pedido recibido!" : o.status === "CANCELED" ? "Pedido cancelado" : "¡Gracias por tu compra!"}</h1>
-        {pending ? <p className="mt-1 text-t-ink-2">Falta un paso: {o.paymentMethod === "CASH" ? "pagarlo al recibirlo." : "el pago. Abajo tenés los datos."}</p> : null}
+        {pending ? <p className="mt-1 text-t-ink-2">Falta un paso: {o.paymentMethod === "CASH" || o.paymentMethod === "CARD" ? "pagarlo al recibirlo." : "el pago. Abajo tenés los datos."}</p> : null}
       </div>
 
       {o.status !== "CANCELED" ? (
@@ -63,6 +72,13 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
             );
           })}
         </ol>
+      ) : null}
+
+      {o.trackingCode && (o.status === "SHIPPED" || o.status === "DELIVERED") && conNovedades(s.slug) ? (
+        <div className="mt-6">
+          <CopyField label={`Seguimiento${o.carrierName ? ` de ${o.carrierName}` : ""}`} value={o.trackingCode} />
+          {trackingPage(o.carrierName) ? <a href={trackingPage(o.carrierName)!} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[15px] font-semibold underline underline-offset-4">Ver dónde está, en la página de {o.carrierName}</a> : null}
+        </div>
       ) : null}
 
       {pending ? (
@@ -96,16 +112,17 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
           ) : o.paymentMethod === "TRANSFER" ? (
             <>
               <h2 className="text-[19px] font-bold">Transferí para confirmar tu pedido</h2>
-              <p className="mt-1 text-[14.5px] text-t-ink-2">Transferí el monto exacto, con los centavos: así {s.name} identifica tu pago al instante.</p>
+              <p className="mt-1 text-[14.5px] text-t-ink-2">
+                Transferí el total a esta cuenta y mandale el comprobante a {s.name}.
+              </p>
               <div className="mt-4 flex flex-col gap-2">
-                <CopyField label="Monto exacto" value={(o.total / 100).toFixed(2).replace(".", ",")} display={formatARS(o.total)} big />
+                <CopyField label="Monto" big value={(o.total / 100).toFixed(2).replace(".", ",")} display={formatARS(o.total)} />
                 {s.transferAlias ? <CopyField label="Alias" value={s.transferAlias} /> : null}
                 {s.transferCbu ? <CopyField label="CBU / CVU" value={s.transferCbu} /> : null}
               </div>
               <p className="mt-3 text-[14px] text-t-ink-2">
                 {s.transferHolder ? <>Titular: <b>{s.transferHolder}</b>. </> : null}
                 {s.transferBank ? <>Cuenta en {s.transferBank}. </> : null}
-                Referencia: <b>{o.paymentRef}</b>
               </p>
             </>
           ) : o.paymentMethod === "MERCADOPAGO" ? (
@@ -116,6 +133,11 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
                 <input type="hidden" name="token" value={o.publicToken} />
                 <button className="h-12 rounded-[6px] bg-[#009ee3] px-6 font-bold text-white">Ir a pagar {formatARS(o.total)}</button>
               </form>
+            </>
+          ) : o.paymentMethod === "CARD" ? (
+            <>
+              <h2 className="text-[19px] font-bold">Pagás con tarjeta o QR</h2>
+              <p className="mt-1 text-[14.5px] text-t-ink-2">Son {formatARS(o.total)}. Coordiná el pago con {s.name}.</p>
             </>
           ) : (
             <>
@@ -149,7 +171,8 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
         </ul>
         <dl className="tabular space-y-1.5 border-t border-t-line pt-3 text-[15px]">
           <div className="flex justify-between"><dt className="text-t-ink-2">Subtotal</dt><dd>{formatARS(o.subtotal)}</dd></div>
-          {o.discount ? <div className="flex justify-between"><dt className="text-t-ink-2">Descuentos</dt><dd>− {formatARS(o.discount)}</dd></div> : null}
+          {o.promoDiscount ? <div className="flex justify-between gap-4"><dt className="text-t-ink-2">{o.promoName ?? "Promo"}</dt><dd className="shrink-0">− {formatARS(o.promoDiscount)}</dd></div> : null}
+          {o.discount - o.promoDiscount > 0 ? <div className="flex justify-between"><dt className="text-t-ink-2">{o.promoDiscount ? "Otros descuentos" : "Descuentos"}</dt><dd>− {formatARS(o.discount - o.promoDiscount)}</dd></div> : null}
           <div className="flex justify-between"><dt className="text-t-ink-2">{o.shippingLabel}</dt><dd>{o.shippingCost ? formatARS(o.shippingCost) : "Gratis"}</dd></div>
           <div className="flex justify-between border-t border-t-line pt-2 text-[18px] font-bold"><dt>Total</dt><dd>{formatARS(o.total)}</dd></div>
         </dl>
@@ -157,7 +180,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
           <div>
             <p className="font-bold">Entrega</p>
             <p className="text-t-ink-2">{o.shippingLabel}</p>
-            {o.shippingAddress ? <p className="text-t-ink-2">{o.shippingAddress}{o.shippingCity ? `, ${o.shippingCity}` : ""}</p> : null}
+            {o.shippingAddress ? <p className="text-t-ink-2">{fullAddress(o)}</p> : null}
             {o.shippingType === "PICKUP" && s.pickupHours ? <p className="text-t-ink-2">{s.pickupHours}</p> : null}
           </div>
           <div>
@@ -165,7 +188,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ st
             <p className="text-t-ink-2">{PAYMENT_METHOD[o.paymentMethod]}</p>
           </div>
         </div>
-        <p className="mt-4 text-center text-[13.5px] text-t-ink-2">Guardá este link para seguir tu pedido. También te lo mandamos por email.</p>
+        <p className="mt-4 text-center text-[13.5px] text-t-ink-2">Guardá este link para seguir tu pedido.{o.channel === "ONLINE" ? " También te lo mandamos por email." : ""}</p>
       </section>
     </div>
   );

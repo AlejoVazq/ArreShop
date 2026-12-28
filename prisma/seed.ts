@@ -4,6 +4,9 @@ import { randomBytes } from "node:crypto";
 import { DEFAULT_PLANS } from "../src/lib/plans";
 import { slugify } from "../src/lib/domain/slug";
 import { createDemoStore } from "../src/lib/demos";
+import { ensureDemo, GROWSHOP_DEMO } from "../scripts/demos-grow";
+import { ensureRopaDemo } from "../scripts/demos-ropa";
+import { db as appDb } from "../src/lib/db";
 import { appSecretProblem, superadminPasswordProblem } from "../src/lib/domain/guards";
 
 const db = new PrismaClient();
@@ -33,6 +36,9 @@ async function main() {
     await createDemoStore({ name: "Vivero de muestra", slug: "vivero-de-muestra", vertical: "vivero-growshop", primaryColor: "#2F5D3A", whatsapp: "5493415551234", city: "Rosario", note: "Demo de rubro vivero y growshop" });
     console.log("Demo /vivero-de-muestra creada.");
   }
+  // Demo pública de growshop (la misma que crea scripts/demos-grow.ts en producción)
+  if (await ensureDemo(GROWSHOP_DEMO)) console.log("Demo /growshop-de-muestra creada.");
+  if (await ensureRopaDemo()) console.log("Demo /ropa-de-muestra creada.");
   if (await db.store.findUnique({ where: { slug: "la-esquina" } })) {
     console.log("Datos de demo ya cargados.");
     return;
@@ -48,20 +54,20 @@ async function main() {
     data: {
       ownerId: demo.id, slug: "la-esquina", name: "La Esquina", category: "Almacén y dietética", vertical: "almacen",
       description: "Almacén de barrio con productos frescos, dietética y panadería artesanal.",
-      whatsapp: "5493415551234", phone: "341 555-1234", email: "hola@laesquina.com.ar", instagram: "laesquina.almacen",
-      address: "Mitre 1450", city: "Rosario", primaryColor: "#1F6F5C", fontStyle: "moderna",
+      whatsapp: "5493415551234", email: "hola@laesquina.com.ar", instagram: "laesquina.almacen",
+      address: "Mitre 1450", city: "Arrecifes", primaryColor: "#1F6F5C", fontStyle: "moderna",
       bannerTitle: "Lo del barrio, ahora online", bannerText: "Pedí hoy y retiralo en el local o te lo llevamos en el día.",
       announcement: "Envío gratis en compras desde $ 30.000",
       transferEnabled: true, transferAlias: "laesquina.almacen", transferHolder: "Marta Gómez", transferBank: "Mercado Pago", transferDiscount: 10,
       cashEnabled: true, cvuEnabled: true,
-      pickupEnabled: true, pickupAddress: "Mitre 1450, Rosario", pickupHours: "Lun a Sáb de 8 a 21 h", freeShippingFrom: 3000000,
+      pickupEnabled: true, pickupAddress: "Mitre 1450, Arrecifes", pickupHours: "Lun a Sáb de 8 a 21 h", freeShippingFrom: 3000000,
       carrierEnabled: true, carrierName: "Correo Argentino", carrierFlatRate: 790000, carrierDays: "3 a 6 días hábiles",
       onboardingDone: true,
       subscription: { create: { planId: plan.id, status: "ACTIVE", currentPeriodEnd: new Date(Date.now() + 20 * 86400_000) } },
       shippingZones: { create: [
         { name: "Centro", price: 150000, eta: "En el día", sortOrder: 0 },
-        { name: "Echesortu y Alberdi", price: 220000, eta: "En el día", sortOrder: 1 },
-        { name: "Fisherton", price: 300000, eta: "24 h", sortOrder: 2 },
+        { name: "Barrios", price: 220000, eta: "En el día", sortOrder: 1 },
+        { name: "Zona rural", price: 300000, eta: "24 h", sortOrder: 2 },
       ] },
       coupons: { create: [{ code: "BIENVENIDA10", type: "PERCENT", value: 10 }] },
       pages: { create: [
@@ -132,7 +138,7 @@ async function main() {
           storeId: store.id, number, publicToken: tok(), customerId: customer.id, status,
           contactName: name, contactEmail: email, contactPhone: customer.phone,
           shippingType: pickup ? "PICKUP" : "ZONE", shippingLabel: pickup ? "Retiro en el local" : "Envío a Centro",
-          shippingAddress: pickup ? "Mitre 1450, Rosario" : "Córdoba 2200, 3° B", shippingCity: pickup ? null : "Rosario",
+          shippingAddress: pickup ? "Mitre 1450, Arrecifes" : "Córdoba 2200, 3° B", shippingCity: pickup ? null : "Rosario",
           subtotal, discount: 0, shippingCost, total: subtotal + shippingCost, paymentMethod: method,
           paymentStatus: paid ? "APPROVED" : "PENDING", paidAt: paid ? created : null, amountReceived: paid ? subtotal + shippingCost : 0,
           paymentRef: method === "TRANSFER" ? `P${number}` : null,
@@ -149,4 +155,5 @@ async function main() {
   console.log(`Demo lista: tienda /la-esquina · demo@mitienda.local / demo1234 · superadmin ${adminEmail}`);
 }
 
-main().finally(() => db.$disconnect());
+// Las demos usan la conexión de la app: se cierran las dos.
+main().finally(() => Promise.all([db.$disconnect(), appDb.$disconnect()]));

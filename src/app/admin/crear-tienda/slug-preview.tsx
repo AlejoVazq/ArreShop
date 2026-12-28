@@ -17,8 +17,8 @@ export function SlugPreview({ onName, prefix = "", initialName = "" }: { onName?
         <Input id="name" name="name" required value={name} onChange={(e) => { setName(e.target.value); onName?.(e.target.value); }} placeholder="Ej: Vivero Las Rosas" autoFocus />
       </Field>
       <Field label="Dirección de tu tienda" htmlFor="slug" hint="Es el link que vas a compartir con tus clientes.">
-        <div className="flex items-center overflow-hidden rounded-[4px] border border-filete-fuerte bg-white focus-within:border-verde focus-within:ring-4 focus-within:ring-verde/10">
-          <span className="whitespace-nowrap border-r border-filete bg-papel-2 px-3 py-2.5 text-[15px] text-tinta-2">{prefix}</span>
+        <div className="flex items-center overflow-hidden rounded-lg border border-borde-fuerte bg-white focus-within:border-accion focus-within:ring-4 focus-within:ring-accion/10">
+          <span className="whitespace-nowrap border-r border-borde bg-fondo px-3 py-2.5 text-[15px] text-texto-2">{prefix}</span>
           <input
             id="slug"
             name="slug"

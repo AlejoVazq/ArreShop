@@ -24,14 +24,14 @@ export default async function DemosPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           {demos.length ? (
-            <ul className="divide-y divide-filete">
+            <ul className="divide-y divide-borde">
               {demos.map((d) => (
                 <li key={d.id} className="flex flex-col gap-3 p-4 sm:p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[17px] font-bold">{d.name}</p>
-                      <p className="text-[13.5px] text-tinta-2">
-                        <Link href={`/${d.slug}`} className="font-semibold text-verde underline-offset-4 hover:underline" target="_blank">/{d.slug}</Link>
+                      <p className="text-[13.5px] text-texto-2">
+                        <Link href={`/${d.slug}`} className="font-semibold text-accion underline-offset-4 hover:underline" target="_blank">/{d.slug}</Link>
                         {" · "}{d.category ?? "General"}{" · "}<span className="tabular">{d._count.products} productos · {d._count.orders} pedidos</span>
                       </p>
                       {d.demoNote ? <p className="mt-1 text-[14px]">{d.demoNote}</p> : null}
@@ -71,7 +71,7 @@ export default async function DemosPage() {
               </Select>
             </Field>
             <div className="grid grid-cols-[auto_1fr] items-end gap-3">
-              <Field label="Color" htmlFor="d-color"><input id="d-color" type="color" name="primaryColor" defaultValue="#1F6F5C" className="h-11 w-14 cursor-pointer rounded-[4px] border border-filete-fuerte bg-white p-1" /></Field>
+              <Field label="Color" htmlFor="d-color"><input id="d-color" type="color" name="primaryColor" defaultValue="#1F6F5C" className="h-11 w-14 cursor-pointer rounded-lg border border-borde-fuerte bg-white p-1" /></Field>
               <Field label="Logo" htmlFor="d-logo"><Input id="d-logo" type="file" name="logo" accept="image/png,image/jpeg,image/webp" className="py-2" /></Field>
             </div>
             <Field label="WhatsApp" htmlFor="d-wa"><Input id="d-wa" name="whatsapp" inputMode="tel" /></Field>

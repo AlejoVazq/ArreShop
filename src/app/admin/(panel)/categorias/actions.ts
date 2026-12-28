@@ -5,6 +5,56 @@ import { requireStore } from "@/lib/auth";
 import { slugify } from "@/lib/domain/slug";
 import type { ActionResult } from "@/components/ui/action-form";
 import { str } from "@/lib/utils";
+import { createSection, moveSection, renameSection, setCategorySection } from "@/lib/sections";
+
+function refresh(slug: string) {
+  revalidatePath("/admin/categorias");
+  revalidatePath(`/${slug}`, "layout");
+}
+
+export async function createSectionAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { store } = await requireStore();
+  const name = str(fd, "name");
+  if (!name) return { error: "Escribí el nombre de la sección" };
+  await createSection(store.id, name);
+  refresh(store.slug);
+  return { ok: true, message: `Sección "${name}" creada` };
+}
+
+export async function renameSectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  const id = str(fd, "id"), name = str(fd, "name");
+  if (!name) return;
+  await renameSection(store.id, id, name, str(fd, "description") || null);
+  refresh(store.slug);
+}
+
+export async function moveSectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  await moveSection(store.id, str(fd, "id"), str(fd, "dir") === "up" ? "up" : "down");
+  refresh(store.slug);
+}
+
+/** Marca o desmarca la sección entera como solo para mayores de 18. */
+export async function toggleAdultSectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  const s = await db.section.findFirst({ where: { id: str(fd, "id"), storeId: store.id } });
+  if (s) await db.section.update({ where: { id: s.id }, data: { ageRestricted: !s.ageRestricted } });
+  refresh(store.slug);
+}
+
+/** Borra la sección: sus categorías quedan sin sección. */
+export async function deleteSectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  await db.section.deleteMany({ where: { id: str(fd, "id"), storeId: store.id } });
+  refresh(store.slug);
+}
+
+export async function setCategorySectionAction(fd: FormData) {
+  const { store } = await requireStore();
+  await setCategorySection(store.id, str(fd, "id"), str(fd, "sectionId") || null);
+  refresh(store.slug);
+}
 
 async function uniqueCatSlug(storeId: string, name: string, excludeId?: string) {
   const base = slugify(name) || "categoria";

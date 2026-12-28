@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, scryptSync } from "node:crypto";
 import { appSecretProblem } from "./domain/guards";
 
 /** Clave solo para desarrollo/tests: en producción APP_SECRET es obligatoria (ver appSecretProblem). */
@@ -49,4 +49,9 @@ export function safeReadSecret(v: string | null | undefined, context: string): s
     console.error(`[secret] no se pudo leer la credencial (${context})`, e instanceof Error ? e.message : e);
     return null;
   }
+}
+
+/** HMAC-SHA256 con la clave derivada de APP_SECRET (tokens firmados, hashes de códigos). */
+export function hmac(data: string): string {
+  return createHmac("sha256", key()).update(data).digest("base64url");
 }

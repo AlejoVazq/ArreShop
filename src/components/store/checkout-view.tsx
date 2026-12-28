@@ -1,13 +1,18 @@
 "use client";
+import { desplazar } from "@/lib/movimiento";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronDown, Loader2, Lock } from "lucide-react";
 import { useCart } from "./cart";
 import { formatARS } from "@/lib/domain/money";
-import { computeTotals } from "@/lib/domain/cart";
+import { PROVINCES } from "@/lib/domain/provinces";
+import { bestTotals } from "@/lib/domain/cart";
+import { LoyaltyCode, type LoyaltySession } from "./loyalty-code";
+import { refKey } from "./ref-capture";
 import { ProductThumb } from "@/components/product-thumb";
-import { placeOrderAction, quoteCartAction, type Quote } from "@/app/[store]/checkout-actions";
+import { placeOrderAction, quoteCartAction, saveCartDraftAction, type Quote } from "@/app/[store]/checkout-actions";
+import { medir, mideTienda } from "@/lib/medir";
 import { cn } from "@/lib/utils";
 import { brandBtn, wrap } from "./styles";
 
@@ -15,33 +20,58 @@ const input = "h-12 w-full rounded-[6px] border border-t-line-strong bg-white px
 const lbl = "mb-1.5 block text-[14px] font-semibold";
 
 export function CheckoutView({ storeSlug }: { storeSlug: string }) {
-  const { lines, ready, clear, replace } = useCart();
+  const { lines, ready, clear, replace, cartToken } = useCart();
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
   const [adultOk, setAdultOk] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", shippingNotes: "", note: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", province: "", postalCode: "", shippingNotes: "", note: "" });
   const [ship, setShip] = useState("");
   const [pay, setPay] = useState<Quote["payments"][number]["id"] | "">("");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [attempt, setAttempt] = useState(0); // sube con cada rechazo del servidor: se vuelve a cotizar
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [ref, setRef] = useState("");
+  const [loy, setLoy] = useState<(LoyaltySession & { email: string }) | null>(null);
+  const [usePts, setUsePts] = useState(false);
+  useEffect(() => {
+    try { setRef(localStorage.getItem(refKey(storeSlug)) ?? ""); } catch {}
+  }, [storeSlug]);
 
   const items = useMemo(() => lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), [lines]);
   const key = JSON.stringify(items);
+
+  // Cupón del link de recuperación de carrito
+  useEffect(() => {
+    try {
+      const c = sessionStorage.getItem(`mt_coupon_${storeSlug}`);
+      if (c) { setCouponInput(c); setCoupon(c); }
+    } catch {}
+  }, [storeSlug]);
 
   useEffect(() => {
     const saved = localStorage.getItem("mt_buyer");
     if (saved) try { setForm((f) => ({ ...f, ...JSON.parse(saved) })); } catch {}
   }, []);
 
+  // Guarda el borrador (con debounce) al cambiar el contacto o los productos con el checkout abierto.
+  useEffect(() => {
+    if (!ready || !cartToken || !items.length) return;
+    const t = setTimeout(() => {
+      saveCartDraftAction(storeSlug, cartToken, { items, email: form.email || undefined, phone: form.phone || undefined, name: form.name || undefined });
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, cartToken, key, form.email, form.phone, form.name, storeSlug]);
+
   useEffect(() => {
     if (!ready) return;
     if (!items.length) { setLoading(false); return; }
     let alive = true;
-    quoteCartAction(storeSlug, items, coupon || undefined).then((q) => {
+    quoteCartAction(storeSlug, items, coupon || undefined, ref || undefined).then((q) => {
       if (!alive) return;
       setQuote(q);
       setLoading(false);
@@ -53,7 +83,14 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, coupon, storeSlug]);
+  }, [ready, key, coupon, ref, storeSlug, attempt]);
+
+  const medido = useRef(false);
+  useEffect(() => {
+    if (!quote?.lines.length || medido.current) return;
+    medido.current = true;
+    medir(storeSlug, { que: "iniciar", total: quote.subtotal, items: quote.lines.map((l) => ({ id: l.variantId, name: l.name, price: l.price, qty: l.qty })) });
+  }, [quote, storeSlug]);
 
   if (!ready || loading) return <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-t-ink-2" /></div>;
   if (!lines.length && !pending)
@@ -67,29 +104,50 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
 
   const shipOpt = quote.shipping.find((o) => o.id === ship);
   const isTransfer = pay === "TRANSFER" || pay === "CVU";
-  const totals = computeTotals({
+  const { uses, totals } = bestTotals({
     items: quote.lines.map((l) => ({ unitPrice: l.price, qty: l.qty })),
-    shippingCost: shipOpt?.price ?? 0,
-    coupon: quote.coupon,
+    shipping: { withPromo: shipOpt?.price ?? 0, plain: shipOpt?.pricePlain ?? 0 },
+    promoDiscount: quote.promo.discount,
+    coupon: quote.coupon ?? (quote.referralOk && quote.loyalty ? { type: "PERCENT", value: quote.loyalty.referredDiscountPercent } : null),
     extraPercentOff: isTransfer ? quote.transferDiscount : 0,
   });
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const usesPromo = uses === "promo";
+  const promoOff = usesPromo ? quote.promo.discount : 0;
+  // Puntos: el saldo se confirmó con el código para este email; el servidor vuelve a validar todo.
+  const lc = quote.loyalty;
+  const loyOk = !!(lc && loy && loy.email === form.email.trim().toLowerCase());
+  const ptsCap = lc && loyOk
+    ? Math.min(loy!.balance, Math.floor(((totals.subtotal - promoOff) * lc.maxRedeemPercent) / 100 / lc.pointValueCents), Math.floor((totals.subtotal - totals.discount) / lc.pointValueCents))
+    : 0;
+  const pts = lc && usePts && ptsCap >= lc.minRedeem && ptsCap > 0 ? ptsCap : 0;
+  if (pts && lc) {
+    totals.discount += pts * lc.pointValueCents;
+    totals.total -= pts * lc.pointValueCents;
+  }
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const needsAdult = quote.lines.some((l) => l.adult);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city }));
+    localStorage.setItem("mt_buyer", JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city, province: form.province, postalCode: form.postalCode }));
     start(async () => {
-      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined });
+      const r = await placeOrderAction(storeSlug, { items, ...form, shippingOptionId: ship, paymentMethod: pay, coupon: coupon || undefined, adultConfirmed: needsAdult ? adultOk : undefined, cartToken: cartToken || undefined, loyaltyToken: pts ? loy?.token : undefined, pointsToUse: pts || undefined, referralCode: ref || undefined, promoDiscount: quote?.promo.discount });
       if ("error" in r) {
         setError(r.error);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setAttempt((n) => n + 1);
+        window.scrollTo({ top: 0, behavior: desplazar() });
         return;
       }
+      const mide = mideTienda(storeSlug);
+      medir(storeSlug, { que: "comprar", total: totals.total, pedido: r.ref, items: quote!.lines.map((l) => ({ id: l.variantId, name: l.name, price: l.price, qty: l.qty })) });
       clear();
-      if (r.external) window.location.href = r.url;
+      if (mide) {
+        // Se deja salir la medición y se entra al pedido con una carga nueva: su dirección es privada y no se mide.
+        await new Promise((ok) => setTimeout(ok, 500));
+        window.location.href = r.url;
+      } else if (r.external) window.location.href = r.url;
       else router.push(r.url);
     });
   }
@@ -148,10 +206,13 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
               <button type="button" onClick={() => setCoupon(couponInput.trim())} className="h-11 shrink-0 rounded-[6px] border-[1.5px] border-t-ink px-4 text-[14px] font-bold hover:bg-t-soft">Aplicar</button>
             </div>
             {quote.couponError ? <p className="mt-2 text-[13.5px] font-medium text-bad">{quote.couponError}</p> : null}
-            {quote.coupon ? <p className="mt-2 text-[13.5px] font-medium text-ok">Cupón {quote.coupon.code} aplicado</p> : null}
+            {quote.coupon && !usesPromo ? <p className="mt-2 text-[13.5px] font-medium text-ok">Cupón {quote.coupon.code} aplicado</p> : null}
+            {quote.coupon && usesPromo ? <p className="mt-2 text-[13.5px] text-t-ink-2">El cupón {quote.coupon.code} no se suma a las promos. Te dejamos la promo, que te conviene más.</p> : null}
+            {!quote.coupon && !usesPromo && quote.referralOk && lc ? <p className="mt-2 text-[13.5px] font-medium text-ok">{lc.referredDiscountPercent}% off por invitación, si es tu primera compra</p> : null}
             <dl className="tabular mt-4 space-y-2 border-t border-t-line pt-4 text-[15px]">
               <div className="flex justify-between"><dt className="text-t-ink-2">Subtotal</dt><dd>{formatARS(totals.subtotal)}</dd></div>
-              {totals.discount > 0 ? <div className="flex justify-between text-ok"><dt>Descuentos</dt><dd>− {formatARS(totals.discount)}</dd></div> : null}
+              {promoOff ? <div className="flex justify-between gap-4 text-ok"><dt className="min-w-0">{quote.promo.names.join(" + ")}</dt><dd className="shrink-0">− {formatARS(promoOff)}</dd></div> : null}
+              {totals.discount - promoOff > 0 ? <div className="flex justify-between text-ok"><dt>{promoOff ? "Otros descuentos" : "Descuentos"}</dt><dd>− {formatARS(totals.discount - promoOff)}</dd></div> : null}
               <div className="flex justify-between"><dt className="text-t-ink-2">Envío</dt><dd>{shipOpt ? (totals.shipping ? formatARS(totals.shipping) : "Gratis") : "—"}</dd></div>
               <div className="flex justify-between border-t border-t-line pt-3 text-[19px] font-bold"><dt>Total</dt><dd>{formatARS(totals.total)}</dd></div>
             </dl>
@@ -174,14 +235,25 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
             ) : (
               <div className="flex flex-col gap-2">
                 {quote.shipping.map((o) => (
-                  <Radio key={o.id} name="ship" checked={ship === o.id} onChange={() => setShip(o.id)} title={o.label} detail={o.detail} right={o.price ? formatARS(o.price) : "Gratis"} />
+                  <Radio key={o.id} name="ship" checked={ship === o.id} onChange={() => setShip(o.id)} title={o.label} detail={o.detail} right={(usesPromo ? o.price : o.pricePlain) ? formatARS(usesPromo ? o.price : o.pricePlain) : "Gratis"} />
                 ))}
               </div>
             )}
             {shipOpt?.needsAddress ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="sm:col-span-2"><span className={lbl}>Dirección (calle, número, piso)</span><input className={input} value={form.address} onChange={set("address")} autoComplete="street-address" required /></label>
-                <label><span className={lbl}>Localidad</span><input className={input} value={form.city} onChange={set("city")} autoComplete="address-level2" /></label>
+                <label><span className={lbl}>Localidad</span><input className={input} value={form.city} onChange={set("city")} autoComplete="address-level2" required={shipOpt.askPostal} /></label>
+                {shipOpt.askPostal ? (
+                  <>
+                    <label><span className={lbl}>Código postal</span><input className={cn(input, "tabular")} value={form.postalCode} onChange={set("postalCode")} autoComplete="postal-code" maxLength={8} placeholder="2740" required /></label>
+                    <label><span className={lbl}>Provincia</span>
+                      <select className={input} value={form.province} onChange={set("province")} required>
+                        <option value="" disabled>Elegí tu provincia</option>
+                        {Object.entries(PROVINCES).sort((a, b) => a[1].localeCompare(b[1], "es")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      </select>
+                    </label>
+                  </>
+                ) : null}
                 <label><span className={lbl}>Indicaciones (opcional)</span><input className={input} value={form.shippingNotes} onChange={set("shippingNotes")} placeholder="Timbre, entre calles…" /></label>
               </div>
             ) : null}
@@ -197,6 +269,25 @@ export function CheckoutView({ storeSlug }: { storeSlug: string }) {
                 ))}
               </div>
             )}
+            {lc ? (
+              <div className="mt-5 rounded-[6px] border border-t-line p-4">
+                <p className="font-semibold">¿Tenés puntos en esta tienda?</p>
+                {loyOk ? (
+                  ptsCap >= lc.minRedeem && ptsCap > 0 ? (
+                    <label className="mt-3 flex cursor-pointer items-start gap-3 text-[15px]">
+                      <input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-t-ink)]" />
+                      <span>Usar <b className="tabular">{ptsCap}</b> de tus {loy!.balance} puntos: <b className="tabular text-ok">− {formatARS(ptsCap * lc.pointValueCents)}</b></span>
+                    </label>
+                  ) : (
+                    <p className="mt-2 text-[14px] text-t-ink-2">Tenés {loy!.balance} puntos. Se pueden usar desde {lc.minRedeem} y hasta el {lc.maxRedeemPercent}% de la compra.</p>
+                  )
+                ) : form.email.trim() ? (
+                  <div className="mt-3"><LoyaltyCode key={form.email.trim().toLowerCase()} storeSlug={storeSlug} email={form.email.trim()} onVerified={(s, email) => { setLoy({ ...s, email }); setUsePts(true); }} /></div>
+                ) : (
+                  <p className="mt-2 text-[14px] text-t-ink-2">Poné tu email arriba y te mandamos un código para usarlos.</p>
+                )}
+              </div>
+            ) : null}
             <label className="mt-4 block"><span className={lbl}>¿Algo que quieras aclarar? (opcional)</span><textarea className={cn(input, "h-auto py-3")} rows={2} value={form.note} onChange={set("note")} /></label>
           </Step>
 

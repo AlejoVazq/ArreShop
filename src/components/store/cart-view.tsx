@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "./cart";
+import { PromoHint, PromoRow, useCartPromo } from "./cart-promo";
+import { FilaCarrito, Pulso } from "./salida";
 import { QtyStepper } from "./controls";
 import { brandBtn, wrap } from "./styles";
 import { cn } from "@/lib/utils";
@@ -10,7 +12,8 @@ import { formatARS } from "@/lib/domain/money";
 import { ProductThumb } from "@/components/product-thumb";
 import { quoteCartAction } from "@/app/[store]/checkout-actions";
 
-export function CartView({ storeSlug }: { storeSlug: string }) {
+export function CartView({ storeSlug, hasPromos }: { storeSlug: string; hasPromos: boolean }) {
+  const promo = useCartPromo(storeSlug, hasPromos);
   const { lines, ready, setQty, remove, subtotal, replace } = useCart();
   const synced = useRef(false);
 
@@ -38,9 +41,11 @@ export function CartView({ storeSlug }: { storeSlug: string }) {
     <div className={cn(wrap, "max-w-5xl py-8 sm:py-10")}>
       <h1 className="border-b border-t-line pb-4 text-[28px] font-bold tracking-[-0.02em] sm:text-[34px]">Tu carrito</h1>
       <div className="mt-2 grid gap-8 md:grid-cols-[1fr_340px]">
+        <div>
+        {promo?.hint ? <div className="mt-4"><PromoHint promo={promo} /></div> : null}
         <ul className="divide-y divide-t-line">
           {lines.map((l) => (
-            <li key={l.variantId} className="flex gap-4 py-5">
+            <FilaCarrito key={l.variantId} className="flex gap-4 py-5" onQuitar={() => remove(l.variantId)}>{(quitar) => (<>
               <Link href={`/${storeSlug}/productos/${l.slug}`} className="w-20 shrink-0 sm:w-24">
                 <ProductThumb url={l.image} name={l.name} rounded="rounded-[4px]" />
               </Link>
@@ -55,20 +60,22 @@ export function CartView({ storeSlug }: { storeSlug: string }) {
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-3">
                   <QtyStepper size="sm" qty={l.qty} max={l.maxStock} onChange={(q) => setQty(l.variantId, q)} />
-                  <button onClick={() => remove(l.variantId)} className="flex h-10 items-center gap-1.5 px-1 text-[14px] text-t-ink-2 hover:text-t-ink">
+                  <button onClick={quitar} className="flex h-10 items-center gap-1.5 px-1 text-[14px] text-t-ink-2 hover:text-t-ink">
                     <Trash2 className="h-4 w-4" /> Quitar
                   </button>
                 </div>
               </div>
-            </li>
+            </>)}</FilaCarrito>
           ))}
         </ul>
+        </div>
         <aside className="self-start rounded-[6px] border border-t-line p-5 md:sticky md:top-32 md:mt-5">
+          <PromoRow promo={promo} />
           <div className="flex items-baseline justify-between">
             <span className="text-[16px]">Subtotal</span>
-            <span className="tabular text-[20px] font-bold">{formatARS(subtotal)}</span>
+            <Pulso className="tabular text-[20px] font-bold">{formatARS(subtotal - (promo?.discount ?? 0))}</Pulso>
           </div>
-          <p className="mt-1 text-[13.5px] text-t-ink-2">El envío y los descuentos se calculan en el siguiente paso.</p>
+          <p className="mt-1 text-[13.5px] text-t-ink-2">{hasPromos ? "El envío y los demás descuentos" : "El envío y los descuentos"} se calculan en el siguiente paso.</p>
           <Link href={`/${storeSlug}/checkout`} className={cn(brandBtn, "mt-5 w-full")}>Iniciar compra</Link>
           <Link href={`/${storeSlug}/productos`} className="mt-2 flex h-11 items-center justify-center text-[14.5px] font-semibold underline underline-offset-4">
             Seguir comprando

@@ -8,9 +8,3 @@ export function reconcileCvuPayment(order: PayState, credited: number): Reconcil
   return { action: amountReceived >= order.total ? "approve" : "partial", amountReceived };
 }
 
-/** Suma 1..99 centavos determinísticos para que cada transferencia sea fácil de identificar. */
-export function uniqueTransferAmount(total: number, seed: string): number {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return total + (h % 99) + 1;
-}

@@ -37,4 +37,36 @@ describe("productos +18 en el checkout", () => {
     await order(s.slug, p.variants[0].id);
     expect(await db.order.count({ where: { storeId: s.id } })).toBe(1);
   });
+
+  it("una sección +18 alcanza aunque producto y categoría no estén marcados", async () => {
+    const s = await makeStore();
+    const sec = await db.section.create({ data: { storeId: s.id, name: "Grow", slug: "grow", ageRestricted: true } });
+    const cat = await db.category.create({ data: { storeId: s.id, name: "Indoor", slug: "indoor", sectionId: sec.id } });
+    const p = await makeProduct(s.id);
+    await db.product.update({ where: { id: p.id }, data: { categoryId: cat.id } });
+    await expect(order(s.slug, p.variants[0].id)).rejects.toThrow(new CheckoutError("Tenés que confirmar que sos mayor de 18 para comprar estos productos"));
+    await order(s.slug, p.variants[0].id, true);
+    expect(await db.order.count({ where: { storeId: s.id } })).toBe(1);
+  });
+
+  it("un combo con un producto +18 pide la edad", async () => {
+    const s = await makeStore();
+    const a = await makeProduct(s.id);
+    await db.product.update({ where: { id: a.id }, data: { ageRestricted: true } });
+    const b = await db.product.create({
+      data: {
+        storeId: s.id, name: "Combo", slug: "combo", price: 100000, kind: "BUNDLE",
+        variants: { create: [{ title: "", optionValues: [], stock: null }] },
+        bundleItems: { create: [{ variantId: a.variants[0].id, qty: 1 }] },
+      },
+      include: { variants: true },
+    });
+    await expect(order(s.slug, b.variants[0].id)).rejects.toThrow(/mayor de 18/);
+  });
+
+  it("en una tienda adultOnly todo pide la edad", async () => {
+    const s = await makeStore({ adultOnly: true });
+    const p = await makeProduct(s.id);
+    await expect(order(s.slug, p.variants[0].id)).rejects.toThrow(/mayor de 18/);
+  });
 });

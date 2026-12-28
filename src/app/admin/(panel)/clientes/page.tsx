@@ -29,9 +29,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title="Clientes" description="Todas las personas que te compraron. Se agregan solos con cada pedido." />
       <Card>
-        <form className="border-b border-filete p-3">
+        <form className="border-b border-borde p-3">
           <div className="relative max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-2" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-2" />
             <Input name="q" defaultValue={q} placeholder="Buscar por nombre, email o teléfono" className="pl-9" />
           </div>
         </form>
@@ -39,18 +39,18 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <EmptyState icon={<Users className="h-6 w-6" />} title={q ? "Sin resultados" : "Todavía no tenés clientes"} text={q ? "Probá con otra búsqueda." : "Con tu primera venta, el cliente aparece acá con su historial."} />
         ) : (
           <>
-            <ul className="divide-y divide-filete md:hidden">
+            <ul className="divide-y divide-borde md:hidden">
               {rows.map(({ c, total, last, wa }) => (
                 <li key={c.id} className="flex items-center gap-3 px-4 py-3.5">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.name}</span>
-                    <span className="block truncate text-[13px] text-tinta-2">{c.email}</span>
+                    <span className="block truncate text-[13px] text-texto-2">{c.email}</span>
                     <span className="tabular mt-1 block text-[13px]">
-                      {c.orders.length} {c.orders.length === 1 ? "compra" : "compras"} · <b>{formatARS(total)}</b>{last ? <span className="text-tinta-2"> · última {formatDate(last)}</span> : null}
+                      {c.orders.length} {c.orders.length === 1 ? "compra" : "compras"} · <b>{formatARS(total)}</b>{last ? <span className="text-texto-2"> · última {formatDate(last)}</span> : null}
                     </span>
                   </span>
                   {wa ? (
-                    <a href={wa} target="_blank" rel="noreferrer" aria-label={`Escribir a ${c.name} por WhatsApp`} className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] text-ok hover:bg-ok-soft">
+                    <a href={wa} target="_blank" rel="noreferrer" aria-label={`Escribir a ${c.name} por WhatsApp`} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ok hover:bg-ok-soft">
                       <MessageCircle className="h-5 w-5" />
                     </a>
                   ) : null}
@@ -73,14 +73,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                     <tr key={c.id}>
                       <Td>
                         <span className="block font-semibold">{c.name}</span>
-                        <span className="text-[13px] text-tinta-2">{c.email}</span>
+                        <span className="text-[13px] text-texto-2">{c.email}</span>
                       </Td>
                       <Td numeric>{c.orders.length}</Td>
                       <Td numeric className="font-semibold">{formatARS(total)}</Td>
-                      <Td className="text-tinta-2">{last ? formatDate(last) : "—"}</Td>
+                      <Td className="text-texto-2">{last ? formatDate(last) : "—"}</Td>
                       <Td className="text-right">
                         {wa ? (
-                          <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-[4px] px-2.5 text-[13px] font-semibold text-ok hover:bg-ok-soft">
+                          <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-ok hover:bg-ok-soft">
                             <MessageCircle className="h-4 w-4" /> WhatsApp
                           </a>
                         ) : null}

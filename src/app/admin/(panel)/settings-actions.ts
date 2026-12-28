@@ -1,10 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { homeBlocks } from "@/lib/domain/home-blocks";
 import { requireStore } from "@/lib/auth";
+import { postalCode } from "@/lib/domain/provinces";
 import { parseARS } from "@/lib/domain/money";
 import { isReservedSlug, slugify } from "@/lib/domain/slug";
 import { saveUpload } from "@/lib/upload";
+import { asStoreStyle } from "@/lib/store-style";
 import { cvuAvailableFor } from "@/lib/payments/cvu";
 import { encryptSecret } from "@/lib/crypto";
 import type { ActionResult } from "@/components/ui/action-form";
@@ -32,22 +36,37 @@ export async function saveDesignAction(_: ActionResult, fd: FormData): Promise<A
   const font = str(fd, "fontStyle");
   const logo = await maybeUpload(fd, "logo", store.id);
   const banner = await maybeUpload(fd, "banner", store.id);
+  const bannerMobile = await maybeUpload(fd, "bannerMobile", store.id);
   if (logo && typeof logo === "object") return logo;
   if (banner && typeof banner === "object") return banner;
+  if (bannerMobile && typeof bannerMobile === "object") return bannerMobile;
   await db.store.update({
     where: { id: store.id },
     data: {
       primaryColor: color,
-      fontStyle: ["moderna", "clasica", "amigable"].includes(font) ? font : "moderna",
+      fontStyle: asStoreStyle(font),
       announcement: optStr(fd, "announcement"),
+      adultOnly: bool(fd, "adultOnly"),
       bannerTitle: optStr(fd, "bannerTitle"),
       bannerText: optStr(fd, "bannerText"),
       ...(logo !== undefined ? { logoUrl: logo as string | null } : {}),
       ...(banner !== undefined ? { bannerUrl: banner as string | null } : {}),
+      ...(bannerMobile !== undefined ? { bannerMobileUrl: bannerMobile as string | null } : {}),
     },
   });
   done(store.slug);
   return ok("Diseño guardado. Mirá cómo quedó en tu tienda.");
+}
+
+export async function saveHomeBlocksAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { store } = await requireStore();
+  let sent: unknown;
+  try { sent = JSON.parse(str(fd, "blocks")); } catch { return { error: "No pudimos leer el orden. Recargá la página y probá de nuevo." }; }
+  const blocks = homeBlocks(sent, asStoreStyle(store.fontStyle));
+  if (!blocks.some((b) => b.on)) return { error: "Dejá al menos un bloque a la vista" };
+  await db.store.update({ where: { id: store.id }, data: { homeBlocks: blocks as unknown as Prisma.InputJsonValue } });
+  done(store.slug);
+  return ok("Listo, tu portada quedó con ese orden.");
 }
 
 export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -70,6 +89,7 @@ export async function savePaymentsAction(_: ActionResult, fd: FormData): Promise
     where: { id: store.id },
     data: {
       transferEnabled, transferAlias: alias, transferCbu: cbu, transferHolder: optStr(fd, "transferHolder"), transferBank: optStr(fd, "transferBank"),
+      installments: [2, 3, 6, 9, 12].includes(Number(str(fd, "installments"))) ? Number(str(fd, "installments")) : 0,
       transferDiscount: Math.min(50, Math.max(0, isNaN(disc) ? 0 : disc)),
       cashEnabled: cash, cvuEnabled: cvu, mpEnabled, mpAccessToken, mpPublicKey: optStr(fd, "mpPublicKey"),
     },
@@ -86,12 +106,16 @@ export async function saveShippingAction(_: ActionResult, fd: FormData): Promise
   const flat = parseARS(str(fd, "carrierFlatRate"));
   if (carrierEnabled && flat === null) return { error: "Poné el costo del envío por correo" };
   const free = parseARS(str(fd, "freeShippingFrom"));
+  const origin = postalCode(str(fd, "originPostalCode"));
+  if (str(fd, "originPostalCode") && !origin) return { error: "Revisá el código postal: son 4 números" };
+  const weight = Math.round(Number(str(fd, "defaultWeightGrams")));
+  if (!(weight >= 1 && weight <= 100_000)) return { error: "El peso por defecto va en gramos, por ejemplo 500" };
   await db.store.update({
     where: { id: store.id },
     data: {
       pickupEnabled, pickupAddress: optStr(fd, "pickupAddress"), pickupHours: optStr(fd, "pickupHours"),
       freeShippingFrom: free && free > 0 ? free : null,
-      carrierEnabled, carrierName: optStr(fd, "carrierName"), carrierFlatRate: flat, carrierDays: optStr(fd, "carrierDays"),
+      carrierEnabled, carrierName: optStr(fd, "carrierName"), carrierFlatRate: flat, carrierDays: optStr(fd, "carrierDays"), originPostalCode: origin, defaultWeightGrams: weight,
     },
   });
   done(store.slug);

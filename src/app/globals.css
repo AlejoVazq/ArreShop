@@ -1,29 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-saira), ui-sans-serif, system-ui, sans-serif;
 
-  /* Plano del pueblo — ver DESIGN.md */
-  --color-plano: #e7eae3; /* fondo del plano: calles */
-  --color-manzana: #d6dbd1; /* manzanas */
-  --color-papel: #fafbf8; /* superficies de trabajo */
-  --color-papel-2: #eef0eb; /* fondo del panel */
-  --color-tinta: #1d2a24; /* texto */
-  --color-tinta-2: #4e5b53; /* texto secundario (5:1 sobre manzana) */
-  --color-verde: #1f6b4a; /* el local: única acción */
-  --color-verde-osc: #17543a;
-  --color-zona: #dde8e0; /* zona de envío / tinte de selección */
-  --color-calle: #2b5a86; /* enlaces y referencias informativas */
-  --color-filete: #cbd2c7; /* filetes del plano */
-  --color-filete-fuerte: #7f8a82; /* bordes de campos (3:1) */
+  /* Rotulación (ver DESIGN.md): chapa blanca, asfalto y vinilos de corte a bloque entero */
+  --color-superficie: #ffffff;
+  --color-fondo: #f2f3f5;
+  --color-relleno: #e6e8ec;
+  --color-texto: #111318;
+  --color-texto-2: #555a65; /* 6.6:1 sobre fondo */
+  --color-borde: #e2e4e9;
+  --color-borde-fuerte: #81868f; /* bordes de campos, 3.6:1 */
+  --color-asfalto: #14161b;
+  --color-asfalto-2: #1f222a;
+  --color-niebla: #b9bec9; /* texto secundario sobre asfalto, 9:1 */
+  /* Marca: asfalto, blanco y lima. La lima nunca es texto sobre blanco:
+     va de relleno con letra asfalto, o como letra/contorno sobre asfalto. */
+  --color-lima: #c6f432;
+  --color-lima-fuerte: #b4e021;
+  --color-lima-suave: #f1fbd2;
+  --color-accion: #14161b; /* botones secundarios y textos de acción: asfalto */
+  --color-accion-fuerte: #2a2e37;
+  --color-accion-suave: #eceef1;
+  --color-enlace: #151515;
 
-  --color-ok: #2c6e2f;
-  --color-ok-soft: #e1ecdd;
-  --color-warn: #8f5300;
-  --color-warn-soft: #f5ead6;
+  --color-ok: #14713a;
+  --color-ok-soft: #dcf5e4;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #ffedc9;
   --color-bad: #b42318;
-  --color-bad-soft: #f8e4e1;
+  --color-bad-soft: #fde4e1;
 
   /* Tienda pública: neutros sin tinte, el color lo pone --brand de cada comercio */
   --color-t-ink: #1a1c1b;
@@ -32,18 +39,25 @@
   --color-t-line-strong: #8b908d; /* bordes de campos, 3.2:1 */
   --color-t-soft: #f4f4f2;
 
-  --radius-control: 4px;
-  --radius-card: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
   --shadow-card: none;
-  --shadow-lift: 0 14px 32px -14px rgb(29 42 36 / 0.4), 0 2px 6px rgb(29 42 36 / 0.08);
+  --shadow-lift: 0 14px 32px -14px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.08);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Movimiento (ver DESIGN.md): tres duraciones y una sola curva, --ease-out-expo */
+:root {
+  --t-rapido: 160ms; /* responder al toque */
+  --t-medio: 260ms; /* algo entra, sale o cambia de estado */
+  --t-largo: 520ms; /* mostrar o festejar, pocas veces */
+}
+
 @layer base {
   html {
-    color: var(--color-tinta);
-    background: var(--color-papel);
+    color: var(--color-texto);
+    background: var(--color-superficie);
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
@@ -52,13 +66,17 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--color-zona);
-    color: var(--color-tinta);
+    background: var(--color-lima);
+    color: var(--color-texto);
   }
   :focus-visible {
-    outline: 2px solid var(--color-verde);
+    outline: 2px solid var(--color-accion);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+  .bg-asfalto :focus-visible,
+  .bg-texto :focus-visible {
+    outline-color: var(--color-lima);
   }
   a {
     text-underline-offset: 3px;
@@ -67,13 +85,15 @@
   select,
   textarea {
     font-size: 16px; /* evita zoom en iOS */
-    caret-color: var(--color-verde);
+    caret-color: var(--color-accion);
   }
   * {
-    scrollbar-color: var(--color-filete-fuerte) transparent;
+    scrollbar-color: var(--color-borde-fuerte) transparent;
     scrollbar-width: thin;
   }
-  .tabular {
+  /* Solo en tiendas: en Schibsted las cifras tabulares separan el punto de los miles ("9 . 900") */
+  .store-theme .tabular,
+  .store-theme.tabular {
     font-variant-numeric: tabular-nums;
   }
   h1,
@@ -86,93 +106,167 @@
   }
 }
 
-/* Tipografía: Archivo con su eje de ancho */
+/* Títulos de la plataforma */
 .font-display {
   font-family: var(--font-display);
-  font-stretch: 88%;
-  font-variation-settings: "wdth" 88;
-  font-weight: 850;
+  font-weight: 800;
+  font-stretch: 100%;
   letter-spacing: -0.02em;
 }
-/* Rótulo de plano: nombres de calle, referencias, encabezados de tabla */
-.font-rotulo {
-  font-stretch: 75%;
-  font-variation-settings: "wdth" 75;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-}
-
-/* Superficie de plano: manzanas separadas por calles. Es el mapa, no una trama decorativa. */
-.plano-surface {
-  --cuadra: 118px;
-  --calle: 14px;
-  background-color: var(--color-plano);
-  background-image:
-    linear-gradient(90deg, var(--color-plano) 0 var(--calle), transparent var(--calle)),
-    linear-gradient(var(--color-plano) 0 var(--calle), transparent var(--calle)),
-    linear-gradient(var(--color-manzana), var(--color-manzana));
-  background-size: var(--cuadra) var(--cuadra);
-}
-
-/* Recuadro de referencias: el panel con filete del plano */
-.recuadro {
-  background: var(--color-papel);
-  border: 1.5px solid var(--color-tinta);
-}
-
-/* Marcador: globo de texto con punta, como el rótulo de un local en el plano.
- */
-.marcador {
+/* Rotulado: vinilo de corte, itálico y ancho, con una segunda capa desplazada (--contorno).
+   Necesita data-texto con el mismo texto para dibujar la capa de atrás. */
+.rotulo {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  background: var(--color-tinta);
-  color: var(--color-papel);
-  padding: 0.35em 0.7em;
-  font-weight: 700;
-  line-height: 1.15;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
-.marcador::after {
+.rotulo::before {
+  content: attr(data-texto);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--contorno, var(--color-lima));
+  -webkit-text-stroke: 0.1em var(--contorno, var(--color-lima));
+  paint-order: stroke fill;
+  transform: translate(0.05em, 0.055em);
+  pointer-events: none;
+}
+/* Carrusel infinito (Marquesina): dos copias, media vuelta y de nuevo */
+@keyframes marquesina { to { transform: translateX(-50%); } }
+.marquesina { display: flex; width: max-content; animation: marquesina var(--dur, 40s) linear infinite; }
+.marquesina-reves { animation-direction: reverse; }
+.marquesina:hover { animation-play-state: paused; }
+/* Logo al cargar: se plotea y después se estira el filete lima */
+@keyframes logo-filete { from { background-size: 0% 0.24em; } to { background-size: 100% 0.24em; } }
+.logo-filete { background: linear-gradient(var(--color-lima), var(--color-lima)) no-repeat left bottom / 100% 0.24em; }
+.logo-entra { animation: plotea 800ms var(--ease-out-expo) 100ms both; }
+.logo-entra .logo-filete { animation: logo-filete 520ms var(--ease-out-expo) 750ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .marquesina, .logo-entra, .logo-entra .logo-filete { animation: none; }
+  .vinilo-pasa, .recorre { animation: none; }
+  .espatula { display: none; }
+  .celular-gira > .celular { transform: none; }
+}
+/* Pasada de espátula: el vinilo se pega de izquierda a derecha */
+@keyframes plotea { from { clip-path: inset(-0.2em 100% -0.3em -0.2em); } to { clip-path: inset(-0.2em -0.3em -0.3em -0.2em); } }
+.plotea { animation: plotea 900ms var(--ease-out-expo) both; }
+.plotea-espera { clip-path: inset(-0.2em 100% -0.3em -0.2em); }
+.plotea-espera.plotea { clip-path: none; }
+/* Calco pegado en el vidrio */
+@keyframes calco { from { opacity: 0; transform: translateY(14px) rotate(-1.2deg) scale(1.02); } }
+.calco { animation: calco 700ms var(--ease-out-expo) both; }
+/* Reflejos del vidrio de la vidriera: dos franjas inclinadas que se corren con el puntero */
+.vidriera-vidrio::after {
   content: "";
   position: absolute;
-  left: 0.9em;
-  bottom: -0.5em;
-  border: 0.5em solid transparent;
-  border-top-color: var(--color-tinta);
-  border-bottom: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.07) 30% 37%, transparent 37% 39%, rgb(255 255 255 / 0.05) 39% 40.5%, transparent 40.5%);
+  transform: translateX(var(--reflejo, 0px));
+  transition: transform 1200ms var(--ease-out-expo);
 }
-/* El momento propio: el marcador se planta (pedido pagado, tienda abierta). */
-@keyframes marcador-planta {
-  0% {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(1px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.marcador-planta {
-  animation: marcador-planta 520ms var(--ease-out-expo) 300ms both;
+/* Luz de vidriera sobre lo exhibido */
+@keyframes enciende { from { opacity: 0; } }
+.luz { animation: enciende 1400ms ease-out 300ms both; }
+
+/* Panel: la acción es negra y el color es el de la tienda (--brand, puesto por el layout).
+   Así el rojo queda solo para errores. */
+.panel {
+  --color-accion: #151515;
+  --color-accion-fuerte: #383838;
+  --color-accion-suave: #ededed;
 }
 
-/* Zona de envío: área punteada que se dibuja */
-.zona {
-  background: rgb(31 107 74 / 0.12);
-  border: 1.5px dashed var(--color-verde);
+/* Entradas. El contenido nunca depende de esto para verse. */
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+.entra { animation: entra var(--t-medio) var(--ease-out-expo) both; }
+.arma > * { animation: entra var(--t-largo) var(--ease-out-expo) both; }
+.arma > *:nth-child(2) { animation-delay: 60ms; }
+.arma > *:nth-child(3) { animation-delay: 120ms; }
+.arma > *:nth-child(4) { animation-delay: 180ms; }
+
+/* Títulos de la portada: suben al bajar la página. Sin opacidad, para que siempre se lean. */
+/* (.sube se retiró: corría los títulos sobre el texto de abajo) */
+
+/* Celular de la portada */
+.celular {
+  width: min(330px, 100%);
+  height: 668px;
+  padding: 9px;
+  border-radius: 39px;
+  background: #151515;
+  box-shadow: var(--shadow-lift);
 }
 
+/* De noche, en la vidriera: el marco se despega del asfalto con un filo de luz */
+.celular-noche { background: #050608; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 40px 80px -30px rgb(0 0 0 / 0.9); }
+/* El celular se inclina apenas hacia el puntero (las variables las pone el armador) */
+.celular-gira > .celular {
+  transform: perspective(1400px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg));
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+/* La tienda del celular se recorre sola, despacio; con el puntero encima se frena */
+@keyframes recorre {
+  0%, 14% { transform: translateY(0); }
+  48%, 60% { transform: translateY(calc(-1 * var(--recorrido, 0px))); }
+  94%, 100% { transform: translateY(0); }
+}
+.recorre { animation: recorre 20s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite; }
+.celular-gira:hover .recorre { animation-play-state: paused; }
+
+/* Armador: rollos de vinilo y el vinilo nuevo pasado con espátula sobre el anterior */
+.rollo { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 28%, transparent 52%, rgb(0 0 0 / 0.32)); }
+@keyframes vinilo-pasa { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.vinilo-pasa { animation: vinilo-pasa 700ms var(--ease-out-expo) both; }
+@keyframes espatula { from { left: 0%; } 80% { opacity: 1; } to { left: 100%; opacity: 0; } }
+.espatula {
+  position: absolute; top: 0; bottom: 0; z-index: 1; width: 5px; margin-left: -3px; pointer-events: none;
+  border-radius: 3px; background: rgb(255 255 255 / 0.9);
+  box-shadow: 2px 0 8px rgb(0 0 0 / 0.25);
+  animation: espatula 700ms var(--ease-out-expo) both;
+}
+
+/* Persiana que se levanta al abrir la tienda: una sola vez, al terminar el alta */
+@keyframes persiana { to { transform: translateY(-101%); visibility: hidden; } }
+.persiana {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(#e9e9e9 0 20px, #bdbdbd 20px 23px);
+  animation: persiana 1100ms cubic-bezier(0.77, 0, 0.175, 1) 350ms forwards;
+}
+
+/* Vidrio: dos reflejos inclinados sobre lo que está en la vidriera */
+.vidrio { position: relative; overflow: hidden; }
+.vidrio::after {
+  content: "";
+  position: absolute;
+  inset: 0 -60%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.3) 38% 44%, transparent 44% 46%, rgb(255 255 255 / 0.22) 46% 47.5%, transparent 47.5%);
+  transition: transform 900ms var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover .vidrio::after { transform: translateX(22%); }
+}
 
 /* Tiendas: variables por comercio */
 .store-theme {
   --brand: #1f6f5c;
   --brand-contrast: #ffffff;
+  --promo: var(--brand);
+  --promo-contrast: var(--brand-contrast);
+  --foto: 1 / 1; /* proporción de las fotos de producto */
 }
 .store-theme ::selection {
   background: var(--brand);
@@ -184,7 +278,7 @@
 }
 /* Placeholders con contraste AA (antes heredaban un gris de 3:1) */
 ::placeholder {
-  color: var(--color-tinta-2);
+  color: var(--color-texto-2);
   opacity: 0.9;
 }
 .store-theme ::placeholder {
@@ -197,7 +291,50 @@
 @keyframes velo { from { opacity: 0; } }
 .cajon-izq { animation: cajon-izq 260ms var(--ease-out-expo); }
 .cajon-der { animation: cajon-der 260ms var(--ease-out-expo); }
+@keyframes cajon-abajo { from { transform: translateY(100%); } }
+.cajon-hoja { animation: cajon-abajo 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+@media (min-width: 640px) { .cajon-hoja { animation-name: cajon-der; } }
 .velo { animation: velo 200ms ease-out; }
+/* Aspecto nuevo: el cajón usa transiciones, así también se anima al cerrar y se puede interrumpir */
+.cajon { transition: transform var(--t-medio) var(--ease-out-expo); }
+.cajon[data-lado="izq"] { --fuera: translateX(-100%); }
+.cajon[data-lado="der"] { --fuera: translateX(100%); }
+.cajon[data-lado="abajo"] { --fuera: translateY(100%); }
+@media (min-width: 640px) { .cajon[data-lado="abajo"] { --fuera: translateX(100%); } }
+.cajon[data-cierra] { transform: var(--fuera); }
+.velo-nuevo { transition: opacity var(--t-medio) var(--ease-out-expo); }
+.velo-nuevo[data-cierra] { opacity: 0; }
+@starting-style {
+  .cajon { transform: var(--fuera); }
+  .velo-nuevo { opacity: 0; }
+}
+/* Fila que se va del carrito */
+.cierra { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms var(--ease-out-expo), opacity var(--t-rapido) ease; }
+.cierra[data-sale] { grid-template-rows: 0fr; opacity: 0; }
+@keyframes pulso { 40% { transform: scale(1.08); } }
+.pulso { animation: pulso var(--t-medio) var(--ease-out-expo); }
+/* Fotos a pantalla completa */
+.visor { transition: opacity var(--t-medio) var(--ease-out-expo); }
+@starting-style { .visor[open] { opacity: 0; } }
+/* Compra terminada: la tilde se dibuja una vez */
+@keyframes tilde { from { stroke-dashoffset: 1; } }
+.tilde { stroke-dasharray: 1; animation: tilde var(--t-largo) var(--ease-out-expo) 200ms both; }
+/* Producto sin foto: el nombre sobre el color de la tienda; muy chico, solo el color */
+.sin-foto { background: color-mix(in srgb, var(--brand, #151515) 16%, white); }
+.sin-foto-nombre { display: none; font-size: 11cqw; }
+@container (min-width: 7rem) { .sin-foto-nombre { display: -webkit-box; } }
+.sin-foto-iniciales { display: none; }
+.store-theme:not([data-nuevo]) .sin-foto { background: rgb(0 0 0 / 0.045); }
+.store-theme:not([data-nuevo]) .sin-foto-nombre { display: none; }
+.store-theme:not([data-nuevo]) .sin-foto-iniciales { display: inline; }
+/* Tienda: los controles responden al toque sin esperar el doble toque y no seleccionan su texto */
+.store-theme :is(a, button, summary, label) { touch-action: manipulation; }
+.store-theme :is(button, summary) { user-select: none; -webkit-user-select: none; }
+/* Acordeones de la ficha */
+.acordeon > summary { list-style: none; cursor: pointer; }
+.acordeon > summary::-webkit-details-marker { display: none; }
+.acordeon > summary .signo { transition: rotate 200ms var(--ease-out-expo); }
+.acordeon[open] > summary .signo { rotate: 45deg; }
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
 .font-store-moderna {
@@ -210,7 +347,74 @@
   font-family: var(--font-encode), system-ui, sans-serif;
 }
 
+/* Estilo Urbana: blanco y negro, títulos anchos, esquinas rectas y fotos verticales */
+.font-store-urbana {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  --foto: 4 / 5;
+  --color-t-ink: #111111;
+  --color-t-soft: #f1f1ef;
+}
+.font-store-urbana [class*="rounded-["] { border-radius: 0; }
+.font-store-urbana h1,
+.font-store-urbana h2,
+.titulo-urbano {
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+/* Los subtítulos chicos de la ficha (13 px en mayúsculas) siguen normales */
+.font-store-urbana h2[class*="text-[13px]"] { font-stretch: 100%; font-variation-settings: "wdth" 100; font-weight: 700; letter-spacing: 0.04em; }
+/* Nada por debajo de 13 px en este estilo */
+.font-store-urbana [class*="text-[12"],
+.font-store-urbana [class*="text-[11"] { font-size: 13px; }
+/* Pie negro de Urbana: los grises y las líneas pasan a blanco translúcido */
+.pie-urbano { --color-t-ink-2: rgb(255 255 255 / 0.68); --color-t-line: rgb(255 255 255 / 0.16); }
+.pie-logo {
+  background: currentColor;
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
+}
+/* Fotos de producto sin esquinas redondeadas en Urbana (la miniatura trae rounded-xl por defecto) */
+.font-store-urbana .rounded-xl:is(img, .sin-foto) { border-radius: 0; }
+@keyframes cinta { to { transform: translateX(-50%); } }
+.cinta-pista { animation: cinta 40s linear infinite; }
+.cinta:hover .cinta-pista { animation-play-state: paused; }
+
+/* Portada de la tienda: entrada del hero, manchas que flotan y bloques que aparecen al hacer scroll */
+@keyframes hero-sube { from { opacity: 0; transform: translateY(18px); } }
+.hero-entra > * { animation: hero-sube 760ms var(--ease-out-expo) both; }
+.hero-entra > *:nth-child(2) { animation-delay: 110ms; }
+.hero-entra > *:nth-child(3) { animation-delay: 220ms; }
+@keyframes hero-flota {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-28px, 18px, 0) scale(1.08); }
+}
+.hero-mancha {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--brand-contrast) 22%, transparent);
+  filter: blur(56px);
+  animation: hero-flota 11s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-mancha-2 { animation-duration: 14s; animation-direction: reverse; opacity: 0.7; }
+@keyframes aparece { from { opacity: 0; transform: translateY(28px); } }
+@supports (animation-timeline: view()) {
+  .revelar { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+}
+/* "Agregado" en el botón + de las tarjetas */
+@keyframes agregado { 0% { transform: scale(0.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.agregado { animation: agregado 380ms var(--ease-out-expo); }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-mancha, .revelar, .hero-entra > *, .cinta-pista, .plotea, .calco, .luz { animation: none !important; }
+  .plotea-espera { clip-path: none; }
+  .cinta-pista { width: auto; justify-content: center; text-align: center; }
+  .cinta-pista > [aria-hidden="true"] { display: none; }
+  .cinta-pista > * { flex-shrink: 1; }
   *,
   *::before,
   *::after {
@@ -219,3 +423,63 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Mapa 3D: rótulo de cada local, a la derecha de su prisma; es un link a la tienda.
+   MapLibre posiciona el elemento con transform: no animar transform acá. */
+.mapa-marcador {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-texto);
+  color: var(--color-superficie);
+  padding: 0.3em 0.65em;
+  font: 700 13px/1.15 var(--font-sans);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-lift);
+  transition: background-color 160ms ease-out;
+}
+.mapa-marcador::before {
+  content: "";
+  position: absolute;
+  left: -0.45em;
+  top: 50%;
+  translate: 0 -50%;
+  border: 0.45em solid transparent;
+  border-right-color: var(--color-texto);
+  border-left: 0;
+  transition: border-color 160ms ease-out;
+}
+.mapa-marcador[data-kind="demo"] { background: var(--color-texto-2); }
+.mapa-marcador[data-kind="demo"]::before { border-right-color: var(--color-texto-2); }
+.mapa-marcador:hover, .mapa-marcador:focus-visible, .mapa-marcador[data-resaltado="true"] { background: var(--color-lima); color: var(--color-texto); }
+.mapa-marcador:hover::before, .mapa-marcador:focus-visible::before, .mapa-marcador[data-resaltado="true"]::before { border-right-color: var(--color-lima); }
+.mapa-marcador[hidden] { display: none; }
+/* De noche el plano es oscuro: los rótulos se dan vuelta para que se lean. */
+[data-fase="noche"] .mapa-marcador { background: var(--color-superficie); color: var(--color-texto); }
+[data-fase="noche"] .mapa-marcador::before { border-right-color: var(--color-superficie); }
+[data-fase="noche"] .mapa-marcador[data-kind="demo"] { background: #C9D1D6; }
+[data-fase="noche"] .mapa-marcador[data-kind="demo"]::before { border-right-color: #C9D1D6; }
+[data-fase="noche"] .mapa-marcador:hover, [data-fase="noche"] .mapa-marcador:focus-visible, [data-fase="noche"] .mapa-marcador[data-resaltado="true"] { background: var(--color-lima); color: var(--color-texto); }
+[data-fase="noche"] .mapa-marcador:hover::before, [data-fase="noche"] .mapa-marcador:focus-visible::before, [data-fase="noche"] .mapa-marcador[data-resaltado="true"]::before { border-right-color: var(--color-lima); }
+/* Vitrina: el local que muestra el recorrido. */
+.mapa-vitrina .mapa-marcador[data-activo="true"] { background: var(--color-lima); color: var(--color-texto); }
+.mapa-vitrina .mapa-marcador[data-activo="true"]::before { border-right-color: var(--color-lima); }
+.maplibregl-ctrl-attrib { font-size: 11px; }
+/* Celular, mapa completo: solo el rótulo del local que muestra el carrusel (si no, se pisan). */
+@media (max-width: 639px) {
+  .mapa-completo .mapa-marcador:not([data-activo="true"]) { display: none; }
+  .mapa-completo .maplibregl-ctrl-bottom-right { bottom: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapa-marcador, .mapa-marcador::before { transition: none; }
+}
+
+/* A la calle: paradas del reparto. Sin JavaScript se ven todas encendidas; con la ruta viva se encienden al pasar la camioneta. */
+.parada-cartel { background: var(--color-asfalto); color: #fff; transition: background-color 400ms var(--ease-out-expo), color 400ms var(--ease-out-expo), transform 520ms var(--ease-out-expo), box-shadow 520ms var(--ease-out-expo); box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.6); }
+.parada-icono { background: var(--color-lima); color: var(--color-texto); transition: background-color 400ms var(--ease-out-expo); }
+.parada-poste { background: var(--color-asfalto); opacity: 0.9; transition: opacity 400ms; }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-cartel { background: #fff; color: var(--color-texto); transform: translateY(8px); box-shadow: none; }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-icono { background: var(--color-relleno); }
+[data-ruta="viva"] [data-parada]:not([data-pasada]) .parada-poste { opacity: 0.25; }

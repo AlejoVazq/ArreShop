@@ -9,13 +9,20 @@ const slug = () => `demo-${Date.now().toString(36)}-${n++}`;
 const superadmin = () => db.user.create({ data: { name: "Admin", email: `sa${Date.now()}${n++}@test.local`, passwordHash: "x", role: "SUPERADMIN" } });
 
 describe("demos gestionadas", () => {
+  it("createDemoStore guarda instagram y horario", async () => {
+    const s = await createDemoStore({ name: "Grow con datos", slug: slug(), vertical: "growshop", instagram: "rollupgrowshop_vivero", pickupHours: "Lunes a sábado de 9 a 13 y de 16 a 21 h" });
+    const saved = await db.store.findUniqueOrThrow({ where: { id: s.id } });
+    expect(saved.instagram).toBe("rollupgrowshop_vivero");
+    expect(saved.pickupHours).toBe("Lunes a sábado de 9 a 13 y de 16 a 21 h");
+  });
   it("createDemoStore crea una tienda isDemo con las muestras del rubro y 3 pedidos", async () => {
     const s = await createDemoStore({ name: "Vivero de muestra", slug: slug(), vertical: "vivero-growshop", note: "Reunión con Roll Up" });
     const saved = await db.store.findUniqueOrThrow({ where: { id: s.id }, include: { owner: true, _count: { select: { products: true, orders: true } } } });
     expect(saved.isDemo).toBe(true);
     expect(saved.demoNote).toBe("Reunión con Roll Up");
     expect(saved.owner.email).toBe(`demo+${s.slug}@mitienda.local`);
-    expect(saved._count.products).toBe(getVertical("vivero-growshop").samples.length);
+    const v = getVertical("vivero-growshop");
+    expect(saved._count.products).toBe(v.samples.length + (v.sampleBundles?.length ?? 0));
     expect(saved._count.orders).toBe(3);
     const statuses = (await db.order.findMany({ where: { storeId: s.id } })).map((o) => o.status);
     expect(new Set(statuses).size).toBe(3);

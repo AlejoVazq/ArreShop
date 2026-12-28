@@ -1,4 +1,5 @@
-import type { Vertical } from "./types";
+import type { SampleProduct, Vertical } from "./types";
+import { growshop } from "./growshop";
 
 const F = "/fotos/";
 
@@ -7,16 +8,25 @@ export const viveroGrowshop: Vertical = {
   id: "vivero-growshop",
   name: "Vivero y growshop",
   tagline: "Plantas, macetas, sustratos y cultivo",
+  sections: [
+    { name: "Vivero", slug: "vivero", description: "Plantas, esquejes, macetas y tierras" },
+    // Grow pide la edad: indoor, luces, extracción, hidroponia y parafernalia. Fertilizantes y medidores sirven
+    // también para jardinería, así que van en Vivero.
+    { name: "Grow", slug: "grow", description: "Indoor, luces, extracción y parafernalia", ageRestricted: true },
+  ],
   categories: [
-    { name: "Plantas de interior" },
-    { name: "Plantas de exterior" },
-    { name: "Suculentas y cactus" },
-    { name: "Esquejes" },
-    { name: "Macetas" },
-    { name: "Sustratos" },
-    { name: "Fertilizantes" },
-    { name: "Cultivo e iluminación" },
-    { name: "Parafernalia", ageRestricted: true },
+    { name: "Plantas de interior", section: "vivero" }, // 0
+    { name: "Plantas de exterior", section: "vivero" }, // 1
+    { name: "Suculentas y cactus", section: "vivero" }, // 2
+    { name: "Esquejes", section: "vivero" }, // 3
+    { name: "Macetas", section: "vivero" }, // 4
+    { name: "Sustratos y tierras", section: "vivero" }, // 5
+    { name: "Herramientas", section: "vivero" }, // 6
+    { name: "Fertilizantes", section: "vivero" }, // 7
+    { name: "Medición", section: "vivero" }, // 8
+    { name: "Indoor e iluminación", section: "grow" }, // 9
+    { name: "Extracción y clima", section: "grow" }, // 10
+    { name: "Parafernalia", section: "grow", ageRestricted: true }, // 11
   ],
   attributeFields: [
     { key: "luz", label: "Luz", type: "select", options: ["Sol pleno", "Media sombra", "Sombra"], filterable: true, icon: "sun" },
@@ -40,7 +50,7 @@ export const viveroGrowshop: Vertical = {
   ],
   samples: [
     // Plantas de interior (0)
-    { cat: 0, name: "Monstera deliciosa", price: 2890000, desc: "La costilla de Adán: hojas grandes y caladas. Crece rápido con buena luz indirecta.", image: F + "plantas-de-interior-trio.jpg", barcode: "2000000000001",
+    { cat: 0, name: "Monstera deliciosa", price: 2890000, compare: 3390000, desc: "La costilla de Adán: hojas grandes y caladas. Crece rápido con buena luz indirecta.", image: F + "plantas-de-interior-trio.jpg", barcode: "2000000000001",
       attributes: { luz: "Media sombra", riego: "Moderado", ubicacion: "Interior", mascotas: false, tamano: "60 cm", maceta: "N°20 plástica" } },
     { cat: 0, name: "Maranta tricolor", price: 1590000, desc: "Hojas pintadas que se cierran de noche. Le gusta la humedad.", image: F + "hoja-maranta.jpg", barcode: "2000000000002",
       attributes: { luz: "Sombra", riego: "Frecuente", ubicacion: "Interior", mascotas: true, tamano: "25 cm", maceta: "N°14" } },
@@ -70,31 +80,75 @@ export const viveroGrowshop: Vertical = {
       options: [{ name: "Tamaño", values: ["N°12", "N°16", "N°20"] }], attributes: { maceta: "Barro cocido" } },
     { cat: 4, name: "Jardinera de madera", price: 2450000, desc: "Pino tratado, 60 cm de largo. Ideal para balcones.", image: F + "jardinera-madera-lavanda.jpg", barcode: "2000000000013",
       attributes: { tamano: "60 × 20 × 18 cm", maceta: "Pino tratado" } },
-    { cat: 4, name: "Maceta autorregable N°16", price: 890000, desc: "Con reserva de agua: regás la mitad de veces.", barcode: "2000000000014",
+    { cat: 4, name: "Maceta autorregable N°16", price: 890000, compare: 1050000, desc: "Con reserva de agua: regás la mitad de veces.", barcode: "2000000000014",
       attributes: { maceta: "Plástico reciclado" } },
     // Sustratos (5)
-    { cat: 5, name: "Sustrato universal 50 L", price: 1150000, desc: "Turba, perlita y compost. Para macetas y canteros.", image: F + "sustrato-pala.jpg", barcode: "2000000000015",
+    { cat: 5, name: "Sustrato universal 50 L", price: 1150000, compare: 1390000, desc: "Turba, perlita y compost. Para macetas y canteros.", image: F + "sustrato-pala.jpg", barcode: "2000000000015",
       attributes: { contenido: "50 L" } },
     { cat: 5, name: "Sustrato para cactus y suculentas 5 L", price: 390000, desc: "Con arena y perlita para que drene rápido.", image: F + "brote-en-sustrato.jpg", barcode: "2000000000016",
       attributes: { contenido: "5 L" } },
-    // Fertilizantes (6)
-    { cat: 6, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
+    // Fertilizantes
+    { cat: 7, name: "Fertilizante líquido para floración 1 L", price: 980000, desc: "Rico en fósforo y potasio. 5 ml por litro de agua cada 15 días.", barcode: "2000000000017",
       attributes: { contenido: "1 L" } },
-    { cat: 6, name: "Humus de lombriz 5 kg", price: 650000, desc: "Abono orgánico para mezclar con la tierra.", barcode: "2000000000018",
+    { cat: 5, name: "Humus de lombriz 5 kg", price: 650000, desc: "Abono orgánico para mezclar con la tierra.", barcode: "2000000000018",
       attributes: { contenido: "5 kg" } },
-    // Cultivo e iluminación (7)
-    { cat: 7, name: "Panel LED de cultivo 100 W", price: 8900000, compare: 9900000, desc: "Espectro completo, bajo consumo. Cubre 60 × 60 cm.", image: F + "plantines-luz-de-cultivo.jpg", barcode: "2000000000019",
+    // Cultivo e iluminación (7, Grow)
+    { cat: 9, name: "Panel LED de cultivo 100 W", price: 8900000, compare: 9900000, desc: "Espectro completo, bajo consumo. Cubre 60 × 60 cm.", image: F + "plantines-luz-de-cultivo.jpg", barcode: "2000000000019",
       attributes: { tamano: "30 × 30 cm" } },
-    { cat: 7, name: "Kit hidropónico para lechugas", price: 4500000, desc: "Para 12 plantas, con bomba y canaletas. Cosechás en 6 semanas.", image: F + "hidroponia-lechugas.jpg", barcode: "2000000000020",
+    { cat: 9, name: "Kit hidropónico para lechugas", price: 4500000, desc: "Para 12 plantas, con bomba y canaletas. Cosechás en 6 semanas.", image: F + "hidroponia-lechugas.jpg", barcode: "2000000000020",
       attributes: { ubicacion: "Interior y exterior", tamano: "100 × 40 cm" } },
-    { cat: 7, name: "Regadera metálica 5 L", price: 1890000, desc: "Pico largo con flor desmontable.", image: F + "regadera-verde.jpg", barcode: "2000000000021",
+    { cat: 6, name: "Guantes de jardinería", price: 650000, desc: "Palma de látex que no deja pasar la tierra y puño elastizado.", image: F + "herramientas-guantes.jpg", barcode: "2000000000025",
+      attributes: { tamano: "Talle único" } },
+    { cat: 6, name: "Regadera metálica 5 L", price: 1890000, desc: "Pico largo con flor desmontable.", image: F + "regadera-verde.jpg", barcode: "2000000000021",
       attributes: { contenido: "5 L" } },
-    // Parafernalia (8, +18)
-    { cat: 8, name: "Picador de aluminio 4 partes", price: 950000, desc: "Con tamiz y recolector. 55 mm de diámetro.", barcode: "2000000000022",
+    // Parafernalia (11, Grow +18)
+    { cat: 11, name: "Picador de aluminio 4 partes", price: 950000, desc: "Con tamiz y recolector. 55 mm de diámetro.", barcode: "2000000000022",
       attributes: { tamano: "55 mm" } },
-    { cat: 8, name: "Librillo de papel de armar x 50", price: 120000, desc: "Papel fino de arroz, tamaño 1¼.", barcode: "2000000000023",
+    { cat: 11, name: "Librillo de papel de armar x 50", price: 120000, desc: "Papel fino de arroz, tamaño 1¼.", barcode: "2000000000023",
       attributes: { contenido: "50 hojas" } },
-    { cat: 8, name: "Frasco hermético de vidrio 500 ml", price: 680000, desc: "Tapa con cierre de goma. Conserva aromas.", barcode: "2000000000024",
+    { cat: 11, name: "Frasco hermético de vidrio 500 ml", price: 680000, desc: "Tapa con cierre de goma. Conserva aromas.", barcode: "2000000000024",
       attributes: { contenido: "500 ml" } },
+    // Del rubro Growshop: fertilizantes y medidores van a Vivero; el timer de luces, a Indoor
+    ...fromGrow([
+      ["Carpa indoor 80×80×160 cm", 9],
+      ["Extractor de aire 4\" (100 mm)", 10],
+      ["Ventilador clip 15 cm", 10],
+      ["Top Crop Veg 250 ml", 7],
+      ["Top Crop Candy 250 ml", 7],
+      ["Medidor de pH digital", 8],
+      ["Termohigrómetro digital", 8],
+      ["Timer analógico", 9],
+    ]),
   ],
 };
+
+/** Combo de muestra: los ítems van por nombre y el precio sale de la suma con un descuento (redondeado a $100). */
+function combo(name: string, desc: string, cat: number, off: number, items: [sample: string, qty: number][], image?: string) {
+  const parts = items.map(([n, qty]) => {
+    const sample = viveroGrowshop.samples.findIndex((x) => x.name === n);
+    if (sample < 0) throw new Error(`Falta la muestra "${n}" para el combo "${name}"`);
+    return { sample, qty };
+  });
+  const sum = parts.reduce((t, it) => t + viveroGrowshop.samples[it.sample].price * it.qty, 0);
+  return { name, desc, cat, image, price: Math.round((sum * (1 - off)) / 10000) * 10000, items: parts };
+}
+
+viveroGrowshop.sampleBundles = [
+  combo("Kit indoor inicial", "Todo para arrancar tu primer indoor: carpa, luz, extracción y timer, listo para armar.", 9, 0.12,
+    [["Carpa indoor 80×80×160 cm", 1], ["Panel LED de cultivo 100 W", 1], ['Extractor de aire 4" (100 mm)', 1], ["Timer analógico", 1]]),
+  combo("Combo nutrición Top Crop", "Crecimiento y floración de la misma línea, más el medidor para controlar el pH del riego.", 7, 0.1,
+    [["Top Crop Veg 250 ml", 1], ["Top Crop Candy 250 ml", 1], ["Medidor de pH digital", 1]]),
+  combo("Kit huerta en casa", "Aromáticas, maceta, sustrato y regadera: tu huerta en el balcón en una sola compra.", 1, 0.1,
+    [["Kit de aromáticas x 3", 1], ["Maceta de barro", 1], ["Sustrato universal 50 L", 1], ["Regadera metálica 5 L", 1]], F + "aromaticas-vasitos.jpg"),
+];
+
+/** Toma muestras del rubro Growshop por nombre, con la categoría de este rubro y solo los atributos que este rubro define. */
+function fromGrow(picks: [name: string, cat: number][]): SampleProduct[] {
+  const keys = new Set(["contenido", "tamano"]);
+  return picks.map(([name, cat], i) => {
+    const p = growshop.samples.find((x) => x.name === name);
+    if (!p) throw new Error(`Falta la muestra de grow "${name}"`);
+    const attributes = Object.fromEntries(Object.entries(p.attributes ?? {}).filter(([k]) => keys.has(k)));
+    return { ...p, cat, attributes, barcode: `2000000001${String(i).padStart(3, "0")}` };
+  });
+}

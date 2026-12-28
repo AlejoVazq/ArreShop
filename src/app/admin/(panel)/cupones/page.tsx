@@ -22,19 +22,19 @@ export default async function CouponsPage() {
           {coupons.length === 0 ? (
             <EmptyState icon={<TicketPercent className="h-6 w-6" />} title="No tenés cupones" text="Un cupón como BIENVENIDA10 es una buena forma de animar la primera compra." />
           ) : (
-            <ul className="divide-y divide-filete">
+            <ul className="divide-y divide-borde">
               {coupons.map((c) => {
                 const expired = c.expiresAt && c.expiresAt < now;
                 const used = c.maxUses !== null && c.uses >= c.maxUses;
                 return (
                   <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-                    <span className="rounded-[4px] border-2 border-dashed border-tinta-2 bg-plano px-2.5 py-1 font-mono text-[14px] font-bold tracking-wide text-tinta">{c.code}</span>
+                    <span className="rounded-lg border-2 border-dashed border-texto-2 bg-relleno px-2.5 py-1 font-mono text-[14px] font-bold tracking-wide text-texto">{c.code}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">
                         {c.type === "PERCENT" ? `${c.value}% off` : c.type === "FIXED" ? `${formatARS(c.value)} off` : "Envío gratis"}
-                        {c.minSubtotal ? <span className="font-normal text-tinta-2"> · desde {formatARS(c.minSubtotal)}</span> : null}
+                        {c.minSubtotal ? <span className="font-normal text-texto-2"> · desde {formatARS(c.minSubtotal)}</span> : null}
                       </span>
-                      <span className="text-[13px] text-tinta-2">
+                      <span className="text-[13px] text-texto-2">
                         {c.uses} usos{c.maxUses ? ` de ${c.maxUses}` : ""}
                         {c.expiresAt ? ` · vence ${formatDate(c.expiresAt)}` : ""}
                       </span>
@@ -42,11 +42,11 @@ export default async function CouponsPage() {
                     {expired ? <Badge tone="bad">Vencido</Badge> : used ? <Badge>Agotado</Badge> : c.active ? <Badge tone="ok">Activo</Badge> : <Badge>Pausado</Badge>}
                     <form action={toggleCouponAction}>
                       <input type="hidden" name="id" value={c.id} />
-                      <button className="rounded-[4px] px-2.5 py-1.5 text-[13px] font-semibold text-verde hover:bg-zona">{c.active ? "Pausar" : "Activar"}</button>
+                      <button className="rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-accion hover:bg-accion-suave">{c.active ? "Pausar" : "Activar"}</button>
                     </form>
                     <form action={deleteCouponAction}>
                       <input type="hidden" name="id" value={c.id} />
-                      <button className="grid h-9 w-9 place-items-center rounded-[4px] text-tinta-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar cupón ${c.code}`}>
+                      <button className="grid h-9 w-9 place-items-center rounded-lg text-texto-2 hover:bg-bad-soft hover:text-bad" aria-label={`Borrar cupón ${c.code}`}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </form>

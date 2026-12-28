@@ -38,6 +38,7 @@ enum PaymentMethod {
   CVU // CVU único por pedido vía proveedor
   CASH // efectivo / pago en el local
   MERCADOPAGO
+  CARD // tarjeta o QR en el local (venta cargada a mano)
 }
 
 enum PaymentStatus {
@@ -60,14 +61,27 @@ enum CouponType {
 }
 
 model User {
-  id           String    @id @default(cuid())
+  id           String          @id @default(cuid())
   name         String
-  email        String    @unique
+  email        String          @unique
   passwordHash String
-  role         Role      @default(MERCHANT)
-  createdAt    DateTime  @default(now())
+  role         Role            @default(MERCHANT)
+  createdAt    DateTime        @default(now())
   sessions     Session[]
   stores       Store[]
+  resets       PasswordReset[]
+}
+
+/// Enlace para elegir una contraseña nueva: un solo uso, vence en una hora. Se guarda el hash, nunca el enlace.
+model PasswordReset {
+  id        String    @id // hash del token
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Session {
@@ -136,13 +150,15 @@ model Store {
   city      String?
 
   // diseño
-  logoUrl      String?
-  bannerUrl    String?
-  bannerTitle  String?
-  bannerText   String?
-  primaryColor String  @default("#1F6F5C")
-  fontStyle    String  @default("moderna") // moderna | clasica | redondeada
-  announcement String?
+  logoUrl         String?
+  bannerUrl       String?
+  bannerMobileUrl String? // portada vertical para celular (estilo Urbana)
+  bannerTitle     String?
+  bannerText      String?
+  primaryColor    String  @default("#1F6F5C")
+  fontStyle       String  @default("moderna") // moderna | clasica | redondeada
+  announcement    String?
+  homeBlocks      Json? // orden de la portada (src/lib/domain/home-blocks.ts); null = el del estilo
 
   // pagos
   transferEnabled  Boolean @default(true)
@@ -151,6 +167,7 @@ model Store {
   transferHolder   String?
   transferBank     String?
   transferDiscount Int     @default(0) // % de descuento por transferencia
+  installments     Int     @default(0) // cuotas sin interés que se anuncian (0 = no mostrar)
   cashEnabled      Boolean @default(true)
   cvuEnabled       Boolean @default(false)
   mpEnabled        Boolean @default(false)
@@ -158,32 +175,89 @@ model Store {
   mpPublicKey      String?
 
   // envíos
-  pickupEnabled    Boolean @default(true)
-  pickupAddress    String?
-  pickupHours      String?
-  freeShippingFrom Int? // centavos
-  carrierEnabled   Boolean @default(false)
-  carrierName      String? // Andreani | Correo Argentino
-  carrierFlatRate  Int?
-  carrierDays      String?
+  pickupEnabled      Boolean @default(true)
+  pickupAddress      String?
+  pickupHours        String?
+  freeShippingFrom   Int? // centavos
+  carrierEnabled     Boolean @default(false)
+  carrierName        String? // Andreani | Correo Argentino
+  carrierFlatRate    Int?
+  carrierDays        String?
+  originPostalCode   String? // desde dónde despacha
+  defaultWeightGrams Int     @default(500) // para productos sin peso propio
+
+  // medición y publicidad
+  metaPixelId String?
+  googleTagId String?
 
   onboardingDone Boolean  @default(false)
   orderCounter   Int      @default(1000)
   createdAt      DateTime @default(now())
 
-  subscription   Subscription?
-  categories     Category[]
-  products       Product[]
-  orders         Order[]
-  customers      Customer[]
-  coupons        Coupon[]
-  shippingZones  ShippingZone[]
-  pages          StorePage[]
-  visits         StoreVisit[]
-  stockMovements StockMovement[]
-  vertical       String? // rubro (src/lib/verticals); null = general
-  isDemo         Boolean         @default(false)
-  demoNote       String? // para qué reunión es la demo
+  subscription              Subscription?
+  categories                Category[]
+  products                  Product[]
+  orders                    Order[]
+  customers                 Customer[]
+  coupons                   Coupon[]
+  shippingZones             ShippingZone[]
+  pages                     StorePage[]
+  visits                    StoreVisit[]
+  stockMovements            StockMovement[]
+  vertical                  String? // rubro (src/lib/verticals); null = general
+  isDemo                    Boolean          @default(false)
+  demoNote                  String? // para qué reunión es la demo
+  carts                     Cart[]
+  cartRecoveryEnabled       Boolean          @default(false)
+  cartRecoveryCouponPercent Int              @default(0)
+  loyalty                   Json?
+  loyaltyAccounts           LoyaltyAccount[]
+  loyaltyCodes              LoyaltyCode[]
+  stockAlerts               StockAlert[]
+  reviewsEnabled            Boolean          @default(false)
+  reviewsAutoPublish        Boolean          @default(false)
+  reviews                   Review[]
+  adultOnly                 Boolean          @default(false) // pide +18 antes de mostrar cualquier página de la tienda
+  sections                  Section[]
+  sizeCharts                SizeChart[]
+  promotions                Promotion[]
+  collections               Collection[]
+  withdrawals               Withdrawal[]
+  priceChanges              PriceChange[]
+}
+
+/// Botón de arrepentimiento: pedido de un comprador para devolver una compra.
+model Withdrawal {
+  id          String    @id @default(cuid())
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  code        String    @unique // código de trámite que ve el comprador
+  name        String
+  email       String
+  phone       String?
+  orderNumber Int?
+  reason      String?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([storeId, resolvedAt, createdAt])
+}
+
+/**
+ * Agrupa categorías (p. ej. "Vivero" y "Grow"). Una sección +18 hace +18 a todo lo que contiene.
+ */
+model Section {
+  id            String     @id @default(cuid())
+  storeId       String
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  description   String?
+  sortOrder     Int        @default(0)
+  ageRestricted Boolean    @default(false)
+  categories    Category[]
+
+  @@unique([storeId, slug])
 }
 
 model StoreVisit {
@@ -197,16 +271,21 @@ model StoreVisit {
 }
 
 model Category {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   storeId       String
-  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name          String
   slug          String
-  sortOrder     Int       @default(0)
+  sortOrder     Int        @default(0)
   products      Product[]
-  ageRestricted Boolean   @default(false)
+  ageRestricted Boolean    @default(false)
+  sectionId     String?
+  section       Section?   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  sizeChartId   String?
+  sizeChart     SizeChart? @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
 
   @@unique([storeId, slug])
+  @@index([sectionId])
 }
 
 model Product {
@@ -230,6 +309,16 @@ model Product {
   orderItems    OrderItem[]
   attributes    Json            @default("{}") // ficha del rubro (luz, riego…)
   ageRestricted Boolean         @default(false)
+  reviews       Review[]
+  kind          ProductKind     @default(SIMPLE)
+  bundleItems   BundleItem[]    @relation("BundleItems")
+  sizeChartId   String? // guía propia; null = la de la categoría
+  sizeChart     SizeChart?      @relation(fields: [sizeChartId], references: [id], onDelete: SetNull)
+  collections   Collection[]
+  weightGrams   Int? // null = el de la tienda
+  heightCm      Int?
+  widthCm       Int?
+  lengthCm      Int?
 
   @@unique([storeId, slug])
   @@index([storeId, published])
@@ -241,6 +330,7 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   sortOrder Int     @default(0)
+  color     String? // valor de la opción Color que muestra; null = todas
 }
 
 model ProductOption {
@@ -265,19 +355,22 @@ model Variant {
   orderItems     OrderItem[]
   stockMovements StockMovement[]
   barcode        String?
+  stockAlerts    StockAlert[]
+  inBundles      BundleItem[]
 
   @@index([barcode])
 }
 
 model Customer {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   storeId   String
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name      String
   email     String
   phone     String?
-  createdAt DateTime @default(now())
+  createdAt DateTime        @default(now())
   orders    Order[]
+  loyalty   LoyaltyAccount?
 
   @@unique([storeId, email])
 }
@@ -333,21 +426,27 @@ model Order {
   customer    Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   status      OrderStatus @default(PENDING)
 
-  contactName     String
-  contactEmail    String
-  contactPhone    String?
-  shippingType    ShippingType
-  shippingLabel   String
-  shippingAddress String?
-  shippingCity    String?
-  shippingNotes   String?
-  trackingCode    String?
+  contactName        String
+  contactEmail       String
+  contactPhone       String?
+  shippingType       ShippingType
+  shippingLabel      String
+  shippingAddress    String?
+  shippingCity       String?
+  shippingNotes      String?
+  trackingCode       String?
+  carrierName        String? // con quién viajó
+  shippingProvince   String? // código de src/lib/domain/provinces.ts
+  shippingPostalCode String?
+  channel            String       @default("ONLINE") // ONLINE | COUNTER | WHATSAPP (src/lib/domain/channels.ts)
 
-  subtotal     Int
-  discount     Int     @default(0)
-  shippingCost Int     @default(0)
-  total        Int
-  couponCode   String?
+  subtotal      Int
+  discount      Int     @default(0)
+  shippingCost  Int     @default(0)
+  total         Int
+  couponCode    String?
+  promoName     String? // promociones aplicadas, p. ej. "2x1 en remeras"
+  promoDiscount Int     @default(0) // parte de discount que viene de promociones
 
   paymentMethod  PaymentMethod
   paymentStatus  PaymentStatus @default(PENDING)
@@ -359,12 +458,20 @@ model Order {
   amountReceived Int           @default(0)
   mpPreferenceId String?
 
-  notes        String? // nota interna
-  customerNote String?
-  createdAt    DateTime     @default(now())
-  paidAt       DateTime?
-  items        OrderItem[]
-  events       OrderEvent[]
+  notes             String? // nota interna
+  customerNote      String?
+  createdAt         DateTime     @default(now())
+  paidAt            DateTime?
+  items             OrderItem[]
+  events            OrderEvent[]
+  pointsRedeemed    Int          @default(0)
+  pointsDiscount    Int          @default(0)
+  referralCode      String?
+  deliveredAt       DateTime?
+  /// Link para opinar (uno por pedido) y cuándo se mandó el pedido de opinión
+  reviewToken       String?      @unique
+  reviewRequestedAt DateTime?
+  reviews           Review[]
 
   @@unique([storeId, number])
   @@index([storeId, status])
@@ -442,4 +549,222 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([storeId])
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  RECOVERED
+  EXPIRED
+}
+
+/// Carrito guardado al empezar el checkout (para recuperar carritos abandonados).
+model Cart {
+  id             String     @id @default(cuid())
+  storeId        String
+  store          Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  token          String     @unique
+  items          Json // {variantId, qty}[]
+  email          String?
+  phone          String?
+  name           String?
+  subtotal       Int        @default(0)
+  status         CartStatus @default(ACTIVE)
+  lastActivityAt DateTime   @default(now())
+  remindersSent  Int        @default(0)
+  recoveryCoupon String?
+  /// Se abrió el link de recuperación (para la métrica de recuperados aunque después pase a CONVERTED)
+  recoveredAt    DateTime?
+  orderId        String?    @unique
+  createdAt      DateTime   @default(now())
+
+  @@index([storeId, status, lastActivityAt])
+}
+
+enum LoyaltyEntryType {
+  EARN
+  REDEEM
+  EXPIRE
+  ADJUST
+  REFERRAL
+  REVERSAL
+}
+
+/// Cuenta de puntos de un cliente (uno por cliente de la tienda).
+model LoyaltyAccount {
+  id           String         @id @default(cuid())
+  storeId      String
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customerId   String         @unique
+  customer     Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  balance      Int            @default(0)
+  referralCode String         @unique
+  referredById String?
+  createdAt    DateTime       @default(now())
+  entries      LoyaltyEntry[]
+
+  @@index([storeId, balance])
+}
+
+model LoyaltyEntry {
+  id        String           @id @default(cuid())
+  accountId String
+  account   LoyaltyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  delta     Int
+  type      LoyaltyEntryType
+  orderId   String?
+  posSaleId String?
+  note      String?
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([orderId])
+}
+
+/// Código de 6 dígitos por email para consultar o usar los puntos (se guarda el hash).
+model LoyaltyCode {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([storeId, email])
+}
+
+/// "Avisame cuando haya stock": un email por variante.
+model StockAlert {
+  id         String    @id @default(cuid())
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, email])
+  @@index([storeId, notifiedAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+/// Opinión de un comprador sobre un producto de su pedido (una por producto y pedido).
+model Review {
+  id         String       @id @default(cuid())
+  storeId    String
+  store      Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rating     Int
+  text       String?
+  authorName String
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@unique([orderId, productId])
+  @@index([productId, status])
+  @@index([storeId, status, createdAt])
+}
+
+enum ProductKind {
+  SIMPLE
+  BUNDLE
+}
+
+/// Componente de un combo: una variante de otro producto y cuántas unidades lleva.
+model BundleItem {
+  id        String  @id @default(cuid())
+  bundleId  String
+  bundle    Product @relation("BundleItems", fields: [bundleId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  qty       Int
+
+  @@unique([bundleId, variantId])
+  @@index([variantId])
+}
+
+/// Guía de talles: tabla de medidas asignada a categorías o a un producto
+model SizeChart {
+  id         String     @id @default(cuid())
+  storeId    String
+  store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String
+  note       String?
+  columns    String[] // medidas: "Ancho (cm)", "Largo (cm)"
+  rows       Json // {size, values[]}[]
+  createdAt  DateTime   @default(now())
+  categories Category[]
+  products   Product[]
+
+  @@index([storeId])
+}
+
+enum PromotionType {
+  N_FOR_M
+  N_FOR_PRICE
+}
+
+/// "Llevá N, pagá M" o "Llevá N por $X" (reglas en src/lib/domain/promotions.ts)
+model Promotion {
+  id          String        @id @default(cuid())
+  storeId     String
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  type        PromotionType
+  buyQty      Int
+  payQty      Int?
+  packPrice   Int? // centavos
+  categoryIds String[]
+  productIds  String[]
+  active      Boolean       @default(true)
+  endsAt      DateTime?
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  @@index([storeId, active])
+}
+
+/// Grupo de productos con página propia ("Drop 01")
+model Collection {
+  id          String    @id @default(cuid())
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String?
+  imageUrl    String?
+  showInHome  Boolean   @default(true)
+  showInMenu  Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+
+  @@unique([storeId, slug])
+}
+
+/// Cambio de precios en masa: guarda el antes y el después para poder deshacerlo.
+model PriceChange {
+  id        String    @id @default(cuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  summary   String
+  count     Int
+  changes   Json // PriceRow[] (src/lib/domain/price-bulk.ts)
+  createdAt DateTime  @default(now())
+  undoneAt  DateTime?
+
+  @@index([storeId, createdAt])
 }

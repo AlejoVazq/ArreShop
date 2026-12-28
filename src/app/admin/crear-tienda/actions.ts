@@ -26,7 +26,7 @@ export async function createStoreAction(_: ActionResult, fd: FormData): Promise<
   }
   await createStoreFor({
     ownerId: user.id, name, slug, vertical: optStr(fd, "vertical"), whatsapp: optStr(fd, "whatsapp"), withSamples: bool(fd, "samples"),
-    primaryColor: optStr(fd, "primaryColor"), logoUrl,
+    primaryColor: optStr(fd, "primaryColor"), fontStyle: optStr(fd, "fontStyle"), logoUrl,
   });
   redirect("/admin?bienvenida=1");
 }

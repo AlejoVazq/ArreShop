@@ -5,10 +5,11 @@ import { indumentaria } from "./indumentaria";
 import { almacen } from "./almacen";
 import { panaderia } from "./panaderia";
 import { viveroGrowshop } from "./vivero-growshop";
+import { growshop } from "./growshop";
 
 export type { AttributeField, SampleProduct, Vertical } from "./types";
 
-const ALL: Vertical[] = [viveroGrowshop, indumentaria, almacen, panaderia, general];
+const ALL: Vertical[] = [viveroGrowshop, growshop, indumentaria, almacen, panaderia, general];
 const BY_ID = new Map(ALL.map((v) => [v.id, v]));
 
 /** Rubro por id; uno desconocido (o tiendas de antes de P2, con null) usa "general". */

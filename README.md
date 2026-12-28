@@ -1,4 +1,4 @@
-# MiTienda
+# ArreShop
 
 Plataforma para que los comercios de tu ciudad creen su tienda online **sin comisión por venta**. Los comercios pagan un abono mensual fijo.
 

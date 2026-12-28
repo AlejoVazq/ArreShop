@@ -1,6 +1,6 @@
 import { Banknote, Landmark, ScanLine, Wallet } from "lucide-react";
 import { requireStore } from "@/lib/auth";
-import { Badge, Card, Field, Input, PageHeader, Toggle } from "@/components/ui";
+import { Badge, Card, Field, Input, PageHeader, Select, Toggle } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { cvuAvailableFor, cvuProviderInfo } from "@/lib/payments/cvu";
 import { savePaymentsAction } from "../settings-actions";
@@ -17,9 +17,9 @@ export default async function PaymentsPage() {
       <ActionForm action={savePaymentsAction} className="flex flex-col gap-6">
         <Card>
           <Section icon={<Landmark className="h-5 w-5" />} title="Transferencia bancaria" badge={<Badge tone="ok">Recomendado · sin costo</Badge>}>
-            <p className="text-[14.5px] text-tinta-2">
+            <p className="text-[14.5px] text-texto-2">
               Usá la cuenta que quieras: tu banco, Mercado Pago, Ualá, Brubank, Naranja X… Recibir transferencias no tiene costo y la plata llega al instante,
-              sin retenciones. A cada pedido le sumamos unos centavos al total para que identifiques el pago con solo mirar el monto.
+              sin retenciones. En cada pedido ves el monto y el nombre del cliente para encontrar su transferencia; si querés que se confirme sola, usá el CVU por pedido.
             </p>
             <Toggle name="transferEnabled" defaultChecked={s.transferEnabled} label="Aceptar transferencias" />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -38,7 +38,7 @@ export default async function PaymentsPage() {
               <Field label="Descuento por pagar con transferencia" htmlFor="transferDiscount" hint="Opcional. Un 5% o 10% motiva a pagar así.">
                 <div className="relative">
                   <Input id="transferDiscount" name="transferDiscount" defaultValue={s.transferDiscount || ""} inputMode="numeric" placeholder="0" className="pr-8" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-tinta-2">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-texto-2">%</span>
                 </div>
               </Field>
             </div>
@@ -47,11 +47,11 @@ export default async function PaymentsPage() {
 
         <Card>
           <Section icon={<ScanLine className="h-5 w-5" />} title="CVU único por pedido" badge={cvu.simulated ? <Badge tone="warn">Modo demostración</Badge> : <Badge tone="ok">{cvu.name}</Badge>}>
-            <p className="text-[14.5px] text-tinta-2">
+            <p className="text-[14.5px] text-texto-2">
               Cada pedido recibe su propio CVU. Cuando el cliente transfiere, el pago se confirma solo y el pedido pasa a “Pagado” sin que tengas que revisar nada.
             </p>
             {cvu.simulated ? (
-              <p className="rounded-[4px] bg-warn-soft px-3.5 py-3 text-[14px] text-warn">
+              <p className="rounded-lg bg-warn-soft px-3.5 py-3 text-[14px] text-warn">
                 {cvuOk
                   ? "Funciona en modo demostración: el CVU es de prueba y la acreditación se simula desde la página del pedido. Para cobrar de verdad la plataforma tiene que conectar un proveedor de CVU."
                   : "Próximamente: se activa cuando la plataforma conecte un proveedor de CVU. Mientras tanto usá transferencia al alias, que tampoco tiene costo."}
@@ -69,7 +69,7 @@ export default async function PaymentsPage() {
 
         <Card>
           <Section icon={<Wallet className="h-5 w-5" />} title="Mercado Pago (tarjetas)">
-            <p className="text-[14.5px] text-tinta-2">
+            <p className="text-[14.5px] text-texto-2">
               Para cobrar con tarjeta de crédito o débito. Ojo: Mercado Pago cobra su propia comisión y puede demorar la acreditación según el plazo que elijas en tu cuenta. Nosotros no sumamos nada.
             </p>
             <Toggle name="mpEnabled" defaultChecked={s.mpEnabled} label="Aceptar Mercado Pago" />
@@ -79,6 +79,12 @@ export default async function PaymentsPage() {
               </Field>
               <Field label="Public Key (opcional)" htmlFor="mpPublicKey">
                 <Input id="mpPublicKey" name="mpPublicKey" defaultValue={s.mpPublicKey ?? ""} autoComplete="off" />
+              </Field>
+              <Field label="Anunciar cuotas sin interés" htmlFor="installments" hint="Solo muestra “3 cuotas sin interés de $X” en los productos. Las cuotas se activan en tu cuenta de Mercado Pago: elegí acá lo mismo que tengas ahí.">
+                <Select id="installments" name="installments" defaultValue={String(s.installments)}>
+                  <option value="0">No mostrar</option>
+                  {[2, 3, 6, 9, 12].map((n) => <option key={n} value={n}>{n} cuotas</option>)}
+                </Select>
               </Field>
             </div>
           </Section>
@@ -96,7 +102,7 @@ function Section({ icon, title, badge, children }: { icon: React.ReactNode; titl
   return (
     <div className="flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-[4px] bg-plano text-tinta">{icon}</span>
+        <span className="grid h-10 w-10 place-items-center rounded-lg bg-relleno text-texto">{icon}</span>
         <h2 className="text-[17px] font-bold">{title}</h2>
         {badge}
       </div>

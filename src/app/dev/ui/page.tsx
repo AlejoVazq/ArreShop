@@ -8,16 +8,12 @@ export const metadata = { title: "Sistema visual" };
 export default function DevUiPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
-    <main className="min-h-dvh bg-papel-2 text-tinta">
-      <div className="plano-surface px-6 py-10 sm:px-10">
-        <div className="recuadro max-w-xl p-7">
+    <main className="min-h-dvh bg-fondo text-texto">
+      <div className="bg-relleno px-6 py-10 sm:px-10">
+        <div className="max-w-xl p-7">
           <Logo />
-          <h1 className="font-display mt-5 text-[44px] leading-[0.95]">Sistema visual del plano</h1>
-          <p className="mt-3 max-w-[52ch] text-[17px] text-tinta-2">Cada componente base en sus estados. Página interna, no se publica.</p>
-          <div className="mt-5 flex flex-wrap items-center gap-6">
-            <span className="marcador marcador-planta text-[15px]">Vivero Las Rosas · abierto</span>
-            <span className="zona inline-block px-3 py-1.5 text-sm">Zona de envío · $1.500</span>
-          </div>
+          <h1 className="font-display mt-5 text-[44px] leading-[0.95]">Sistema visual Vidriera</h1>
+          <p className="mt-3 max-w-[52ch] text-[17px] text-texto-2">Cada componente base en sus estados. Página interna, no se publica.</p>
         </div>
       </div>
 
@@ -62,7 +58,7 @@ export default function DevUiPage() {
               </Select>
             </Field>
             <Field label="Deshabilitado" htmlFor="f5">
-              <Input id="f5" disabled defaultValue="mitienda.ar/vivero" />
+              <Input id="f5" disabled defaultValue="arreshop.ar/vivero" />
             </Field>
             <Field label="Descripción" htmlFor="f6">
               <Textarea id="f6" placeholder="Contá cómo cuidarla" />
@@ -104,7 +100,7 @@ export default function DevUiPage() {
           <EmptyState icon={<span className="font-display text-xl">0</span>} title="Todavía no hay pedidos" text="Cuando alguien compre en tu tienda, el pedido aparece acá y te avisamos por WhatsApp." action={<Button variant="secondary">Compartir mi tienda</Button>} />
         </Card>
 
-        <div className="bg-tinta p-6"><Logo tone="light" /></div>
+        <div className="bg-texto p-6"><Logo tone="light" /></div>
       </div>
     </main>
   );
