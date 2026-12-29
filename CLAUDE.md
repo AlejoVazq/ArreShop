@@ -9,7 +9,8 @@ si se decide algo que el otro tiene que respetar, **anotalo acá** (en un PR), n
 **Al empezar una sesión, leé `CHANGELOG.md`** (sección "Sin publicar" y lo último publicado) para saber qué hizo el otro.
 
 Ver también: `README.md` (funciones y cómo correrlo), `PRODUCT.md` (qué es y para quién), `DESIGN.md` (identidad visual),
-`docs/DEMOS.md` (tiendas de muestra), `docs/design/fotos.md` (origen y licencia de cada foto).
+`docs/DEMOS.md` (tiendas de muestra), `docs/design/fotos.md` (origen y licencia de cada foto),
+`docs/casos-de-uso.md` (qué hace cada persona en ArreShop, qué está hecho, qué falta y qué se descartó).
 
 ## Hasta dónde llega tu trabajo
 
@@ -31,6 +32,7 @@ No te conectes a ningún servidor ni a ninguna base de datos que no sea la local
   (fecha, quién, tipo, qué cambió contado en simple y lo que el otro tiene que saber). Hacelo antes de pushear el PR, no después.
 - Si se agrega una migración, una variable de entorno o un script que haya que correr, va en el renglón "Ojo:".
 - Si hay conflicto en `CHANGELOG.md`, se conservan las dos entradas.
+- Si el PR agrega, cambia o saca una función, actualizá su fila en `docs/casos-de-uso.md`. Lo descartado no se borra: pasa a "Descartado" con fecha y motivo.
 - No muevas las entradas de "Sin publicar": de eso se encarga Alejo.
 
 ### Base de datos (Prisma)
