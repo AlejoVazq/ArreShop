@@ -11,7 +11,7 @@ Cada PR suma su entrada en **Sin publicar**, arriba de las demás, con este form
 ### AAAA-MM-DD · Nombre · tipo(zona): título corto
 - Qué cambió, contado para alguien que no vio el código (1 a 4 renglones).
 - Ojo: lo que el otro tiene que saber (migración nueva, variable de entorno nueva, algo que se rompió o quedó a medias). Si no hay, no va.
-- PR #N
+- PR #4
 ```
 
 Tipos: `nuevo` (función nueva), `mejora` (algo que ya existía, mejor), `arreglo` (bug), `diseño`, `interno` (código, docs o herramientas, sin cambio visible).
@@ -24,7 +24,9 @@ Si al juntar ramas hay conflicto en este archivo, se quedan **las dos** entradas
 
 ## Sin publicar
 
-_Nada todavía._
+### 2026-12-29 · Agus · arreglo(pruebas): fotos con "?v=2"
+- Las pruebas de la demo SIESTA buscaban las fotos con el "?v=2" del final (el que se agregó para que el navegador no muestre las viejas) y daban que faltaban. Ahora lo sacan antes de buscar el archivo. Pasan las 262.
+- PR #N
 
 ---
 
