@@ -5,6 +5,9 @@ import { parseChart } from "@/lib/domain/size-chart";
 import { normalizeValue } from "@/lib/domain/colors";
 import { attributesSchema, getVertical, listVerticals } from "@/lib/verticals";
 
+/** Las fotos llevan "?v=N" para saltar la caché del navegador: el archivo es el mismo sin eso. */
+const fotoExiste = (url: string) => existsSync(`public${url.split("?")[0]}`);
+
 describe("registro de rubros", () => {
   for (const v of listVerticals()) {
     describe(v.id, () => {
@@ -156,12 +159,12 @@ describe("rubro indumentaria y demo SIESTA", () => {
       }
       for (const c of cat.demo!.collections) {
         for (const i of c.samples) expect(cat.samples[i], `${c.name}: ${i}`).toBeDefined();
-        if (c.image) expect(existsSync(`public${c.image}`), c.image).toBe(true);
+        if (c.image) expect(fotoExiste(c.image), c.image).toBe(true);
       }
     }
   });
   it("todas las fotos existen en el repo", () => {
-    for (const s of [...v.samples, ...siesta.samples]) for (const i of s.images ?? []) expect(existsSync(`public${i.url}`), i.url).toBe(true);
+    for (const s of [...v.samples, ...siesta.samples]) for (const i of s.images ?? []) expect(fotoExiste(i.url), i.url).toBe(true);
   });
   it("SIESTA cambia 9 productos y el resto queda igual; el catálogo neutro no la nombra", () => {
     expect(siesta.samples.length).toBe(v.samples.length);

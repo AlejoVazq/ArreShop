@@ -24,7 +24,9 @@ Si al juntar ramas hay conflicto en este archivo, se quedan **las dos** entradas
 
 ## Sin publicar
 
-_Nada todavía._
+### 2026-12-29 · Agus · arreglo(pruebas): fotos con "?v=2"
+- Las pruebas de la demo SIESTA buscaban las fotos con el "?v=2" del final (el que se agregó para que el navegador no muestre las viejas) y daban que faltaban. Ahora lo sacan antes de buscar el archivo. Pasan las 262.
+- PR #N
 
 ---
 
