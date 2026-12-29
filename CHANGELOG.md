@@ -11,7 +11,7 @@ Cada PR suma su entrada en **Sin publicar**, arriba de las demás, con este form
 ### AAAA-MM-DD · Nombre · tipo(zona): título corto
 - Qué cambió, contado para alguien que no vio el código (1 a 4 renglones).
 - Ojo: lo que el otro tiene que saber (migración nueva, variable de entorno nueva, algo que se rompió o quedó a medias). Si no hay, no va.
-- PR #N
+- PR #3
 ```
 
 Tipos: `nuevo` (función nueva), `mejora` (algo que ya existía, mejor), `arreglo` (bug), `diseño`, `interno` (código, docs o herramientas, sin cambio visible).
@@ -24,7 +24,11 @@ Si al juntar ramas hay conflicto en este archivo, se quedan **las dos** entradas
 
 ## Sin publicar
 
-_Nada todavía._
+### 2026-12-29 · Agus · interno(equipo): casos de uso
+- `docs/casos-de-uso.md`: todo lo que puede hacer cada persona (comerciante, comprador, vecino, dueño, sistema), con su estado (hecho, a medias, simulado, planeado, descartado) y dónde está en el código.
+- Al final hay una lista "Para revisar entre los dos" con cosas que no coinciden: las transferencias en `CLAUDE.md` y `README.md`, el dominio propio que todavía no funciona y dos pruebas que fallan por el `?v=2` de las fotos.
+- Ojo: desde ahora, si un PR agrega, cambia o saca una función, actualiza su fila en `docs/casos-de-uso.md` (anotado en `CLAUDE.md` y en la plantilla de PR).
+- PR #N
 
 ---
 
