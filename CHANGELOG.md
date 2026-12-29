@@ -11,7 +11,7 @@ Cada PR suma su entrada en **Sin publicar**, arriba de las demás, con este form
 ### AAAA-MM-DD · Nombre · tipo(zona): título corto
 - Qué cambió, contado para alguien que no vio el código (1 a 4 renglones).
 - Ojo: lo que el otro tiene que saber (migración nueva, variable de entorno nueva, algo que se rompió o quedó a medias). Si no hay, no va.
-- PR #N
+- PR #3
 ```
 
 Tipos: `nuevo` (función nueva), `mejora` (algo que ya existía, mejor), `arreglo` (bug), `diseño`, `interno` (código, docs o herramientas, sin cambio visible).
